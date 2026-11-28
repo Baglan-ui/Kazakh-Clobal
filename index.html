@@ -3246,7 +3246,7 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
  },400);
  /* тек хабарламалар бөлімі */
  const _swS=switchTab;
-switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='partners'&&t!=='tariffs'&&t!=='promos')t='inbox';return _swS.call(this,t);};
+switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='partners'&&t!=='tariffs'&&t!=='promos'&&t!=='banner')t='inbox';return _swS.call(this,t);};
  /* тіл ауысқанда қолдау аты қайта сызылады */
  const _sl=setLang;
  setLang=function(){const r=_sl.apply(this,arguments);try{paintBrand();if(window.renderInbox)window.renderInbox();if(window.renderDM)window.renderDM(0);}catch(e){}return r;};
@@ -4117,5 +4117,291 @@ document.addEventListener('change',e=>{
  window.addEventListener('load',()=>setTimeout(()=>tryFix(0),1200));
 })();
 </script>
+<script>
+/* ===== v19: Welcome Kazakh Global — отшашу (фейерверк) анимациясы, ~1 секунд ===== */
+(function(){
+ var DUR=2500;          /* жазу тұратын уақыт, мс (2–3 секунд) */
+ var FADE=1200;         /* жұмсақ өшу, мс */
+ var shown=false;
+ var KEY=function(uid){return 'kg_welcome_'+uid;};
+ function seen(uid){try{return localStorage.getItem(KEY(uid))==='1';}catch(e){return false;}}
+ function mark(uid){try{localStorage.setItem(KEY(uid),'1');}catch(e){}}
+
+ /* алдымен кіріспе глобус (kg-splash) жабылғанша күтеміз */
+ function whenReady(cb){var n=0;(function w(){
+  if(!document.getElementById('kg-splash')||n>200){setTimeout(cb,250);return;}
+  n++;setTimeout(w,150);})();}
+
+ function css(){
+  if(document.getElementById('kg-wl-style'))return;
+  var s=document.createElement('style');s.id='kg-wl-style';
+  s.textContent=
+  '#kg-welcome{position:fixed;inset:0;z-index:100000;pointer-events:none;display:flex;align-items:center;justify-content:center;'+
+   'background:radial-gradient(ellipse at 50% 45%,rgba(40,20,4,.72) 0%,rgba(8,4,1,.82) 70%);opacity:0;transition:opacity .18s ease}'+
+  '#kg-welcome.on{opacity:1}'+
+  '#kg-welcome.off{opacity:0;transition:opacity '+FADE+'ms ease}'+
+  '#kg-wl-cv{position:absolute;inset:0;width:100%;height:100%}'+
+  '#kg-wl-txt{position:relative;text-align:center;padding:0 16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;'+
+   'animation:kgWlPop .55s cubic-bezier(.2,1.4,.4,1) .05s both}'+
+  '#kg-wl-txt .a{display:block;font-size:clamp(15px,4.4vw,24px);font-weight:700;letter-spacing:.42em;text-transform:uppercase;color:#fde68a;'+
+   'text-shadow:0 0 14px rgba(251,191,36,.8);margin-bottom:6px;padding-left:.42em}'+
+  '#kg-wl-txt .b{display:block;font-size:clamp(30px,9.5vw,60px);font-weight:900;line-height:1.05;letter-spacing:.02em;'+
+   'background:linear-gradient(180deg,#fff7d6 0%,#fcd34d 45%,#d97706 100%);-webkit-background-clip:text;background-clip:text;color:transparent;'+
+   'filter:drop-shadow(0 0 16px rgba(245,158,11,.75)) drop-shadow(0 2px 2px rgba(0,0,0,.6))}'+
+  '@keyframes kgWlPop{0%{opacity:0;transform:scale(.55);filter:blur(8px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1);filter:blur(0)}}'+
+  '@media (prefers-reduced-motion:reduce){#kg-wl-txt{animation:none}}';
+  document.head.appendChild(s);
+ }
+
+ function show(){
+  css();
+  var old=document.getElementById('kg-welcome');if(old)old.remove();
+  var el=document.createElement('div');el.id='kg-welcome';
+  el.innerHTML='<canvas id="kg-wl-cv"></canvas><div id="kg-wl-txt"><span class="a">Welcome</span><span class="b">Kazakh Global</span></div>';
+  document.body.appendChild(el);
+  requestAnimationFrame(function(){el.classList.add('on');});
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cv=document.getElementById('kg-wl-cv'),ctx=cv.getContext('2d');
+  var dpr=Math.min(window.devicePixelRatio||1,2),W=0,H=0;
+  function size(){W=el.clientWidth;H=el.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+  size();
+  setTimeout(function(){el.classList.add('off');},DUR);
+  setTimeout(function(){el.remove();},DUR+FADE+60);
+  if(reduce)return;
+
+  var sc=Math.max(.6,Math.min(1.4,Math.min(W,H)/620));
+  var hues=[45,28,352,198,48,300];
+  /* t — іске қосу уақыты (сек), x/y — жарылыс орны */
+  var plan=[{t:0,x:.5,y:.30,h:0},{t:.07,x:.2,y:.34,h:1},{t:.14,x:.8,y:.30,h:2},{t:.26,x:.34,y:.20,h:3},{t:.32,x:.68,y:.22,h:4},{t:.42,x:.5,y:.62,h:5},{t:.75,x:.28,y:.4,h:0},{t:.9,x:.74,y:.36,h:3},{t:1.1,x:.5,y:.24,h:2},{t:1.3,x:.15,y:.55,h:4},{t:1.45,x:.85,y:.55,h:1},{t:1.7,x:.4,y:.3,h:5},{t:1.85,x:.62,y:.3,h:0}];
+  var shells=plan.map(function(p){return {t:p.t,bx:p.x*W,by:p.y*H,hue:hues[p.h],travel:.15,px:null,py:null,burst:false};});
+  var parts=[],flashes=[];
+  function burst(s){
+   var n=Math.round(95*Math.min(1.25,sc)),ring=Math.random()<.35;
+   flashes.push({x:s.bx,y:s.by,t:performance.now()});
+   for(var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2,sp;
+    if(ring&&i%2)sp=(300+Math.random()*30)*sc; else sp=(90+Math.random()*340*Math.sqrt(Math.random()))*sc;
+    var hh=s.hue+(Math.random()*24-12);
+    parts.push({x:s.bx,y:s.by,px:s.bx,py:s.by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+     life:.55+Math.random()*.4,max:0,h:hh,tw:Math.random()<.3,w:Math.random()<.12});
+    parts[parts.length-1].max=parts[parts.length-1].life;
+   }
+  }
+  var t0=performance.now(),last=t0;
+  function frame(){
+   var now=performance.now(),t=(now-t0)/1000,dt=Math.min(.033,(now-last)/1000);last=now;
+   if(!document.getElementById('kg-welcome'))return;
+   /* ізді біртіндеп өшіру — шынайы «құйрық» */
+   ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.26)';ctx.fillRect(0,0,W,H);
+   ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+   /* зымырандар */
+   shells.forEach(function(s){
+    if(t<s.t||s.burst)return;
+    var p=(t-s.t)/s.travel;
+    if(p>=1){s.burst=true;burst(s);return;}
+    var e=1-Math.pow(1-p,2),x=s.bx+Math.sin(p*9)*3,y=H+30+(s.by-H-30)*e;
+    if(s.px!==null){ctx.strokeStyle='rgba(255,236,170,.95)';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(s.px,s.py);ctx.lineTo(x,y);ctx.stroke();}
+    s.px=x;s.py=y;
+   });
+   /* жарылыс жарқылы */
+   for(var f=flashes.length-1;f>=0;f--){
+    var fa=1-(now-flashes[f].t)/170;if(fa<=0){flashes.splice(f,1);continue;}
+    var r=110*sc,g=ctx.createRadialGradient(flashes[f].x,flashes[f].y,0,flashes[f].x,flashes[f].y,r);
+    g.addColorStop(0,'rgba(255,245,210,'+(.55*fa)+')');g.addColorStop(1,'rgba(255,200,80,0)');
+    ctx.fillStyle=g;ctx.fillRect(flashes[f].x-r,flashes[f].y-r,r*2,r*2);
+   }
+   /* ұшқындар */
+   var drag=Math.exp(-2.3*dt);
+   for(var i=parts.length-1;i>=0;i--){
+    var q=parts[i];q.life-=dt;if(q.life<=0){parts.splice(i,1);continue;}
+    q.px=q.x;q.py=q.y;q.vx*=drag;q.vy=q.vy*drag+280*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+    var al=q.life/q.max;if(q.tw)al*=.45+.55*Math.random();
+    var L=q.w?92:(al>.5?68:54);
+    ctx.strokeStyle='hsla('+q.h+',100%,'+L+'%,'+Math.min(1,al*1.15)+')';
+    ctx.lineWidth=(q.w?2.2:1.8)*(.45+al*.55);
+    ctx.beginPath();ctx.moveTo(q.px,q.py);ctx.lineTo(q.x,q.y);ctx.stroke();
+    if(al>.25){ctx.fillStyle='hsla('+q.h+',100%,85%,'+al+')';ctx.beginPath();ctx.arc(q.x,q.y,1.1+al*.9,0,6.283);ctx.fill();}
+   }
+   if(t<(DUR+FADE)/1000+.1)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+ }
+
+ function trigger(uid){
+  if(shown||!uid||seen(uid))return;
+  shown=true;mark(uid);whenReady(show);
+ }
+ window.kgWelcome=show; /* тексеру үшін: консольде kgWelcome() */
+
+ function init(){
+  var sb=window.sb;if(!sb||!sb.auth){return;}
+  /* тіркелген/алғаш кірген соң (және пошта растау сілтемесімен кірген кезде де) бір рет */
+  sb.auth.onAuthStateChange(function(ev,s){
+   if(!s||!s.user)return;
+   if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')trigger(s.user.id);
+  });
+ }
+ init();
+})();
+</script>
+
+<script>
+/* ===== v20: Қолдау қызметі -> «Баннер» беті. Басты беттегі баннер: қыс / күз / жаз / көктем ===== */
+(function(){
+ var $=function(id){return document.getElementById(id);};
+ var T=function(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;};
+ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+ var isSup=function(){return typeof isSupportMe==='function'&&isSupportMe();};
+ var KEY='banner',LS='otanic_banner';
+
+ var SEA=[
+  {id:'winter',bg:'linear-gradient(135deg,#0c4a6e 0%,#1d4ed8 55%,#93c5fd 135%)',big:'⛄',bits:['❄','❅','❆'],mode:'fall',desc:'#e0f2fe',ic:'❄',name:['Қыс','Зима','Winter']},
+  {id:'autumn',bg:'linear-gradient(135deg,#7c2d12 0%,#c2410c 55%,#f59e0b 135%)',big:'🍁',bits:['🍂','🍁','🍂'],mode:'fall',desc:'#ffedd5',ic:'🍂',name:['Күз','Осень','Autumn']},
+  {id:'summer',bg:'linear-gradient(135deg,#0369a1 0%,#0ea5e9 55%,#fbbf24 135%)',big:'☀️',bits:['✦','✧','✦'],mode:'rise',desc:'#fef9c3',ic:'☀️',name:['Жаз','Лето','Summer']},
+  {id:'spring',bg:'linear-gradient(135deg,#166534 0%,#16a34a 55%,#f472b6 135%)',big:'🌸',bits:['🌸','🌷','🌼'],mode:'fall',desc:'#dcfce7',ic:'🌸',name:['Көктем','Весна','Spring']}
+ ];
+ var find=function(id){for(var i=0;i<SEA.length;i++)if(SEA[i].id===id)return SEA[i];return null;};
+ var nm=function(s){return T(s.name[0],s.name[1],s.name[2]);};
+ var cur=null;
+ try{var v0=localStorage.getItem(LS);if(find(v0))cur=v0;}catch(e){}
+
+ /* ---- CSS ---- */
+ var st=document.createElement('style');
+ st.textContent=
+ '#main-banner-box>.kg-bn-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}'+
+ '#main-banner-box>:not(.kg-bn-fx){position:relative;z-index:1}'+
+ '#main-banner-box[data-season] h1,#main-banner-box[data-season] p{text-shadow:0 2px 6px rgba(0,0,0,.35)}'+
+ '#main-banner-box[data-season] #lbl-banner-ship{background:rgba(255,255,255,.22)!important;color:#fff!important}'+
+ SEA.map(function(s){return '#main-banner-box[data-season="'+s.id+'"] #lbl-banner-desc{color:'+s.desc+'!important}';}).join('')+
+ '.kg-bn-fx span{position:absolute;top:0;line-height:1;will-change:transform;animation-timing-function:linear;animation-iteration-count:infinite}'+
+ '.kg-bn-fx .big{top:auto;bottom:-14px;right:-4px;font-size:92px;opacity:.3;animation:none;transform:rotate(-8deg)}'+
+ '@keyframes kgBnFall{0%{transform:translate3d(0,-30px,0) rotate(0);opacity:0}12%{opacity:.9}88%{opacity:.9}100%{transform:translate3d(var(--dx),240px,0) rotate(var(--rot));opacity:0}}'+
+ '@keyframes kgBnRise{0%{transform:translate3d(0,240px,0) scale(.6);opacity:0}15%{opacity:.95}85%{opacity:.7}100%{transform:translate3d(var(--dx),-30px,0) scale(1.15);opacity:0}}'+
+ '@keyframes kgBnPop{0%{transform:scale(.97);filter:brightness(1.35)}100%{transform:none;filter:none}}'+
+ '#main-banner-box.kg-bn-pop{animation:kgBnPop .5s ease}'+
+ '@media (prefers-reduced-motion:reduce){.kg-bn-fx span{animation:none!important;opacity:.6}#main-banner-box.kg-bn-pop{animation:none}}'+
+ /* бет */
+ '.bn-hint{font-size:13px;line-height:1.5;color:#6b7280;margin:0 2px 14px}'+
+ 'body.support-mode .bn-hint{color:#9ca3af}'+
+ '.bn-card{position:relative;display:block;width:100%;height:108px;border-radius:18px;overflow:hidden;text-align:left;padding:16px 18px;margin-bottom:12px;color:#fff;border:3px solid transparent;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s}'+
+ '.bn-card:active{transform:scale(.98)}'+
+ '.bn-card.on{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.35),0 6px 18px rgba(0,0,0,.35)}'+
+ '.bn-card .n{position:relative;z-index:2;display:block;font-size:20px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.4)}'+
+ '.bn-card .s{position:relative;z-index:2;display:block;font-size:12px;opacity:.92;margin-top:4px;text-shadow:0 1px 4px rgba(0,0,0,.4);max-width:78%}'+
+ '.bn-card .b{position:absolute;right:6px;bottom:-12px;font-size:84px;line-height:1;opacity:.45;transform:rotate(-8deg)}'+
+ '.bn-card .m{position:absolute;font-size:14px;opacity:.85}'+
+ '.bn-card .ck{position:absolute;z-index:3;top:10px;right:10px;background:#fbbf24;color:#451a03;font-size:11px;font-weight:900;padding:4px 10px;border-radius:99px;display:flex;align-items:center;gap:5px}'+
+ '#bn-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:400;background:rgba(17,24,39,.94);color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:99px;border:1px solid #374151;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:90vw;text-align:center}';
+ document.head.appendChild(st);
+
+ function toast(t){
+  var o=$('bn-toast');if(o)o.remove();
+  o=document.createElement('div');o.id='bn-toast';o.textContent=t;document.body.appendChild(o);
+  setTimeout(function(){if(o.parentNode)o.remove();},2200);
+ }
+
+ /* ---- басты беттегі баннерге қолдану ---- */
+ function apply(id){
+  var box=$('main-banner-box');if(!box)return;
+  var s=find(id);
+  Array.prototype.slice.call(box.children).forEach(function(c){if(c.classList.contains('kg-bn-fx'))c.remove();});
+  if(!s){box.removeAttribute('data-season');box.style.background='';return;}
+  box.setAttribute('data-season',s.id);box.style.background=s.bg;
+  var fx=document.createElement('div');fx.className='kg-bn-fx';
+  var h='<span class="big">'+s.big+'</span>',r=Math.random;
+  for(var i=0;i<14;i++){
+   var dur=(s.mode==='rise'?4.5+r()*3:5+r()*4).toFixed(2);
+   h+='<span style="left:'+(r()*96).toFixed(1)+'%;font-size:'+(11+r()*13).toFixed(0)+'px;--dx:'+((r()*70-35)).toFixed(0)+'px;--rot:'+((r()*540-270)).toFixed(0)+'deg;'+
+    'animation-name:'+(s.mode==='rise'?'kgBnRise':'kgBnFall')+';animation-duration:'+dur+'s;animation-delay:-'+(r()*dur).toFixed(2)+'s">'+s.bits[i%s.bits.length]+'</span>';
+  }
+  fx.innerHTML=h;box.insertBefore(fx,box.firstChild);
+  box.classList.remove('kg-bn-pop');void box.offsetWidth;box.classList.add('kg-bn-pop');
+ }
+
+ /* ---- сақтау / оқу: Supabase (site_content), болмаса осы құрылғы ---- */
+ function parse(v){try{if(typeof v==='string')v=JSON.parse(v);}catch(e){}var x=Array.isArray(v)?v[0]:v;if(x&&typeof x==='object')x=x.season;return find(x)?x:null;}
+ async function loadRemote(){
+  try{
+   var c=window.sb;if(!c)return;
+   var res=await c.from('site_content').select('value').eq('key',KEY).maybeSingle();
+   if(res.error||!res.data)return;
+   var id=parse(res.data.value);
+   if(id){cur=id;try{localStorage.setItem(LS,id);}catch(e){}apply(id);render();}
+  }catch(e){}
+ }
+ async function save(id){
+  try{localStorage.setItem(LS,id);}catch(e){}
+  try{
+   var c=window.sb;if(!c)throw new Error('Supabase жоқ');
+   var res=await c.from('site_content').upsert({key:KEY,value:[{season:id}],updated_at:new Date().toISOString()});
+   if(res.error)throw res.error;
+  }catch(e){console.error(e);toast(T('Серверге сақталмады, тек осы құрылғыда сақталды','Не сохранено на сервере, только на этом устройстве','Not saved to the server, only on this device'));}
+ }
+
+ /* ---- Қолдау қызметінің беті ---- */
+ var main=document.querySelector('main');
+ var holder=document.createElement('div');holder.id='tab-banner';holder.className='tab-content hidden';
+ holder.innerHTML='<div class="sp-wrap"></div>';main.appendChild(holder);
+ var page=holder.firstChild;
+ var MINI={winter:[['❄','8%','14px'],['❅','34%','62px'],['❆','58%','20px'],['❄','70%','70px']],
+           autumn:[['🍂','10%','18px'],['🍁','38%','64px'],['🍂','56%','12px'],['🍁','68%','66px']],
+           summer:[['✦','9%','60px'],['✧','30%','16px'],['✦','52%','66px'],['✧','66%','18px']],
+           spring:[['🌸','8%','20px'],['🌷','36%','62px'],['🌼','54%','14px'],['🌸','66%','68px']]};
+ function bannerTitle(){var t=$('lbl-banner-title');return t?t.textContent:'';}
+ function render(){
+  page.innerHTML='<div class="sp-head"><button class="sp-back" onclick="switchTab(\'profile\')">← '+T('Артқа','Назад','Back')+'</button><h2>'+T('Баннер','Баннер','Banner')+'</h2><span style="width:42px"></span></div>'+
+   '<p class="bn-hint">'+T('Басты беттегі «Қазақстанның Ең Үздік Өнімдері» баннерін маусымға қарай таңдаңыз. Бірін басыңыз — сатушылар мен сатып алушыларға бірден өзгереді.',
+     'Выберите сезонное оформление баннера «Лучшие товары Казахстана» на главной странице. Нажмите на вариант — у продавцов и покупателей он сменится сразу.',
+     'Pick a seasonal look for the "Best products of Kazakhstan" banner on the home page. Tap one and it changes for sellers and buyers right away.')+'</p>'+
+   SEA.map(function(s){
+    var mini=MINI[s.id].map(function(m){return '<span class="m" style="left:'+m[1]+';top:'+(8+Math.round(Math.random()*40))+'px;font-size:'+m[2]+'">'+m[0]+'</span>';}).join('');
+    return '<button type="button" class="bn-card'+(cur===s.id?' on':'')+'" data-s="'+s.id+'" style="background:'+s.bg+'">'+mini+
+     '<span class="n">'+s.ic+' '+esc(nm(s))+'</span><span class="s">'+esc(bannerTitle())+'</span><span class="b">'+s.big+'</span>'+
+     (cur===s.id?'<span class="ck"><i class="fa-solid fa-check"></i>'+T('Таңдалған','Выбрано','Selected')+'</span>':'')+'</button>';
+   }).join('');
+ }
+ page.addEventListener('click',function(e){
+  var b=e.target.closest('.bn-card');if(!b)return;
+  var id=b.getAttribute('data-s');if(!find(id))return;
+  cur=id;apply(id);render();save(id);
+  toast(T('Баннер өзгертілді','Баннер изменён','Banner changed')+': '+nm(find(id)));
+ });
+
+ /* ---- навигация батырмасы (Хаттар · Чат · Серіктес · Тариф · Промо · Баннер) ---- */
+ var prof=$('nav-btn-prof');
+ if(prof&&!$('nav-btn-banner')){
+  var nb=document.createElement('button');
+  nb.id='nav-btn-banner';nb.type='button';
+  nb.className='nav-btn sup-nav flex-col items-center text-gray-400 relative';
+  nb.setAttribute('onclick',"switchTab('banner')");
+  nb.innerHTML='<i class="fa-solid fa-image text-lg"></i><span class="text-[10px] font-semibold" id="nav-banner-label"></span>';
+  prof.parentNode.insertBefore(nb,prof);
+ }
+ function labels(){var l=$('nav-banner-label');if(l)l.textContent=T('Баннер','Баннер','Banner');}
+ var _sw=switchTab;
+ switchTab=function(t){
+  if(t==='banner'&&!isSup())t='profile';
+  if(t==='banner')render();
+  var r=_sw.apply(this,arguments.length?[t]:arguments);
+  if(t==='banner'){
+   document.querySelectorAll('nav .nav-btn').forEach(function(b){b.classList.toggle('active',b.id==='nav-btn-banner');});
+   document.body.classList.remove('chat-split','chat-empty');
+  }
+  return r;
+ };
+ window.switchTab=switchTab;
+ var _sl=setLang;
+ setLang=function(){var r=_sl.apply(this,arguments);try{labels();render();}catch(e){}return r;};
+
+ /* ---- іске қосу ---- */
+ labels();render();
+ if(cur)apply(cur);
+ setTimeout(loadRemote,500);
+ if(window.sb&&window.sb.auth)window.sb.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')setTimeout(loadRemote,250);});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)loadRemote();});
+ setInterval(function(){if(!document.hidden)loadRemote();},120000);
+})();
+</script>
+
 </body>
 </html>
