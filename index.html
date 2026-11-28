@@ -460,7 +460,7 @@ button:has(#dm-badge:not(.hidden)){animation:dmpulse 1.3s ease-in-out infinite}<
                     <h2 class="text-xs font-bold tracking-widest uppercase text-gray-400 mb-3" id="lbl-prof-settings">Баптаулар</h2>
                     
                     <div class="relative w-20 h-20 mx-auto">
-                        <div id="profile-avatar-container" onclick="document.getElementById('avatar-file-input').click()" class="w-20 h-20 rounded-full border-2 border-gray-700 shadow-md flex items-center justify-center text-white text-3xl font-black bg-amber-800 overflow-hidden cursor-pointer hover:opacity-95 transition">
+                        <div id="profile-avatar-container" onclick="openAvatarViewer()" class="w-20 h-20 rounded-full border-2 border-gray-700 shadow-md flex items-center justify-center text-white text-3xl font-black bg-amber-800 overflow-hidden cursor-pointer hover:opacity-95 transition">
                             <span id="profile-avatar-letter">U</span>
                         </div>
                         <button id="camera-btn-element" onclick="document.getElementById('avatar-file-input').click()" class="absolute bottom-0 right-0 w-7 h-7 bg-gray-900 text-white rounded-full border-2 border-white flex items-center justify-center text-xs shadow cursor-pointer"><i class="fa-solid fa-camera"></i></button>
@@ -2306,7 +2306,7 @@ async function ensureProfiles(ids){
  const {data,error}=await sb.from('profiles').select('id,role,name,surname,nickname,avatar_url').in('id',need);
  if(error){console.error(error);return;}(data||[]).forEach(p=>{prof[p.id]=p;});
 }
-const userById=id=>id===uid?currentUser:(prof[id]?{name:((prof[id].name||'')+' '+(prof[id].surname||'')).trim()||nameOf(prof[id]),role:roleLbl(prof[id].role),avatar:prof[id].avatar_url||null}:null);
+const userById=id=>(window.SUPPORT_UID&&id===window.SUPPORT_UID&&id!==uid)?window.supportUser():id===uid?currentUser:(prof[id]?{name:((prof[id].name||'')+' '+(prof[id].surname||'')).trim()||nameOf(prof[id]),role:roleLbl(prof[id].role),avatar:prof[id].avatar_url||null}:null);
 
 /* ---------- әлемдік чат (барлығына көрінеді) ---------- */
 let posts=[];
@@ -2815,7 +2815,8 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
 (function(){
  /* ҚОЛДАУ ҚЫЗМЕТІНІҢ АККАУНТЫ: өз аккаунтыңыздың User UID-ын осы тырнақшаның ішіне қойыңыз
     (Supabase → Authentication → Users → өз email-іңіздің жанындағы «User UID»). */
- const SUPPORT_UID='a0e0f096-a1b9-4366-a1e5-c321c68644a5';
+ const SUPPORT_UID='969951b5-4c66-415b-92a7-4d123b802e69';
+ window.SUPPORT_UID=SUPPORT_UID;
  const _o=openSupportModal;
  openSupportModal=function(){
   if(!SUPPORT_UID){_o.apply(this,arguments);return;}
@@ -2824,6 +2825,162 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
   if(me===SUPPORT_UID){if(window.openInbox)window.openInbox();return;}
   if(window.openDM)window.openDM(SUPPORT_UID);
  };
+})();
+</script>
+<script>
+/* ===== v16: қолдау аккаунты режимі, қолдау атауы/авасы, аватар көрсету және орналастыру ===== */
+(function(){
+ const $=id=>document.getElementById(id);
+ const T=(k,r,e)=>currentLang==='ru'?r:currentLang==='en'?e:k;
+ const SUP=()=>window.SUPPORT_UID||'';
+ const isSupportMe=()=>!!(SUP()&&currentUser&&(currentUser.authId||currentUser.salt)===SUP());
+ window.isSupportMe=isSupportMe;
+ const supportName=()=>T('Қолдау қызметі','Служба поддержки','Support');
+ const supportRole=()=>T('Ресми','Официально','Official');
+ /* қолдау қызметінің тұрақты авасы */
+ const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fde68a'/><stop offset='1' stop-color='#b45309'/></linearGradient></defs><circle cx='50' cy='50' r='50' fill='#0b1220'/><circle cx='50' cy='50' r='46' fill='none' stroke='url(#g)' stroke-width='3'/><path d='M27 56V50a23 23 0 0 1 46 0v6' fill='none' stroke='url(#g)' stroke-width='6' stroke-linecap='round'/><rect x='20' y='53' width='13' height='22' rx='6' fill='url(#g)'/><rect x='67' y='53' width='13' height='22' rx='6' fill='url(#g)'/><path d='M74 72q0 12-17 12' fill='none' stroke='url(#g)' stroke-width='4' stroke-linecap='round'/><circle cx='53' cy='84' r='4.5' fill='url(#g)'/></svg>";
+ const SUPPORT_AVATAR='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ window.supportUser=()=>({name:supportName(),role:supportRole(),avatar:SUPPORT_AVATAR,support:true});
+
+ /* аватар HTML: қолдау аккаунты үшін әрқашан бір ава; барлық суретке басуға болады */
+ const _avh=window.avh;
+ window.avh=function(u,c){
+  if(u&&(u.support||(currentUser&&u===currentUser&&isSupportMe())))return '<img data-av="1" src="'+SUPPORT_AVATAR+'" class="'+c+' rounded-full object-cover shrink-0" alt="">';
+  const h=_avh(u,c);return h.indexOf('<img ')===0?h.replace('<img ','<img data-av="1" '):h;
+ };
+
+ /* ---------- стильдер ---------- */
+ const st=document.createElement('style');
+ st.textContent=[
+  '.kg-brand{font-weight:900;font-size:20px;letter-spacing:.14em;text-transform:uppercase;line-height:1.1;background:linear-gradient(90deg,#fde68a,#f59e0b,#fde68a,#f59e0b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:kgs 6s linear infinite}',
+  '@keyframes kgs{to{background-position:300% 0}}',
+  '#support-brand{display:none}',
+  'body.support-mode{background:#0b1220!important;color:#e5e7eb}',
+  'body.support-mode #support-brand{display:flex!important}',
+  'body.support-mode header{background:#0b1220!important;border-color:#92400e!important}',
+  'body.support-mode header>div>*:not(#support-brand){display:none!important}',
+  'body.support-mode nav{display:none!important}',
+  'body.support-mode #tab-inbox>div>div:first-child,body.support-mode #tab-dm>div>div:first-child{background:#111827!important;border:1px solid #92400e}',
+  'body.support-mode #tab-inbox button[aria-label="Артқа"]{display:none!important}',
+  'body.support-mode #inbox-list{background:#111827!important;border-color:#1f2937!important}',
+  'body.support-mode #inbox-list>div{border-color:#1f2937!important}',
+  'body.support-mode #inbox-list>div:hover,body.support-mode #inbox-list>div:active{background:#1f2937!important}',
+  'body.support-mode #inbox-list b{color:#f3f4f6}',
+  'body.support-mode #inbox-list .text-gray-500,body.support-mode #inbox-list p{color:#9ca3af!important}',
+  'body.support-mode #dm-list{background:#0b1220!important}',
+  'body.support-mode #dm-list .dm-msg[style*="background:#fff"]{background:#1f2937!important;color:#f3f4f6!important;border-color:#374151!important}',
+  'body.support-mode #dm-list p{color:#fbbf24!important}',
+  'body.support-mode #dm-list div.text-center>span{background:#1f2937!important;color:#9ca3af!important}',
+  'body.support-mode #dm-composer{background:#111827!important;border-color:#1f2937!important}',
+  'body.support-mode #dm-composer textarea,body.support-mode #dm-composer input[type=text]{background:#1f2937!important;color:#f3f4f6!important;border-color:#374151!important}',
+  'body.support-mode #dm-rec{background:#111827!important}',
+  'body.support-mode #dm-rec-h{color:#9ca3af!important}'
+ ].join('');
+ document.head.appendChild(st);
+
+ /* ---------- қолдау режимінің тақырыбы ---------- */
+ function ensureBrand(){
+  if($('support-brand'))return;const host=document.querySelector('header > div');if(!host)return;
+  const d=document.createElement('div');d.id='support-brand';d.style.cssText='align-items:center;gap:10px;width:100%';
+  d.innerHTML='<img src="'+SUPPORT_AVATAR+'" style="width:38px;height:38px;border-radius:99px;flex:none" alt=""><div style="flex:1;min-width:0"><div class="kg-brand">Kazakh Global</div><div id="support-sub" style="font-size:11px;color:#fbbf24;font-weight:700"></div></div><button type="button" id="support-logout" style="padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;background:#1f2937;color:#f3f4f6;border:1px solid #374151"></button>';
+  host.appendChild(d);
+  $('support-logout').addEventListener('click',()=>{if(window.handleLogout)window.handleLogout();});
+ }
+ function paintBrand(){const s=$('support-sub');if(s)s.textContent=supportName();const b=$('support-logout');if(b)b.textContent=T('Шығу','Выйти','Log out');}
+ let was=false;
+ setInterval(()=>{
+  const on=isSupportMe();document.body.classList.toggle('support-mode',on);
+  if(on){ensureBrand();paintBrand();if(!was){was=true;setTimeout(()=>{if(window.openInbox)window.openInbox();},300);}}
+  else was=false;
+ },400);
+ /* тек хабарламалар бөлімі */
+ const _swS=switchTab;
+ switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm')t='inbox';return _swS.call(this,t);};
+ /* тіл ауысқанда қолдау аты қайта сызылады */
+ const _sl=setLang;
+ setLang=function(){const r=_sl.apply(this,arguments);try{paintBrand();if(window.renderInbox)window.renderInbox();if(window.renderDM)window.renderDM(0);}catch(e){}return r;};
+
+ /* ---------- аватар: көру және орналастыру ---------- */
+ const AV_S=300,AV_OUT=384;
+ const akey=n=>{const i=currentUser&&(currentUser.authId||currentUser.salt);return i?('otanic_avatar_'+n+'_'+i):null;};
+ const loadImg=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src;});
+ async function fileToOrig(file){const url=URL.createObjectURL(file);try{const im=await loadImg(url),k=Math.min(1,720/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88);}finally{URL.revokeObjectURL(url);}}
+ const btnCss='padding:11px 20px;border-radius:99px;font-weight:800;font-size:13px;';
+ async function openCropper(src,crop,onDone){
+  let im;try{im=await loadImg(src);}catch(e){alert(T('Фото оқылмады','Не удалось прочитать фото','Could not read the photo'));return;}
+  const iw=im.naturalWidth,ih=im.naturalHeight,S=AV_S,base=Math.max(S/iw,S/ih);
+  let zoom=(crop&&crop.zoom)||1,ox=(crop&&crop.ox)||0,oy=(crop&&crop.oy)||0;
+  const o=document.createElement('div');o.id='av-crop';
+  o.style.cssText='position:fixed;inset:0;z-index:10001;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;touch-action:none;color:#fff';
+  o.innerHTML='<div style="position:absolute;top:0;left:0;right:0;padding:16px;text-align:center;font-weight:800;z-index:3">'+T('Фотоны орналастыру','Расположение фото','Position photo')+'</div>'
+   +'<div id="av-stage" style="position:relative;width:'+S+'px;height:'+S+'px;cursor:grab"><img id="av-img" draggable="false" alt="" style="position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none"><div style="position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 3000px rgba(0,0,0,.72);outline:2px solid rgba(255,255,255,.9);pointer-events:none"></div></div>'
+   +'<div style="position:relative;z-index:3;margin-top:28px;width:260px"><input id="av-zoom" type="range" min="1" max="4" step="0.01" style="width:100%"></div>'
+   +'<div style="position:relative;z-index:3;display:flex;gap:12px;margin-top:22px"><button type="button" id="av-cancel" style="'+btnCss+'background:#374151;color:#fff">'+T('Болдырмау','Отмена','Cancel')+'</button><button type="button" id="av-ok" style="'+btnCss+'background:#f59e0b;color:#111">'+T('Сақтау','Сохранить','Save')+'</button></div>';
+  document.body.appendChild(o);
+  const img=$('av-img'),zr=$('av-zoom');img.src=src;zr.value=zoom;
+  function apply(){const sc=base*zoom,w=iw*sc,h=ih*sc,mx=(w-S)/2,my=(h-S)/2;ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));img.style.width=w+'px';img.style.height=h+'px';img.style.transform='translate(-50%,-50%) translate('+ox+'px,'+oy+'px)';}
+  apply();
+  const ptrs=new Map();let pd=0;
+  o.addEventListener('pointerdown',e=>{if(e.target.closest('#av-zoom,button'))return;try{o.setPointerCapture(e.pointerId);}catch(_){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const v=[...ptrs.values()];pd=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);}});
+  o.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
+   if(ptrs.size===1){ox+=e.clientX-p.x;oy+=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;}
+   else{p.x=e.clientX;p.y=e.clientY;const v=[...ptrs.values()],d=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);if(pd){zoom=Math.max(1,Math.min(4,zoom*d/pd));zr.value=zoom;}pd=d;}
+   apply();});
+  const up=e=>{ptrs.delete(e.pointerId);pd=0;};
+  o.addEventListener('pointerup',up);o.addEventListener('pointercancel',up);
+  o.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(1,Math.min(4,zoom*(e.deltaY<0?1.06:.94)));zr.value=zoom;apply();},{passive:false});
+  zr.addEventListener('input',()=>{zoom=parseFloat(zr.value);apply();});
+  $('av-cancel').onclick=()=>o.remove();
+  $('av-ok').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=AV_OUT;const sc=base*zoom,sw=S/sc,cx=iw/2-ox/sc,cy=ih/2-oy/sc;
+   c.getContext('2d').drawImage(im,cx-sw/2,cy-sw/2,sw,sw,0,0,AV_OUT,AV_OUT);
+   c.toBlob(b=>{o.remove();if(b&&onDone)onDone(b,{zoom:zoom,ox:ox,oy:oy});},'image/jpeg',.9);};
+ }
+ /* бұрынғы жүктеу тізбегі (сақтау, сервер) cropper нәтижесімен жұмыс істейді */
+ const _prevUA=uploadAvatar;
+ async function commitAvatar(blob,crop,orig){
+  try{const ko=akey('orig'),kc=akey('crop');if(ko&&orig){localStorage.setItem(ko,orig);localStorage.setItem(kc,JSON.stringify(crop));}}catch(e){}
+  const file=new File([blob],'avatar.jpg',{type:'image/jpeg'});
+  await _prevUA({target:{files:[file],value:''}});
+ }
+ uploadAvatar=async function(ev){
+  if(isSupportMe())return;
+  const f=ev&&ev.target&&ev.target.files&&ev.target.files[0];
+  try{if(ev&&ev.target)ev.target.value='';}catch(e){}
+  if(!f||!/^image\//.test(f.type))return;
+  try{const orig=await fileToOrig(f);openCropper(orig,null,(b,c)=>commitAvatar(b,c,orig));}
+  catch(e){alert(T('Фото оқылмады','Не удалось прочитать фото','Could not read the photo'));}
+ };
+ function showViewer(src,own){
+  const o=document.createElement('div');o.id='av-view';
+  o.style.cssText='position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px';
+  const b=(id,t,bg,c)=>'<button type="button" id="'+id+'" style="'+btnCss+'background:'+bg+';color:'+c+'">'+t+'</button>';
+  o.innerHTML='<img id="av-view-img" alt="" style="max-width:92vw;max-height:68vh;object-fit:contain;border-radius:14px">'
+   +'<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">'
+   +(own?b('av-adj',T('Орналасуын өзгерту','Изменить положение','Adjust position'),'#f59e0b','#111')+b('av-rep',T('Фотоны ауыстыру','Заменить фото','Replace photo'),'#374151','#fff'):'')
+   +b('av-x',T('Жабу','Закрыть','Close'),'#1f2937','#fff')+'</div>';
+  document.body.appendChild(o);
+  let orig=null;
+  if(own){try{const k=akey('orig');orig=k&&localStorage.getItem(k);}catch(e){}}
+  $('av-view-img').src=orig||src;
+  o.addEventListener('click',e=>{if(e.target===o)o.remove();});
+  $('av-x').onclick=()=>o.remove();
+  if(own){
+   $('av-adj').onclick=()=>{o.remove();let crop=null;try{const k=akey('crop');crop=k?JSON.parse(localStorage.getItem(k)||'null'):null;}catch(e){}
+    const base=orig||src;openCropper(base,orig?crop:null,(bl,c)=>commitAvatar(bl,c,base));};
+   $('av-rep').onclick=()=>{o.remove();const fi=$('avatar-file-input');if(fi)fi.click();};
+  }
+ }
+ window.openAvatarViewer=function(){
+  if(isSupportMe())return;
+  const a=currentUser&&currentUser.avatar;
+  if(!a){const fi=$('avatar-file-input');if(fi)fi.click();return;}
+  showViewer(a,true);
+ };
+ /* чаттағы аватарларды басып үлкейтіп көру */
+ document.addEventListener('click',e=>{
+  const im=e.target.closest&&e.target.closest('#dm-head img[data-av],#dm-list img[data-av]');
+  if(!im)return;e.stopPropagation();e.preventDefault();showViewer(im.getAttribute('src'),false);
+ },true);
 })();
 </script>
 </body>
