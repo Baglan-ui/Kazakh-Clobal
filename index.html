@@ -4585,6 +4585,7 @@ var ALL=SEA.concat(HOL);
  var SUP=function(){return window.SUPPORT_UID||'';};
  var LS={tariffs:'otanic_tariffs',kaspi:'otanic_kaspi'};
  var TF=[],KASPI={name:'',phone:''},MINE=null,kgWith=null,grantCache={};
+var BANKX={halyk:{name:'',value:''},freedom:{name:'',value:''}},PEND=[],pendSeen=null,PNAMES={},PAYSEEN='kg_pay_rej_seen';
  function lj(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
  function active(r){return !!r&&(!r.expires_at||new Date(r.expires_at).getTime()>Date.now());}
  function dstr(v){try{var d=new Date(v),z=function(n){return (n<10?'0':'')+n;};return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear();}catch(e){return String(v||'');}}
@@ -4632,6 +4633,9 @@ var ALL=SEA.concat(HOL);
   var k=await loadContent('kaspi');
   if(k&&typeof k==='object'&&!Array.isArray(k)){KASPI={name:k.name||'',phone:k.phone||''};try{localStorage.setItem(LS.kaspi,JSON.stringify(KASPI));}catch(e){}}
   else if(k===undefined){var kl=lj(LS.kaspi,null);if(kl)KASPI=kl;}
+  var bx=await loadContent('banks');
+  if(bx&&typeof bx==='object'&&!Array.isArray(bx)){BANKX={halyk:Object.assign({name:'',value:''},bx.halyk||{}),freedom:Object.assign({name:'',value:''},bx.freedom||{})};}
+  await loadPending();
   await loadMine();
   paint();
  }
@@ -4642,7 +4646,7 @@ var ALL=SEA.concat(HOL);
    var id=await myId();if(!id){MINE=null;return;}
    var r=await sb().from('tariff_access').select('*').eq('user_id',id).maybeSingle();
    if(r.error){return;}
-   var was=active(MINE);MINE=r.data||null;
+   checkRej(id);var was=active(MINE);MINE=r.data||null;
    if(!was&&active(MINE)&&typeof window.note==='function')window.note('✅ '+T('Тариф белсенді: ','Тариф активен: ','Tariff active: ')+MINE.tariff_name);
   }catch(e){}
  }
@@ -4688,6 +4692,15 @@ var ALL=SEA.concat(HOL);
   try{navigator.clipboard.writeText(txt).then(done,function(){fallback();});}catch(e){fallback();}
   function fallback(){var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();done();}
  }
+  /* ---------- v24: банк таңдау (Kaspi / Halyk / Freedom) ---------- */
+ function bankList(){
+  var l=[{id:'kaspi',label:'Kaspi',name:KASPI.name,value:KASPI.phone,vl:T('Kaspi нөмірі','Номер Kaspi','Kaspi number'),bg:'linear-gradient(135deg,#f14635 0%,#b91c1c 100%)',url:'https://kaspi.kz'}];
+  [['halyk','Halyk','linear-gradient(135deg,#10b981 0%,#047857 100%)','https://halykbank.kz'],['freedom','Freedom','linear-gradient(135deg,#65a30d 0%,#3f6212 100%)','https://bankffin.kz']].forEach(function(x){
+   var b=BANKX[x[0]]||{};
+   if(b.value||b.name)l.push({id:x[0],label:x[1],name:b.name,value:b.value,vl:T('Карта / телефон нөмірі','Номер карты / телефона','Card / phone number'),bg:x[2],url:x[3]});
+  });
+  return l;
+ }
  async function openPay(t){
   if(typeof currentUser==='undefined'||!currentUser||!(await myId())){alert(T('Алдымен жүйеге кіріңіз','Сначала войдите в аккаунт','Please sign in first'));return;}
   await loadMine();
@@ -4695,28 +4708,46 @@ var ALL=SEA.concat(HOL);
    overlay('<h3>✅ '+esc(t.name)+'</h3><p style="font-size:14px">'+esc(T('Бұл тариф сізде белсенді','Этот тариф у вас активен','This tariff is active for you'))+(MINE.expires_at?'<br><b>'+esc(T('Мерзімі: ','Срок до: ','Valid until: ')+dstr(MINE.expires_at))+'</b>':'')+'</p><button type="button" class="kgp-b no" data-x>'+esc(T('Жабу','Закрыть','Close'))+'</button>');
    return;
   }
-  var amt=digits(t.price),has=KASPI.phone||KASPI.name;
-  var kaspi=has
-   ?'<div class="kgp-kaspi"><div class="lg">Kaspi.kz</div>'+
-     (KASPI.name?'<div class="kgp-row"><div><small>'+esc(T('Алушы','Получатель','Recipient'))+'</small><b>'+esc(KASPI.name)+'</b></div></div>':'')+
-     (KASPI.phone?'<div class="kgp-row"><div><small>'+esc(T('Kaspi нөмірі','Номер Kaspi','Kaspi number'))+'</small><b>'+esc(KASPI.phone)+'</b></div><button type="button" class="kgp-cp" data-cp="'+esc(KASPI.phone)+'">'+esc(T('Көшіру','Копия','Copy'))+'</button></div>':'')+
-     '<div class="kgp-row"><div><small>'+esc(T('Сомасы','Сумма','Amount'))+'</small><b>'+esc(t.price)+'</b></div>'+(amt?'<button type="button" class="kgp-cp" data-cp="'+esc(amt)+'">'+esc(T('Көшіру','Копия','Copy'))+'</button>':'')+'</div></div>'
-   :'<div class="kgp-warn">'+esc(T('Төлем деректері әлі қосылмаған. Қолдау қызметіне жазыңыз.','Реквизиты оплаты ещё не добавлены. Напишите в поддержку.','Payment details are not set yet. Please contact support.'))+'</div>';
-  var o=overlay('<h3>💳 '+esc(T('Тарифті төлеу','Оплата тарифа','Pay for tariff'))+': '+esc(t.name)+'</h3>'+kaspi+
-   '<div class="kgp-steps">'+esc(T('1) Kaspi қосымшасында «Аударым» бөліміне өтіңіз','1) В приложении Kaspi откройте «Переводы»','1) In the Kaspi app open Transfers'))+'<br>'+
+  var amt=digits(t.price),banks=bankList(),cur=banks[0].id;
+  var o=overlay('<h3>💳 '+esc(T('Тарифті төлеу','Оплата тарифа','Pay for tariff'))+': '+esc(t.name)+'</h3>'+
+   '<div style="font-size:13px;font-weight:800">'+esc(T('Төлем жасайтын банкті таңдаңыз','Выберите банк для оплаты','Choose a bank to pay with'))+'</div>'+
+   '<div id="kgp-tabs" style="display:flex;gap:6px">'+banks.map(function(b){return '<button type="button" data-b="'+b.id+'" style="flex:1;padding:10px 4px;border-radius:12px;font-weight:900;font-size:13px;border:2px solid transparent;color:#fff;background:'+b.bg+'">'+b.label+'</button>';}).join('')+'</div>'+
+   '<div id="kgp-bank"></div>'+
+   '<div class="kgp-steps">'+esc(T('1) Таңдалған банктің қосымшасында «Аударым» бөліміне өтіңіз','1) В приложении выбранного банка откройте «Переводы»','1) In the chosen bank app open Transfers'))+'<br>'+
    esc(T('2) Нөмір мен соманы жазып, аударыңыз','2) Укажите номер и сумму и переведите','2) Enter the number and amount and send'))+'<br>'+
-   esc(T('3) Төменгі «Төледім» батырмасын басыңыз — қолдау қызметі тексеріп, доступ береді','3) Нажмите «Я оплатил» — поддержка проверит и откроет доступ','3) Press “I paid” — support will verify and open access'))+'</div>'+
-   '<input id="kgp-ref" maxlength="60" placeholder="'+esc(T('Kaspi чек / операция нөмірі (міндетті емес)','№ чека / операции Kaspi (необязательно)','Kaspi receipt / operation no. (optional)'))+'">'+
+   esc(T('3) «Төледім» батырмасын басыңыз — иесі ақшаның түскенін тексеріп, растайды. Растағаннан кейін тариф автоматты қосылады','3) Нажмите «Я оплатил» — владелец проверит поступление и подтвердит. После подтверждения тариф включится автоматически','3) Press “I paid” — the owner checks the money arrived and confirms. The tariff then turns on automatically'))+'</div>'+
+   '<input id="kgp-ref" maxlength="60" placeholder="'+esc(T('Чек / операция нөмірі (міндетті емес)','№ чека / операции (необязательно)','Receipt / operation no. (optional)'))+'">'+
    '<div id="kgp-err" class="kgp-err"></div>'+
-   '<button type="button" class="kgp-b ok" id="kgp-paid">'+esc(T('Төледім, қолдау қызметіне хабарлау','Я оплатил, сообщить поддержке','I paid, notify support'))+'</button>'+
+   '<button type="button" class="kgp-b ok" id="kgp-paid">'+esc(T('Төледім, иесіне хабарлау','Я оплатил, сообщить владельцу','I paid, notify the owner'))+'</button>'+
    '<button type="button" class="kgp-b no" data-x>'+esc(T('Жабу','Закрыть','Close'))+'</button>');
-  o.querySelectorAll('[data-cp]').forEach(function(b){b.addEventListener('click',function(){copy(b.getAttribute('data-cp'),b);});});
+  function draw(){
+   var b=banks.filter(function(x){return x.id===cur;})[0],has=b.value||b.name;
+   o.querySelectorAll('#kgp-tabs button').forEach(function(x){x.style.borderColor=x.getAttribute('data-b')===cur?'#fff':'transparent';x.style.boxShadow=x.getAttribute('data-b')===cur?'0 0 0 2px #111827':'none';x.style.opacity=x.getAttribute('data-b')===cur?'1':'.6';});
+   o.querySelector('#kgp-bank').innerHTML=has
+    ?'<div class="kgp-kaspi" style="background:'+b.bg+'"><div class="lg">'+b.label+'</div>'+
+      (b.name?'<div class="kgp-row"><div><small>'+esc(T('Алушы','Получатель','Recipient'))+'</small><b>'+esc(b.name)+'</b></div></div>':'')+
+      (b.value?'<div class="kgp-row"><div><small>'+esc(b.vl)+'</small><b>'+esc(b.value)+'</b></div><button type="button" class="kgp-cp" data-cp="'+esc(b.value)+'">'+esc(T('Көшіру','Копия','Copy'))+'</button></div>':'')+
+      '<div class="kgp-row"><div><small>'+esc(T('Сомасы','Сумма','Amount'))+'</small><b>'+esc(t.price)+'</b></div>'+(amt?'<button type="button" class="kgp-cp" data-cp="'+esc(amt)+'">'+esc(T('Көшіру','Копия','Copy'))+'</button>':'')+'</div>'+
+      '<button type="button" id="kgp-open" style="background:#fff;color:#111827;font-weight:900;font-size:13px;padding:11px 0;border-radius:12px;width:100%">🚀 '+esc(T(b.label+' ашу (нөмір автоматты көшіріледі)','Открыть '+b.label+' (номер скопируется сам)','Open '+b.label+' (number is copied automatically)'))+'</button></div>'
+    :'<div class="kgp-warn">'+esc(T('Төлем деректері әлі қосылмаған. Қолдау қызметіне жазыңыз.','Реквизиты оплаты ещё не добавлены. Напишите в поддержку.','Payment details are not set yet. Please contact support.'))+'</div>';
+   o.querySelectorAll('[data-cp]').forEach(function(x){x.addEventListener('click',function(){copy(x.getAttribute('data-cp'),x);});});
+   var ob=o.querySelector('#kgp-open');
+   if(ob)ob.addEventListener('click',function(){
+    var txt=b.value||'';
+    if(txt){try{navigator.clipboard.writeText(txt);}catch(e){var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e2){}a.remove();}}
+    if(typeof window.note==='function')window.note('📋 '+T('Нөмір көшірілді — банкте қойыңыз','Номер скопирован — вставьте в банке','Number copied — paste it in the bank'));
+    window.open(b.url,'_blank','noopener');
+   });
+  }
+  o.querySelector('#kgp-tabs').addEventListener('click',function(e){var x=e.target.closest('button[data-b]');if(!x)return;cur=x.getAttribute('data-b');draw();});
+  draw();
   o.querySelector('#kgp-paid').addEventListener('click',async function(){
-   var btn=this,ref=$('kgp-ref').value.trim();
+   var btn=this,ref=$('kgp-ref').value.trim(),bk=banks.filter(function(x){return x.id===cur;})[0];
    btn.disabled=true;
    try{
-    var who=(currentUser&&(currentUser.name||currentUser.username||currentUser.email))||'';
-    var msg='💳 Тариф төлемі (Kaspi)\nТариф: '+t.name+' — '+t.price+'\nЧек/операция №: '+(ref||'—')+(who?'\nҚолданушы: '+who:'')+'\nТөледім, тексеріп доступ беруіңізді сұраймын.';
+    var uid=await myId(),who=(currentUser&&(currentUser.name||currentUser.username||currentUser.email))||'';
+    try{var ins=await sb().from('tariff_payments').insert({user_id:uid,tariff_id:String(t.id),tariff_name:t.name,price:t.price,bank:bk.label,ref:ref||null,status:'pending'});if(ins.error)console.error('tariff_payments',ins.error);}catch(e){console.error(e);}
+    var msg='💳 Тариф төлемі ('+bk.label+')\nТариф: '+t.name+' — '+t.price+'\nЧек/операция №: '+(ref||'—')+(who?'\nҚолданушы: '+who:'')+'\nТөледім, тексеріп растауыңызды сұраймын.';
     if(!SUP()||typeof window.openDM!=='function')throw new Error(T('Қолдау қызметі табылмады','Поддержка не найдена','Support not found'));
     o.remove();
     var mm=$('modal-tariffs');if(mm)mm.classList.add('hidden');
@@ -4724,9 +4755,109 @@ var ALL=SEA.concat(HOL);
     var inp=$('dm-input');if(!inp)throw new Error('dm');
     inp.value=msg.slice(0,500);
     await window.sendDM();
+    if(typeof window.note==='function')window.note('⏳ '+T('Төлем растауға жіберілді. Иесі растағаннан кейін тариф қосылады','Платёж отправлен на подтверждение. После подтверждения тариф включится','Payment sent for confirmation. The tariff turns on once confirmed'));
    }catch(e){console.error(e);var er=$('kgp-err');if(er)er.textContent=String(e&&e.message||e);btn.disabled=false;}
   });
  }
+
+ /* ---------- иесі (қолдау қызметі): төлемді растау / растамау ---------- */
+ async function pname(id){
+  if(PNAMES[id])return PNAMES[id];
+  try{var r=await sb().from('profiles').select('id,name,surname,nickname').eq('id',id).maybeSingle();
+   if(r.data)PNAMES[id]=((r.data.name||'')+' '+(r.data.surname||'')).trim()||r.data.nickname||id.slice(0,8);}catch(e){}
+  return PNAMES[id]||String(id).slice(0,8);
+ }
+ async function loadPending(){
+  if(!isSup()||!sb())return;
+  try{
+   var r=await sb().from('tariff_payments').select('*').eq('status','pending').order('created_at',{ascending:true});
+   if(r.error)return;
+   var rows=r.data||[];
+   for(var i=0;i<rows.length;i++)await pname(rows[i].user_id);
+   var first=(pendSeen===null);if(first)pendSeen={};
+   var fresh=rows.filter(function(x){return !pendSeen[x.id];});
+   rows.forEach(function(x){pendSeen[x.id]=1;});
+   PEND=rows;renderPend();
+   if(first&&rows.length&&typeof window.note==='function')window.note('💳 '+rows.length+' '+T('төлем растауды күтіп тұр (Тарифтер бетінде)','платежей ждут подтверждения (страница «Тарифы»)','payments await confirmation (Tariffs page)'));
+   else if(fresh.length)askConfirm(fresh[0]);
+  }catch(e){}
+ }
+ function renderPend(){
+  var b=$('kg-pend');if(!b)return;
+  if(!PEND.length){b.style.display='none';b.innerHTML='';return;}
+  b.style.display='block';
+  b.innerHTML='<div style="font-weight:900;margin-bottom:6px">💳 '+esc(T('Растауды күтіп тұрған төлемдер','Платежи, ожидающие подтверждения','Payments awaiting confirmation'))+' ('+PEND.length+')</div>'+
+   PEND.map(function(x){return '<div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px;margin-top:6px"><div style="flex:1;min-width:0;font-size:12px"><b>'+esc(PNAMES[x.user_id]||'?')+'</b><br>'+esc(x.tariff_name+' — '+(x.price||''))+' · '+esc(x.bank||'')+'<br><span style="opacity:.7">'+esc(dstr(x.created_at))+'</span></div><button type="button" data-pend="'+esc(x.id)+'" style="background:#16a34a;color:#fff;font-weight:800;font-size:12px;padding:8px 12px;border-radius:12px">'+esc(T('Қарау','Открыть','Review'))+'</button></div>';}).join('');
+ }
+ function askConfirm(p){
+  if(!isSup()||document.querySelector('.kgp-ov'))return;
+  var o=overlay('<h3>🔔 '+esc(T('Жаңа төлем','Новый платёж','New payment'))+'</h3>'+
+   '<div style="font-size:14px;line-height:1.6"><b>'+esc(PNAMES[p.user_id]||'?')+'</b> '+esc(T('мына тарифті сатып алды:','купил(а) тариф:','bought the tariff:'))+'<br><b>'+esc(p.tariff_name)+'</b> — '+esc(p.price||'')+'<br>'+esc(T('Банк: ','Банк: ','Bank: '))+esc(p.bank||'—')+'<br>'+esc(T('Чек №: ','Чек №: ','Receipt no.: '))+esc(p.ref||'—')+'</div>'+
+   '<div class="kgp-warn">'+esc(T('Банк қосымшасында ақша түскенін тексеріңіз. Түссе — растаңыз, түспесе — растамаңыз.','Проверьте в приложении банка, пришли ли деньги. Пришли — подтвердите, нет — отклоните.','Check in your bank app that the money arrived. Arrived — confirm, otherwise reject.'))+'</div>'+
+   '<input id="kgc-d" type="number" min="0" step="1" value="30" placeholder="'+esc(T('Күн саны (0 = мерзімсіз)','Дней (0 = бессрочно)','Days (0 = no expiry)'))+'">'+
+   '<div class="kgp-err" id="kgp-err"></div>'+
+   '<button type="button" class="kgp-b ok" id="kgc-ok">✅ '+esc(T('Ақша түсті, растау','Деньги пришли, подтвердить','Money arrived, confirm'))+'</button>'+
+   '<button type="button" class="kgp-b rd" id="kgc-no">❌ '+esc(T('Түскен жоқ, растамау','Не пришли, отклонить','Not received, reject'))+'</button>'+
+   '<button type="button" class="kgp-b no" data-x>'+esc(T('Кейін','Позже','Later'))+'</button>');
+  async function done(status){
+   var er=$('kgp-err');
+   try{
+    var now=new Date().toISOString();
+    if(status==='confirmed'){
+     var days=Math.max(0,parseInt($('kgc-d').value,10)||0),exp=days?new Date(Date.now()+days*864e5).toISOString():null;
+     var a=await sb().from('tariff_access').upsert({user_id:p.user_id,tariff_id:String(p.tariff_id),tariff_name:p.tariff_name,granted_at:now,expires_at:exp},{onConflict:'user_id'});
+     if(a.error)throw a.error;grantCache[p.user_id]=null;
+    }
+    var u=await sb().from('tariff_payments').update({status:status,decided_at:now}).eq('id',p.id).select('id');
+    if(u.error)throw u.error;
+    if(!u.data||!u.data.length)throw new Error('row-level security');
+    PEND=PEND.filter(function(x){return x.id!==p.id;});renderPend();o.remove();
+    if(typeof window.note==='function')window.note(status==='confirmed'?'✅ '+T('Төлем расталды, тариф қосылды','Платёж подтверждён, тариф включён','Payment confirmed, tariff enabled'):'❌ '+T('Төлем расталмады','Платёж отклонён','Payment rejected'));
+   }catch(e){console.error(e);if(er)er.textContent=errMsg(e);}
+  }
+  o.querySelector('#kgc-ok').addEventListener('click',function(){this.disabled=true;done('confirmed');});
+  o.querySelector('#kgc-no').addEventListener('click',function(){if(confirm(T('Төлем түспегені анық па?','Точно не пришли деньги?','Sure the money did not arrive?')))done('rejected');});
+ }
+ document.addEventListener('click',function(e){var b=e.target.closest('[data-pend]');if(!b)return;var p=PEND.filter(function(x){return x.id===b.getAttribute('data-pend');})[0];if(p)askConfirm(p);});
+ async function checkRej(id){
+  try{
+   var r=await sb().from('tariff_payments').select('id,status,tariff_name').eq('user_id',id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+   var d=r&&r.data;
+   if(d&&d.status==='rejected'&&localStorage.getItem(PAYSEEN)!==String(d.id)){
+    localStorage.setItem(PAYSEEN,String(d.id));
+    if(typeof window.note==='function')window.note('❌ '+T('Төлеміңіз расталмады (ақша түспеді): ','Платёж не подтверждён (деньги не поступили): ','Payment not confirmed (money not received): ')+d.tariff_name);
+   }
+  }catch(e){}
+ }
+ /* иесі: Halyk / Freedom деректері + күтіп тұрған төлемдер қорабы */
+ function extraForms(){
+  var w=document.querySelector('#tab-tariffs .sp-wrap');if(!w||!isSup())return;
+  var anchor=$('kg-kaspi')||w.querySelector('.sp-head');if(!anchor)return;
+  if(!$('kg-pend')){
+   var pb=document.createElement('div');pb.id='kg-pend';pb.className='sp-form open';pb.style.display='none';
+   var head=w.querySelector('.sp-head');if(head&&head.nextSibling)w.insertBefore(pb,head.nextSibling);else w.appendChild(pb);
+   renderPend();
+  }
+  if(!$('kg-banks')&&$('kg-kaspi')){
+   var d=document.createElement('div');d.id='kg-banks';d.className='sp-form open';
+   d.innerHTML='<div style="font-weight:900;margin-bottom:6px">🏦 '+esc(T('Halyk және Freedom төлем деректері','Реквизиты Halyk и Freedom','Halyk and Freedom payment details'))+'</div>'+
+    '<div style="font-size:12px;opacity:.8;margin-bottom:8px">'+esc(T('Карта нөмірін немесе банкке байланған телефон нөмірін жазыңыз. Бос қалдырсаңыз, сол банк таңдауда шықпайды. CVV, мерзім және PIN ЕШҚАШАН жазбаңыз.','Укажите номер карты или телефон, привязанный к банку. Если оставить пустым, банк не появится в выборе. CVV, срок и PIN НИКОГДА не вводите.','Enter a card number or the phone linked to the bank. Leave empty to hide that bank. NEVER enter CVV, expiry or PIN.'))+'</div>'+
+    '<input id="kg-h-name" maxlength="60" placeholder="Halyk: '+esc(T('алушының аты','имя получателя','recipient name'))+'" value="'+esc(BANKX.halyk.name)+'">'+
+    '<input id="kg-h-val" maxlength="40" inputmode="numeric" placeholder="Halyk: '+esc(T('карта / телефон нөмірі','номер карты / телефона','card / phone number'))+'" value="'+esc(BANKX.halyk.value)+'">'+
+    '<input id="kg-f-name" maxlength="60" placeholder="Freedom: '+esc(T('алушының аты','имя получателя','recipient name'))+'" value="'+esc(BANKX.freedom.name)+'">'+
+    '<input id="kg-f-val" maxlength="40" inputmode="numeric" placeholder="Freedom: '+esc(T('карта / телефон нөмірі','номер карты / телефона','card / phone number'))+'" value="'+esc(BANKX.freedom.value)+'">'+
+    '<button type="button" class="sp-save" id="kg-b-save">'+esc(T('Сақтау','Сохранить','Save'))+'</button>';
+   $('kg-kaspi').parentNode.insertBefore(d,$('kg-kaspi').nextSibling);
+   d.querySelector('#kg-b-save').addEventListener('click',async function(){
+    var b=this;b.disabled=true;
+    BANKX={halyk:{name:$('kg-h-name').value.trim(),value:$('kg-h-val').value.trim()},freedom:{name:$('kg-f-name').value.trim(),value:$('kg-f-val').value.trim()}};
+    try{var r=await sb().from('site_content').upsert({key:'banks',value:BANKX,updated_at:new Date().toISOString()});if(r.error)throw r.error;b.textContent='✓';}
+    catch(er){console.error(er);alert('Серверге сақталмады.\n'+(er.message||er));}
+    setTimeout(function(){b.disabled=false;b.textContent=T('Сақтау','Сохранить','Save');},1200);
+   });
+  }
+ }
+ 
  document.addEventListener('click',function(e){
   var c=e.target.closest('#modal-tariffs .sp-t[data-tid]');
   if(!c||isSup())return;
@@ -4755,7 +4886,7 @@ var ALL=SEA.concat(HOL);
    setTimeout(function(){b.disabled=false;b.textContent=T('Сақтау','Сохранить','Save');},1200);
   });
  }
- var tt=$('tab-tariffs');if(tt)new MutationObserver(function(){kaspiForm();}).observe(tt,{childList:true,subtree:true});
+ var tt=$('tab-tariffs');if(tt)new MutationObserver(function(){kaspiForm();extraForms();}).observe(tt,{childList:true,subtree:true});
 
  /* ---------- қолдау қызметі: чаттағы «Доступ беру» ---------- */
  var _od=window.openDM;
@@ -4819,11 +4950,13 @@ var ALL=SEA.concat(HOL);
  /* ---------- автоматты жаңару ---------- */
  var _ot=window.openTariffsModal;
  if(typeof _ot==='function')window.openTariffsModal=function(){if(!isSup()){loadAll();}return _ot.apply(this,arguments);};
+ try{var c2=sb();if(c2&&c2.channel)c2.channel('kg_tariff_payments').on('postgres_changes',{event:'*',schema:'public',table:'tariff_payments'},function(){if(isSup())loadPending();else loadMine().then(paint);}).subscribe();}catch(e){}
  try{var c=sb();if(c&&c.channel)c.channel('kg_tariff_access').on('postgres_changes',{event:'*',schema:'public',table:'tariff_access'},function(){loadMine().then(paint);}).subscribe();}catch(e){}
  document.addEventListener('visibilitychange',function(){if(!document.hidden)loadAll();});
  setInterval(function(){if(!document.hidden)loadAll();},60000);
  var _sl=window.setLang||(typeof setLang==='function'?setLang:null);
- setInterval(function(){try{kaspiForm();}catch(e){}},1000);
+ setInterval(function(){try{kaspiForm();extraForms();}catch(e){}},1000);
+ setInterval(function(){if(!document.hidden&&isSup())loadPending();},20000);
  setTimeout(loadAll,1200);
 })();
 </script>
