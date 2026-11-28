@@ -233,7 +233,7 @@ body.support-mode .sup-tabs{display:none!important}
 <script>window.__t0=Date.now();</script><body id="body-root" class="bg-gray-100 text-gray-800 font-sans pb-28 min-h-screen transition-colors duration-200">
 <div id="kg-splash">
 <style>
-#kg-splash{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 48%,#050b1a 0%,#02050d 55%,#000 100%);color:#fde68a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;transition:opacity .8s ease,visibility .8s;touch-action:manipulation}
+#kg-splash{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 48%,#1c0e03 0%,#0b0502 55%,#000 100%);color:#fde68a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;transition:opacity .8s ease,visibility .8s;touch-action:manipulation}
 #kg-splash.out{opacity:0;visibility:hidden}
 #kg-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #kg-splash .kg-top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 6vh);text-align:center;pointer-events:none;transition:opacity .7s ease}
@@ -342,7 +342,7 @@ body.support-mode .sup-tabs{display:none!important}
    // atmosphere glow
    if(cam.k<3){
     var ag=ctx.createRadialGradient(cx,cy,R*0.97,cx,cy,R*1.28);
-    ag.addColorStop(0,'rgba(90,165,255,0.55)');ag.addColorStop(0.3,'rgba(60,120,240,0.2)');ag.addColorStop(1,'rgba(30,80,210,0)');
+    ag.addColorStop(0,'rgba(251,191,36,0.5)');ag.addColorStop(0.3,'rgba(245,158,11,0.18)');ag.addColorStop(1,'rgba(180,83,9,0)');
     ctx.fillStyle=ag;ctx.beginPath();ctx.arc(cx,cy,R*1.28,0,TAU);ctx.fill();
    }
 
@@ -350,25 +350,25 @@ body.support-mode .sup-tabs{display:none!important}
    ctx.save();
    ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);
    var og=ctx.createRadialGradient(cx-R*0.35,cy-R*0.35,R*0.1,cx,cy,R*1.05);
-   og.addColorStop(0,'#17508f');og.addColorStop(0.5,'#0b2d5c');og.addColorStop(1,'#030c1f');
+   og.addColorStop(0,'#b45309');og.addColorStop(0.5,'#7c3510');og.addColorStop(1,'#2a1105');
    ctx.fillStyle=og;ctx.fill();
    ctx.clip();
 
    var kz=Math.min(cam.k,6);
-   ctx.beginPath();path(grat);ctx.strokeStyle='rgba(150,195,255,0.09)';ctx.lineWidth=0.5;ctx.stroke();
-   ctx.beginPath();path(g.land);ctx.fillStyle='#35523f';ctx.fill();
-   ctx.beginPath();path(g.land);ctx.strokeStyle='rgba(170,215,190,0.35)';ctx.lineWidth=0.6;ctx.stroke();
-   ctx.beginPath();path(g.borders);ctx.strokeStyle='rgba(235,245,255,0.28)';ctx.lineWidth=0.4+0.15*kz;ctx.stroke();
+   ctx.beginPath();path(grat);ctx.strokeStyle='rgba(253,230,138,0.13)';ctx.lineWidth=0.5;ctx.stroke();
+   ctx.beginPath();path(g.land);ctx.fillStyle='#e3b877';ctx.fill();
+   ctx.beginPath();path(g.land);ctx.strokeStyle='rgba(251,227,180,0.6)';ctx.lineWidth=0.6;ctx.stroke();
+   ctx.beginPath();path(g.borders);ctx.strokeStyle='rgba(124,53,16,0.5)';ctx.lineWidth=0.4+0.15*kz;ctx.stroke();
    if(g.kz){
-    ctx.beginPath();path(g.kz);ctx.fillStyle='rgba(245,176,40,0.40)';ctx.fill();
+    ctx.beginPath();path(g.kz);ctx.fillStyle='rgba(250,204,21,0.9)';ctx.fill();
     ctx.shadowColor='rgba(245,158,11,0.9)';ctx.shadowBlur=10;
-    ctx.strokeStyle='rgba(255,224,130,0.95)';ctx.lineWidth=1+0.25*kz;ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,0.95)';ctx.lineWidth=1+0.25*kz;ctx.stroke();
     ctx.shadowBlur=0;
    }
 
    // 3D shading
    var sg=ctx.createRadialGradient(cx-R*0.3,cy-R*0.32,R*0.15,cx-R*0.1,cy-R*0.1,R*1.15);
-   sg.addColorStop(0,'rgba(0,0,12,0)');sg.addColorStop(0.55,'rgba(0,0,12,0.28)');sg.addColorStop(1,'rgba(0,0,12,0.82)');
+   sg.addColorStop(0,'rgba(30,10,0,0)');sg.addColorStop(0.55,'rgba(30,10,0,0.28)');sg.addColorStop(1,'rgba(30,10,0,0.8)');
    ctx.fillStyle=sg;ctx.fillRect(cx-R,cy-R,2*R,2*R);
 
    // origin pulses
@@ -380,7 +380,7 @@ body.support-mode .sup-tabs{display:none!important}
    ctx.restore();
 
    // rim
-   ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.strokeStyle='rgba(130,185,255,0.45)';ctx.lineWidth=1;ctx.stroke();
+   ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.strokeStyle='rgba(253,230,138,0.55)';ctx.lineWidth=1;ctx.stroke();
 
    ctx.save();
    ctx.globalCompositeOperation='lighter';
