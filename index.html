@@ -3744,7 +3744,7 @@ document.addEventListener('change',e=>{
  }
  function tariffCard(t,manage){
   const k=tierOf(t.name),ic=TIER_IC[k];
-  return '<div class="sp-card sp-t sp-t-'+k+'"><div class="sp-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="sp-name">'+(ic?'<i class="fa-solid '+ic+'" style="margin-right:6px"></i>':'')+esc(t.name)+'</div><div class="sp-price">'+esc(t.price)+'</div></div>'
+  return '<div class="sp-card sp-t sp-t-'+k+'" data-tid="'+esc(t.id)+'"><div class="sp-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="sp-name">'+(ic?'<i class="fa-solid '+ic+'" style="margin-right:6px"></i>':'')+esc(t.name)+'</div><div class="sp-price">'+esc(t.price)+'</div></div>'
    +(manage?'<div style="display:flex;flex-direction:column;gap:6px"><button class="sp-edit" data-act="edit-t" data-id="'+t.id+'">'+T('Өзгерту','Изменить','Edit')+'</button><button class="sp-del" data-act="del-t" data-id="'+t.id+'">'+T('Өшіру','Удалить','Delete')+'</button></div>':'')
    +'</div>'+(t.desc?'<div class="sp-desc">'+esc(t.desc)+'</div>':'')+'</div>';
  }
@@ -4562,5 +4562,258 @@ var ALL=SEA.concat(HOL);
 })();
 </script>
 
+<script id="kg-tariff-pay">
+/* ===== v22: Тариф төлемі (Kaspi) + қолдау қызметі арқылы доступ беру ===== */
+(function(){
+ var $=function(id){return document.getElementById(id);};
+ var sb=function(){return window.sb;};
+ var T=function(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;};
+ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+ var isSup=function(){try{return typeof isSupportMe==='function'&&isSupportMe();}catch(e){return false;}};
+ var SUP=function(){return window.SUPPORT_UID||'';};
+ var LS={tariffs:'otanic_tariffs',kaspi:'otanic_kaspi'};
+ var TF=[],KASPI={name:'',phone:''},MINE=null,kgWith=null,grantCache={};
+ function lj(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+ function active(r){return !!r&&(!r.expires_at||new Date(r.expires_at).getTime()>Date.now());}
+ function dstr(v){try{var d=new Date(v),z=function(n){return (n<10?'0':'')+n;};return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear();}catch(e){return String(v||'');}}
+ function errMsg(e){var m=String((e&&e.message)||e||'');
+  if(/does not exist|PGRST205|42P01|schema cache/i.test(m))return T('tariff_access кестесі жоқ: supabase_tariff_access.sql файлын Supabase → SQL Editor ішінде іске қосыңыз.','Нет таблицы tariff_access: выполните supabase_tariff_access.sql в Supabase → SQL Editor.','Table tariff_access is missing: run supabase_tariff_access.sql in Supabase → SQL Editor.');
+  if(/row-level security|policy|permission|42501/i.test(m))return T('Рұқсат жоқ: тек қолдау қызметі акаунты доступ бере алады.','Нет прав: доступ может выдавать только аккаунт поддержки.','No permission: only the support account can grant access.');
+  return m||T('Қате шықты','Произошла ошибка','Something went wrong');}
+
+ /* ---------- стильдер ---------- */
+ var st=document.createElement('style');
+ st.textContent=
+ '#modal-tariffs .sp-t[data-tid]{cursor:pointer;transition:transform .15s}#modal-tariffs .sp-t[data-tid]:hover{transform:translateY(-2px)}'+
+ '.kg-pay-l{margin-top:10px;font-size:12px;font-weight:800;opacity:.85}'+
+ '.kg-act-b{margin-top:10px;display:inline-block;background:#16a34a;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px}'+
+ '.kg-hint2{font-size:12px;color:#6b7280;text-align:center;margin:0 0 10px}'+
+ '.kgp-ov{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.7);display:flex;padding:14px;overflow-y:auto}'+
+ '.kgp-card{width:100%;max-width:25rem;margin:auto;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;background:#fff;color:#111827}'+
+ 'body.dark .kgp-card,body.support-mode .kgp-card{background:#111827;color:#f3f4f6;border:1px solid #92400e}'+
+ '.kgp-card h3{font-weight:900;font-size:17px}'+
+ '.kgp-kaspi{background:linear-gradient(135deg,#f14635 0%,#b91c1c 100%);color:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 20px rgba(185,28,28,.35)}'+
+ '.kgp-kaspi .lg{font-weight:900;font-size:18px;letter-spacing:.02em}'+
+ '.kgp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 10px}'+
+ '.kgp-row small{display:block;font-size:10px;opacity:.85}.kgp-row b{font-size:15px;word-break:break-all}'+
+ '.kgp-cp{flex:none;background:#fff;color:#b91c1c;font-weight:800;font-size:11px;padding:6px 10px;border-radius:99px}'+
+ '.kgp-steps{font-size:12px;line-height:1.55;opacity:.9}'+
+ '.kgp-card input,.kgp-card select{width:100%;border:1px solid #d1d5db;border-radius:12px;padding:10px 12px;font-size:14px;background:#fff;color:#111827}'+
+ 'body.dark .kgp-card input,body.dark .kgp-card select,body.support-mode .kgp-card input,body.support-mode .kgp-card select{background:#1f2937;color:#f3f4f6;border-color:#374151}'+
+ '.kgp-b{padding:12px 0;border-radius:12px;font-weight:800;font-size:14px;width:100%}'+
+ '.kgp-b.ok{background:#16a34a;color:#fff}.kgp-b.am{background:#92400e;color:#fff}.kgp-b.no{background:#e5e7eb;color:#374151}.kgp-b.rd{background:#dc2626;color:#fff}.kgp-b:disabled{opacity:.6}'+
+ '.kgp-warn{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700}'+
+ '.kgp-err{color:#dc2626;font-size:12px;font-weight:700}'+
+ '#kg-grant-bar{display:none;margin:0 0 8px}'+
+ '#kg-grant-bar button{width:100%;padding:10px 12px;border-radius:14px;background:#065f46;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 3px 10px rgba(0,0,0,.25)}'+
+ '#kg-grant-bar small{font-weight:600;opacity:.9;font-size:11px}';
+ document.head.appendChild(st);
+
+ /* ---------- деректерді жүктеу ---------- */
+ async function loadContent(key){
+  try{var c=sb();if(c){var r=await c.from('site_content').select('value').eq('key',key).maybeSingle();if(!r.error&&r.data)return r.data.value;if(!r.error&&!r.data)return null;}}catch(e){}
+  return undefined;
+ }
+ async function loadAll(){
+  var t=await loadContent('tariffs');
+  TF=Array.isArray(t)?t:(t===undefined?lj(LS.tariffs,[]):[]);
+  var k=await loadContent('kaspi');
+  if(k&&typeof k==='object'&&!Array.isArray(k)){KASPI={name:k.name||'',phone:k.phone||''};try{localStorage.setItem(LS.kaspi,JSON.stringify(KASPI));}catch(e){}}
+  else if(k===undefined){var kl=lj(LS.kaspi,null);if(kl)KASPI=kl;}
+  await loadMine();
+  paint();
+ }
+ async function myId(){try{var r=await sb().auth.getUser();return r&&r.data&&r.data.user?r.data.user.id:null;}catch(e){return null;}}
+ async function loadMine(){
+  try{
+   if(!sb()||isSup()){MINE=null;return;}
+   var id=await myId();if(!id){MINE=null;return;}
+   var r=await sb().from('tariff_access').select('*').eq('user_id',id).maybeSingle();
+   if(r.error){return;}
+   var was=active(MINE);MINE=r.data||null;
+   if(!was&&active(MINE)&&typeof window.note==='function')window.note('✅ '+T('Тариф белсенді: ','Тариф активен: ','Tariff active: ')+MINE.tariff_name);
+  }catch(e){}
+ }
+ window.kgTariff=function(){return active(MINE)?MINE:null;};
+
+ /* ---------- қарапайым қолданушы: тарифтер терезесін толықтыру ---------- */
+ function paint(){
+  var box=document.querySelector('#modal-tariffs>div');if(!box)return;
+  var cards=box.querySelectorAll('.sp-t[data-tid]');
+  if(!isSup()){
+   cards.forEach(function(c){
+    var on=active(MINE)&&String(MINE.tariff_id)===c.getAttribute('data-tid');
+    var ex=c.querySelector('.kg-act-b,.kg-pay-l');if(ex&&((on&&ex.classList.contains('kg-pay-l'))||(!on&&ex.classList.contains('kg-act-b')))){ex.remove();ex=null;}
+    if(!ex){
+     var d=document.createElement('div');
+     if(on){d.className='kg-act-b';d.textContent='✓ '+T('Белсенді','Активен','Active')+(MINE.expires_at?' · '+dstr(MINE.expires_at):'');}
+     else{d.className='kg-pay-l';d.textContent='💳 '+T('Kaspi арқылы төлеу ›','Оплатить через Kaspi ›','Pay with Kaspi ›');}
+     c.appendChild(d);
+    }
+   });
+   if(cards.length&&!box.querySelector('.kg-hint2')){
+    var p=document.createElement('p');p.className='kg-hint2';p.textContent=T('Төлеу үшін тарифтің үстін басыңыз','Нажмите на тариф, чтобы оплатить','Tap a tariff to pay');
+    cards[0].parentNode.insertBefore(p,cards[0]);
+   }
+  }
+  kaspiForm();
+ }
+ var mo=new MutationObserver(function(){paint();});
+ var mt=$('modal-tariffs');if(mt)mo.observe(mt,{childList:true,subtree:true});
+
+ /* ---------- төлем терезесі ---------- */
+ function overlay(html){
+  var o=document.querySelector('.kgp-ov');if(o)o.remove();
+  o=document.createElement('div');o.className='kgp-ov';o.innerHTML='<div class="kgp-card">'+html+'</div>';
+  document.body.appendChild(o);
+  o.addEventListener('mousedown',function(e){if(e.target===o)o.remove();});
+  o.querySelectorAll('[data-x]').forEach(function(b){b.addEventListener('click',function(){o.remove();});});
+  return o;
+ }
+ function digits(p){var m=String(p||'').match(/\d[\d\s.,]*/);return m?m[0].replace(/\s+/g,'').replace(/[.,]+$/,'').replace(',','.'):'';}
+ function copy(txt,btn){
+  var done=function(){var o=btn.textContent;btn.textContent='✓';setTimeout(function(){btn.textContent=o;},1200);};
+  try{navigator.clipboard.writeText(txt).then(done,function(){fallback();});}catch(e){fallback();}
+  function fallback(){var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();done();}
+ }
+ async function openPay(t){
+  if(typeof currentUser==='undefined'||!currentUser||!(await myId())){alert(T('Алдымен жүйеге кіріңіз','Сначала войдите в аккаунт','Please sign in first'));return;}
+  await loadMine();
+  if(active(MINE)&&String(MINE.tariff_id)===String(t.id)){
+   overlay('<h3>✅ '+esc(t.name)+'</h3><p style="font-size:14px">'+esc(T('Бұл тариф сізде белсенді','Этот тариф у вас активен','This tariff is active for you'))+(MINE.expires_at?'<br><b>'+esc(T('Мерзімі: ','Срок до: ','Valid until: ')+dstr(MINE.expires_at))+'</b>':'')+'</p><button type="button" class="kgp-b no" data-x>'+esc(T('Жабу','Закрыть','Close'))+'</button>');
+   return;
+  }
+  var amt=digits(t.price),has=KASPI.phone||KASPI.name;
+  var kaspi=has
+   ?'<div class="kgp-kaspi"><div class="lg">Kaspi.kz</div>'+
+     (KASPI.name?'<div class="kgp-row"><div><small>'+esc(T('Алушы','Получатель','Recipient'))+'</small><b>'+esc(KASPI.name)+'</b></div></div>':'')+
+     (KASPI.phone?'<div class="kgp-row"><div><small>'+esc(T('Kaspi нөмірі','Номер Kaspi','Kaspi number'))+'</small><b>'+esc(KASPI.phone)+'</b></div><button type="button" class="kgp-cp" data-cp="'+esc(KASPI.phone)+'">'+esc(T('Көшіру','Копия','Copy'))+'</button></div>':'')+
+     '<div class="kgp-row"><div><small>'+esc(T('Сомасы','Сумма','Amount'))+'</small><b>'+esc(t.price)+'</b></div>'+(amt?'<button type="button" class="kgp-cp" data-cp="'+esc(amt)+'">'+esc(T('Көшіру','Копия','Copy'))+'</button>':'')+'</div></div>'
+   :'<div class="kgp-warn">'+esc(T('Төлем деректері әлі қосылмаған. Қолдау қызметіне жазыңыз.','Реквизиты оплаты ещё не добавлены. Напишите в поддержку.','Payment details are not set yet. Please contact support.'))+'</div>';
+  var o=overlay('<h3>💳 '+esc(T('Тарифті төлеу','Оплата тарифа','Pay for tariff'))+': '+esc(t.name)+'</h3>'+kaspi+
+   '<div class="kgp-steps">'+esc(T('1) Kaspi қосымшасында «Аударым» бөліміне өтіңіз','1) В приложении Kaspi откройте «Переводы»','1) In the Kaspi app open Transfers'))+'<br>'+
+   esc(T('2) Нөмір мен соманы жазып, аударыңыз','2) Укажите номер и сумму и переведите','2) Enter the number and amount and send'))+'<br>'+
+   esc(T('3) Төменгі «Төледім» батырмасын басыңыз — қолдау қызметі тексеріп, доступ береді','3) Нажмите «Я оплатил» — поддержка проверит и откроет доступ','3) Press “I paid” — support will verify and open access'))+'</div>'+
+   '<input id="kgp-ref" maxlength="60" placeholder="'+esc(T('Kaspi чек / операция нөмірі (міндетті емес)','№ чека / операции Kaspi (необязательно)','Kaspi receipt / operation no. (optional)'))+'">'+
+   '<div id="kgp-err" class="kgp-err"></div>'+
+   '<button type="button" class="kgp-b ok" id="kgp-paid">'+esc(T('Төледім, қолдау қызметіне хабарлау','Я оплатил, сообщить поддержке','I paid, notify support'))+'</button>'+
+   '<button type="button" class="kgp-b no" data-x>'+esc(T('Жабу','Закрыть','Close'))+'</button>');
+  o.querySelectorAll('[data-cp]').forEach(function(b){b.addEventListener('click',function(){copy(b.getAttribute('data-cp'),b);});});
+  o.querySelector('#kgp-paid').addEventListener('click',async function(){
+   var btn=this,ref=$('kgp-ref').value.trim();
+   btn.disabled=true;
+   try{
+    var who=(currentUser&&(currentUser.name||currentUser.username||currentUser.email))||'';
+    var msg='💳 Тариф төлемі (Kaspi)\nТариф: '+t.name+' — '+t.price+'\nЧек/операция №: '+(ref||'—')+(who?'\nҚолданушы: '+who:'')+'\nТөледім, тексеріп доступ беруіңізді сұраймын.';
+    if(!SUP()||typeof window.openDM!=='function')throw new Error(T('Қолдау қызметі табылмады','Поддержка не найдена','Support not found'));
+    o.remove();
+    var mm=$('modal-tariffs');if(mm)mm.classList.add('hidden');
+    await window.openDM(SUP());
+    var inp=$('dm-input');if(!inp)throw new Error('dm');
+    inp.value=msg.slice(0,500);
+    await window.sendDM();
+   }catch(e){console.error(e);var er=$('kgp-err');if(er)er.textContent=String(e&&e.message||e);btn.disabled=false;}
+  });
+ }
+ document.addEventListener('click',function(e){
+  var c=e.target.closest('#modal-tariffs .sp-t[data-tid]');
+  if(!c||isSup())return;
+  var t=TF.filter(function(x){return String(x.id)===c.getAttribute('data-tid');})[0];
+  if(t)openPay(t);
+ });
+
+ /* ---------- қолдау қызметі: Kaspi деректері (Тарифтер бетінде) ---------- */
+ function kaspiForm(){
+  var w=document.querySelector('#tab-tariffs .sp-wrap');if(!w||!isSup()||$('kg-kaspi'))return;
+  var head=w.querySelector('.sp-head');
+  var d=document.createElement('div');d.id='kg-kaspi';d.className='sp-form open';
+  d.innerHTML='<div style="font-weight:900;margin-bottom:6px">💳 '+esc(T('Kaspi төлем деректері','Реквизиты Kaspi','Kaspi payment details'))+'</div>'+
+   '<div style="font-size:12px;opacity:.8;margin-bottom:8px">'+esc(T('Қолданушы тарифті басқанда осы деректер шығады. Бұл деректі барлық қолданушы көреді: толық карта нөмірінің орнына Kaspi-ге байланған телефон нөмірін жазған жөн.','Эти данные видит пользователь при нажатии на тариф. Их видят все: лучше указать телефон, привязанный к Kaspi, а не полный номер карты.','Users see this when they tap a tariff. Everyone can see it, so prefer the phone number linked to Kaspi over a full card number.'))+'</div>'+
+   '<input id="kg-k-name" maxlength="60" placeholder="'+esc(T('Алушының аты (мыс: Бағлан А.)','Имя получателя (напр.: Баглан А.)','Recipient name'))+'" value="'+esc(KASPI.name)+'">'+
+   '<input id="kg-k-phone" maxlength="40" inputmode="tel" placeholder="'+esc(T('Kaspi нөмірі (мыс: +7 7XX XXX XX XX)','Номер Kaspi (напр.: +7 7XX XXX XX XX)','Kaspi number (e.g. +7 7XX XXX XX XX)'))+'" value="'+esc(KASPI.phone)+'">'+
+   '<button type="button" class="sp-save" id="kg-k-save">'+esc(T('Сақтау','Сохранить','Save'))+'</button>';
+  if(head&&head.nextSibling)w.insertBefore(d,head.nextSibling);else w.appendChild(d);
+  d.querySelector('#kg-k-save').addEventListener('click',async function(){
+   var b=this,n=$('kg-k-name').value.trim(),p=$('kg-k-phone').value.trim();
+   if(!p&&!n){alert(T('Нөмір немесе атын жазыңыз','Укажите номер или имя','Enter a number or name'));return;}
+   b.disabled=true;KASPI={name:n,phone:p};
+   try{localStorage.setItem(LS.kaspi,JSON.stringify(KASPI));}catch(e){}
+   try{var r=await sb().from('site_content').upsert({key:'kaspi',value:KASPI,updated_at:new Date().toISOString()});if(r.error)throw r.error;b.textContent='✓';}
+   catch(er){console.error(er);alert('Серверге сақталмады, тек осы құрылғыда сақталды.\n'+(er.message||er));}
+   setTimeout(function(){b.disabled=false;b.textContent=T('Сақтау','Сохранить','Save');},1200);
+  });
+ }
+ var tt=$('tab-tariffs');if(tt)new MutationObserver(function(){kaspiForm();}).observe(tt,{childList:true,subtree:true});
+
+ /* ---------- қолдау қызметі: чаттағы «Доступ беру» ---------- */
+ var _od=window.openDM;
+ if(typeof _od==='function')window.openDM=function(id){kgWith=id;return _od.apply(this,arguments);};
+ function bar(){
+  var b=$('kg-grant-bar');
+  if(!b){var anchor=$('dm-prod')||$('dm-list');if(!anchor||!anchor.parentNode)return null;b=document.createElement('div');b.id='kg-grant-bar';anchor.parentNode.insertBefore(b,anchor.nextSibling&&$('dm-prod')?anchor.nextSibling:anchor);}
+  return b;
+ }
+ async function userAccess(id){
+  try{var r=await sb().from('tariff_access').select('*').eq('user_id',id).maybeSingle();if(r.error)return grantCache[id]||null;grantCache[id]=r.data||null;return grantCache[id];}catch(e){return null;}
+ }
+ async function updateBar(){
+  var b=bar();if(!b)return;
+  var show=isSup()&&kgWith&&kgWith!==SUP()&&$('tab-dm')&&!$('tab-dm').classList.contains('hidden');
+  if(!show){b.style.display='none';return;}
+  b.style.display='block';
+  var cur=await userAccess(kgWith),txt=active(cur)?cur.tariff_name+(cur.expires_at?' · '+dstr(cur.expires_at):''):T('доступ жоқ','нет доступа','no access');
+  b.innerHTML='<button type="button" id="kg-grant-btn"><span>🔑 '+esc(T('Тарифке доступ беру','Выдать доступ к тарифу','Grant tariff access'))+'</span><small>'+esc(txt)+'</small></button>';
+  $('kg-grant-btn').onclick=function(){openGrant(kgWith,cur);};
+ }
+ var _rd=window.renderDM;
+ if(typeof _rd==='function')window.renderDM=function(){var r=_rd.apply(this,arguments);try{updateBar();}catch(e){}return r;};
+
+ async function openGrant(uidTarget,cur){
+  if(!isSup())return;
+  if(!TF.length){await loadAll();}
+  if(!TF.length){alert(T('Алдымен «Тарифтер» бетінде тариф қосыңыз','Сначала добавьте тарифы на странице «Тарифы»','Add tariffs on the Tariffs page first'));return;}
+  var opts=TF.map(function(t){return '<option value="'+esc(t.id)+'"'+(cur&&String(cur.tariff_id)===String(t.id)?' selected':'')+'>'+esc(t.name+' — '+t.price)+'</option>';}).join('');
+  var o=overlay('<h3>🔑 '+esc(T('Тарифке доступ беру','Выдать доступ к тарифу','Grant tariff access'))+'</h3>'+
+   '<select id="kgg-t">'+opts+'</select>'+
+   '<input id="kgg-d" type="number" min="0" step="1" value="30" placeholder="'+esc(T('Күн саны (0 = мерзімсіз)','Дней (0 = бессрочно)','Days (0 = no expiry)'))+'">'+
+   '<div style="font-size:11px;opacity:.7">'+esc(T('Күн саны: доступ неше күнге ашылады (0 = мерзімсіз).','Дни: на сколько дней открыть доступ (0 = бессрочно).','Days: how long the access lasts (0 = no expiry).'))+'</div>'+
+   '<div id="kgp-err" class="kgp-err"></div>'+
+   '<button type="button" class="kgp-b ok" id="kgg-ok">'+esc(T('Доступ беру','Выдать доступ','Grant access'))+'</button>'+
+   (active(cur)?'<button type="button" class="kgp-b rd" id="kgg-rm">'+esc(T('Доступты алып тастау','Забрать доступ','Revoke access'))+'</button>':'')+
+   '<button type="button" class="kgp-b no" data-x>'+esc(T('Болдырмау','Отмена','Cancel'))+'</button>');
+  async function say(text){var inp=$('dm-input');if(inp&&kgWith===uidTarget&&typeof window.sendDM==='function'){inp.value=text.slice(0,500);try{await window.sendDM();}catch(e){}}}
+  o.querySelector('#kgg-ok').addEventListener('click',async function(){
+   var btn=this;btn.disabled=true;
+   try{
+    var t=TF.filter(function(x){return String(x.id)===$('kgg-t').value;})[0];if(!t)throw new Error('tariff');
+    var days=Math.max(0,parseInt($('kgg-d').value,10)||0),exp=days?new Date(Date.now()+days*864e5).toISOString():null;
+    var r=await sb().from('tariff_access').upsert({user_id:uidTarget,tariff_id:String(t.id),tariff_name:t.name,granted_at:new Date().toISOString(),expires_at:exp},{onConflict:'user_id'});
+    if(r.error)throw r.error;
+    grantCache[uidTarget]={user_id:uidTarget,tariff_id:String(t.id),tariff_name:t.name,expires_at:exp};
+    o.remove();
+    await say('✅ Төлеміңіз расталды. «'+t.name+'» тарифіне доступ ашылды'+(exp?' (дейін: '+dstr(exp)+')':'')+'. Рахмет!');
+    updateBar();
+   }catch(e){console.error(e);var er=$('kgp-err');if(er)er.textContent=errMsg(e);btn.disabled=false;}
+  });
+  var rm=o.querySelector('#kgg-rm');
+  if(rm)rm.addEventListener('click',async function(){
+   if(!confirm(T('Доступты алып тастау керек пе?','Забрать доступ?','Revoke access?')))return;
+   rm.disabled=true;
+   try{var r=await sb().from('tariff_access').delete().eq('user_id',uidTarget);if(r.error)throw r.error;grantCache[uidTarget]=null;o.remove();await say('ℹ️ Тариф доступы тоқтатылды.');updateBar();}
+   catch(e){console.error(e);var er=$('kgp-err');if(er)er.textContent=errMsg(e);rm.disabled=false;}
+  });
+ }
+
+ /* ---------- автоматты жаңару ---------- */
+ var _ot=window.openTariffsModal;
+ if(typeof _ot==='function')window.openTariffsModal=function(){if(!isSup()){loadAll();}return _ot.apply(this,arguments);};
+ try{var c=sb();if(c&&c.channel)c.channel('kg_tariff_access').on('postgres_changes',{event:'*',schema:'public',table:'tariff_access'},function(){loadMine().then(paint);}).subscribe();}catch(e){}
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)loadAll();});
+ setInterval(function(){if(!document.hidden)loadAll();},60000);
+ var _sl=window.setLang||(typeof setLang==='function'?setLang:null);
+ setInterval(function(){try{kaspiForm();}catch(e){}},1000);
+ setTimeout(loadAll,1200);
+})();
+</script>
 </body>
 </html>
