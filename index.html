@@ -3129,9 +3129,7 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
 (function(){
  /* ───── ПРОМОКОДТАР ТІЗІМІ: тек осы жерде жазылған кодтар жұмыс істейді ─────
     формат:  'КОД': бонус_сомасы   (қосқыңыз келсе жаңа жол қосыңыз) */
- const PROMO_CODES={
-  'OTANIC2026':500
- };
+ const PROMO_CODES={}; /* енді промокодтарды тек Қолдау қызметі жасайды (v19) */
  const ONE_TIME_PER_USER=true; /* true: әр код бір аккаунтқа бір-ақ рет жұмыс істейді */
  const $=id=>document.getElementById(id);
  const who=()=>currentUser?(currentUser.authId||currentUser.salt||currentUser.email||'guest'):'guest';
@@ -3248,7 +3246,7 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
  },400);
  /* тек хабарламалар бөлімі */
  const _swS=switchTab;
-switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='partners'&&t!=='tariffs')t='inbox';return _swS.call(this,t);};
+switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='partners'&&t!=='tariffs'&&t!=='promos')t='inbox';return _swS.call(this,t);};
  /* тіл ауысқанда қолдау аты қайта сызылады */
  const _sl=setLang;
  setLang=function(){const r=_sl.apply(this,arguments);try{paintBrand();if(window.renderInbox)window.renderInbox();if(window.renderDM)window.renderDM(0);}catch(e){}return r;};
@@ -3523,7 +3521,8 @@ document.addEventListener('change',e=>{
   var SUPN=[
     {id:'nav-btn-feed',icon:'fa-globe',click:"switchTab('feed')",t:{kk:'Әлемдік чат',ru:'Мировой чат',en:'World chat'}},
     {id:'nav-btn-partners',icon:'fa-handshake-angle',click:'openPartnersModal()',t:{kk:'Серіктестер',ru:'Партнёры',en:'Partners'}},
-    {id:'nav-btn-tariffs',icon:'fa-tags',click:'openTariffsModal()',t:{kk:'Тарифтер',ru:'Тарифы',en:'Tariffs'}}
+    {id:'nav-btn-tariffs',icon:'fa-tags',click:'openTariffsModal()',t:{kk:'Тарифтер',ru:'Тарифы',en:'Tariffs'}},
+    {id:'nav-btn-promos',icon:'fa-ticket',click:"switchTab('promos')",t:{kk:'Промокод',ru:'Промокод',en:'Promo code'}}
   ];
   var inboxBtn=g('nav-btn-inbox');
   if(inboxBtn&&prof){
@@ -3916,6 +3915,193 @@ document.addEventListener('change',e=>{
  const _sl=setLang;setLang=function(){const r=_sl.apply(this,arguments);try{repaint();}catch(e){}return r;};
  data.partners=readLocal('partners');data.tariffs=readLocal('tariffs');repaint();
  load();
+})();
+</script>
+
+<script>
+/* ===== v19: Промокодтар — тек Қолдау қызметі жасайды; сатушы мен сатып алушы тек сол тізім бойынша қолдана алады ===== */
+(function(){
+ const $=id=>document.getElementById(id);
+ const sb=()=>window.sb;
+ const KEY='promos',LS='otanic_promos';
+ const T=(k,r,e)=>currentLang==='ru'?r:currentLang==='en'?e:k;
+ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const isSup=()=>typeof isSupportMe==='function'&&isSupportMe();
+ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ const who=()=>currentUser?(currentUser.authId||currentUser.salt||''):'';
+ const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
+ const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+ const norm=s=>String(s||'').trim().toUpperCase().replace(/\s+/g,'');
+ const itemTxt=a=>(a||[]).map(i=>i.name+(i.qty>1?' ×'+i.qty:'')).join(', ');
+ let promos=ld(LS,[]),usedMap={},editing=false;
+
+ /* ---- сервер: site_content кестесі (promos) + әр қолданысқа бір жол promo_use:<id>:<user> ---- */
+ async function fetchPromos(){
+  try{const c=sb();if(!c)return null;
+   const {data:r,error}=await c.from('site_content').select('value').eq('key',KEY).maybeSingle();
+   if(error)return null;
+   return r&&Array.isArray(r.value)?r.value:[];
+  }catch(e){return null;}
+ }
+ async function countUsed(id){
+  try{const c=sb();if(!c)return null;
+   const {count,error}=await c.from('site_content').select('key',{count:'exact',head:true}).like('key','promo_use:'+id+':%');
+   if(error)return null;return count||0;
+  }catch(e){return null;}
+ }
+ async function savePromos(){
+  sv(LS,promos);
+  try{const c=sb();if(!c)throw new Error('Supabase жоқ');
+   const {error}=await c.from('site_content').upsert({key:KEY,value:promos,updated_at:new Date().toISOString()});
+   if(error)throw error;
+  }catch(e){console.error(e);alert('Серверге сақталмады (site_content кестесін тексеріңіз). Қазір тек осы құрылғыда сақталды.\n'+(e.message||e));}
+ }
+
+ /* ---- қолдау қызметінің беті ---- */
+ const st=document.createElement('style');
+ st.textContent='.pm-code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;word-break:break-all}.pm-full{color:#dc2626!important;font-weight:800}.pm-row{display:flex;gap:8px}.pm-row input{margin-bottom:8px}.pm-gen{flex-shrink:0;width:46px;height:44px;border-radius:12px;background:#92400e;color:#fff;font-size:18px}';
+ document.head.appendChild(st);
+ const main=document.querySelector('main');
+ const holder=document.createElement('div');holder.id='tab-promos';holder.className='tab-content hidden';
+ holder.innerHTML='<div class="sp-wrap"></div>';main.appendChild(holder);
+ const page=holder.firstChild;
+
+ function parseItems(txt){
+  const out=[];
+  String(txt||'').split(/\r?\n/).forEach(line=>{
+   line=line.trim();if(!line)return;
+   let name=line,qty=1;
+   const m=line.match(/^(.*?)\s*[x×*]\s*(\d{1,3})\s*$/i);
+   if(m&&m[1].trim()){name=m[1].trim();qty=parseInt(m[2],10)||1;}
+   out.push({name:name.slice(0,80),qty:Math.max(1,Math.min(999,qty))});
+  });
+  return out;
+ }
+ function render(){
+  const b=T('Артқа','Назад','Back');
+  let h='<div class="sp-head"><button class="sp-back" onclick="switchTab(\'profile\')">← '+b+'</button><h2>'+T('Промокодтар','Промокоды','Promo codes')+'</h2><span style="width:42px"></span></div>'
+   +'<button class="sp-save" data-pa="new" style="margin-bottom:14px"><i class="fa-solid fa-plus"></i> '+T('Жаңа промокод','Новый промокод','New promo code')+'</button>';
+  h+='<div class="sp-form'+(editing?' open':'')+'" id="pm-form">'
+   +'<div class="pm-row"><input id="pm-code" type="text" maxlength="24" autocomplete="off" style="text-transform:uppercase" placeholder="'+T('Промокод (мыс: OTANIC2026)','Промокод (напр.: OTANIC2026)','Promo code (e.g. OTANIC2026)')+'"><button type="button" class="pm-gen" data-pa="gen" title="'+T('Кездейсоқ код','Случайный код','Random code')+'"><i class="fa-solid fa-dice"></i></button></div>'
+   +'<input id="pm-max" type="number" inputmode="numeric" min="1" max="1000000" placeholder="'+T('Неше адамға дейін жарамды (мыс: 50)','До скольких человек действует (напр.: 50)','Valid for how many people (e.g. 50)')+'">'
+   +'<textarea id="pm-items" rows="4" maxlength="800" placeholder="'+T('Қандай заттар беріледі (әр жолға біреуі)\nМыс:\nКүміс жүзік ×2\nҚазақ балы 1 кг','Какие вещи выдаются (каждая с новой строки)\nНапр.:\nСеребряное кольцо ×2\nКазахский мёд 1 кг','What items are given (one per line)\nE.g.:\nSilver ring ×2\nKazakh honey 1 kg')+'"></textarea>'
+   +'<input id="pm-bonus" type="number" inputmode="numeric" min="0" max="1000000" placeholder="'+T('Қосымша бонус (міндетті емес)','Дополнительный бонус (необязательно)','Extra bonus (optional)')+'">'
+   +'<button class="sp-save" data-pa="save">'+T('Сақтау','Сохранить','Save')+'</button><button class="sp-cancel" data-pa="cancel">'+T('Болдырмау','Отмена','Cancel')+'</button></div>';
+  if(!promos.length){
+   h+='<div class="sp-empty">'+T('Әзірге промокод жоқ. Промокод қосылмайынша, сатушы мен сатып алушы жағында ешқандай промокод жұмыс істемейді.','Промокодов пока нет. Пока вы их не добавите, у продавцов и покупателей ни один промокод не сработает.','No promo codes yet. Until you add one, no promo code will work for sellers or buyers.')+'</div>';
+  }else{
+   promos.forEach(p=>{
+    const u=usedMap[p.id],full=u!=null&&u>=p.max;
+    h+='<div class="sp-card"><div class="sp-row" style="align-items:flex-start"><div style="flex:1;min-width:0">'
+     +'<div class="sp-price pm-code">'+esc(p.code)+'</div>'
+     +'<div class="sp-desc'+(full?' pm-full':'')+'">👥 '+(u==null?'?':u)+' / '+p.max+' '+T('адам','чел.','people')+(full?' — '+T('орны таусылды','мест нет','no spots left'):'')+'</div>'
+     +(p.items&&p.items.length?'<div class="sp-desc">🎁 '+esc(itemTxt(p.items))+'</div>':'')
+     +(p.bonus>0?'<div class="sp-desc">⭐ +'+p.bonus+' '+T('бонус','бонус','bonus')+'</div>':'')
+     +'</div><button class="sp-del" data-pa="del" data-id="'+esc(p.id)+'">'+T('Өшіру','Удалить','Delete')+'</button></div></div>';
+   });
+  }
+  page.innerHTML=h;
+ }
+ async function load(){
+  const arr=await fetchPromos();
+  if(arr!==null){promos=arr;sv(LS,arr);}else promos=ld(LS,[]);
+  if(isSup()){
+   await Promise.all(promos.map(async p=>{const n=await countUsed(p.id);if(n!==null)usedMap[p.id]=n;}));
+   if(!editing)render();
+  }
+ }
+ function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<8;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-pa]');if(!b||!isSup())return;
+  const a=b.dataset.pa;
+  if(a==='new'){editing=true;render();setTimeout(()=>{const i=$('pm-code');if(i)i.focus();},50);}
+  else if(a==='cancel'){editing=false;render();}
+  else if(a==='gen'){$('pm-code').value=genCode();}
+  else if(a==='del'){
+   if(!confirm(T('Бұл промокодты өшіру керек пе? Өшкен соң ол жұмыс істемейді.','Удалить этот промокод? После удаления он перестанет работать.','Delete this promo code? It will stop working.')))return;
+   promos=promos.filter(x=>x.id!==b.dataset.id);await savePromos();render();
+  }
+  else if(a==='save'){
+   const code=norm($('pm-code').value),max=parseInt($('pm-max').value,10),items=parseItems($('pm-items').value),bonus=Math.max(0,parseInt($('pm-bonus').value,10)||0);
+   if(!/^\S{3,24}$/.test(code)){alert(T('Промокод 3–24 таңба болсын (бос орынсыз)','Промокод: 3–24 символа без пробелов','Promo code must be 3–24 characters, no spaces'));return;}
+   if(!(max>=1)){alert(T('Неше адамға жарамды екенін жазыңыз (кемінде 1)','Укажите, на сколько человек действует (минимум 1)','Enter how many people it is valid for (at least 1)'));return;}
+   if(!items.length&&!bonus){alert(T('Қандай зат беретінін жазыңыз','Укажите, какие вещи выдаются','Enter which items are given'));return;}
+   if(promos.some(x=>x.code===code)){alert(T('Мұндай промокод бұрын жасалған','Такой промокод уже есть','This promo code already exists'));return;}
+   b.disabled=true;b.textContent='...';
+   promos.push({id:uid(),code,max,items,bonus,created:Date.now()});
+   editing=false;await savePromos();usedMap={};await load();render();
+  }
+ });
+
+ /* ---- сатушы / сатып алушы: тек Қолдау қызметі жасаған кодтар ---- */
+ function renderGifts(){
+  const m=$('promo-msg');if(!m)return;
+  let box=$('promo-gifts');
+  if(!box){box=document.createElement('div');box.id='promo-gifts';box.className='text-xs';m.parentNode.insertBefore(box,m.nextSibling);}
+  const me=who(),g=me?ld('otanic_gifts_'+me,[]):[];
+  box.innerHTML=g.length?'<div class="font-bold text-gray-700 mb-1">🎁 '+T('Менің сыйлықтарым','Мои подарки','My gifts')+'</div>'
+   +g.map(x=>'<div class="text-gray-600 py-0.5"><b>'+esc(x.code)+'</b>: '+esc(itemTxt(x.items))+(x.bonus>0?(x.items&&x.items.length?', ':'')+'+'+x.bonus+' '+T('бонус','бонус','bonus'):'')+'</div>').join(''):'';
+ }
+ window.applyPromoCode=async function(){
+  const inp=$('promo-input'),msg=$('promo-msg');
+  const show=(t,ok)=>{msg.className='font-semibold '+(ok?'text-green-700':'text-red-600');msg.textContent=t;};
+  const code=norm(inp.value);
+  if(!code){show(T('Промокодты енгізіңіз','Введите промокод','Enter a promo code'),false);return;}
+  const me=who();
+  if(!me){show(T('Алдымен жүйеге кіріңіз','Сначала войдите в аккаунт','Please log in first'),false);return;}
+  const btn=document.querySelector('#modal-cashback button[onclick="applyPromoCode()"]');
+  if(btn)btn.disabled=true;
+  try{
+   let list=await fetchPromos();if(list===null)list=ld(LS,[]);
+   const p=list.find(x=>x.code===code);
+   if(!p){show('❌ '+T('Бұл промокод жарамсыз','Этот промокод недействителен','This promo code is invalid'),false);return;}
+   const c=sb(),usedKey='otanic_promo_used_'+me,usedLocal=ld(usedKey,[]);
+   if(c){
+    const n=await countUsed(p.id);
+    if(n===null){show(T('Серверге қосыла алмады, кейін қайталаңыз','Не удалось связаться с сервером, повторите позже','Could not reach the server, try again later'),false);return;}
+    if(n>=p.max){show('⚠️ '+T('Бұл промокодтың орны таусылды','У этого промокода закончились места','This promo code has no spots left'),false);return;}
+    const rowKey='promo_use:'+p.id+':'+me;
+    const {error}=await c.from('site_content').insert({key:rowKey,value:{u:me,code:p.code,items:p.items||[],bonus:p.bonus||0,t:Date.now()},updated_at:new Date().toISOString()});
+    if(error){
+     if(error.code==='23505'||/duplicate|unique/i.test(error.message||'')){show('⚠️ '+T('Бұл промокод бұрын қолданылған','Этот промокод уже использован','This promo code was already used'),false);return;}
+     show('❌ '+T('Промокодты қолдану мүмкін болмады','Не удалось применить промокод','Could not apply the promo code')+(error.message?' ('+error.message+')':''),false);return;
+    }
+    const n2=await countUsed(p.id);
+    if(n2!==null&&n2>p.max){try{await c.from('site_content').delete().eq('key',rowKey);}catch(e){}show('⚠️ '+T('Бұл промокодтың орны таусылды','У этого промокода закончились места','This promo code has no spots left'),false);return;}
+   }else if(usedLocal.indexOf(p.id)>-1){show('⚠️ '+T('Бұл промокод бұрын қолданылған','Этот промокод уже использован','This promo code was already used'),false);return;}
+   usedLocal.push(p.id);sv(usedKey,usedLocal);
+   const bonus=p.bonus||0,bk='otanic_bonus_'+me;
+   let total=Number(ld(bk,0))||0;
+   if(bonus>0){total+=bonus;sv(bk,total);}
+   const gk='otanic_gifts_'+me,g=ld(gk,[]);g.push({code:p.code,items:p.items||[],bonus:bonus,t:Date.now()});sv(gk,g);
+   let t='✅ '+T('Промокод қабылданды!','Промокод принят!','Promo code accepted!');
+   if(p.items&&p.items.length)t+=' 🎁 '+itemTxt(p.items)+'.';
+   if(bonus>0)t+=' +'+bonus+' '+T('бонус','бонус','bonus')+'.';
+   show(t,true);inp.value='';renderGifts();
+  }finally{if(btn)btn.disabled=false;}
+ };
+ const mc=$('modal-cashback');
+ if(mc)new MutationObserver(()=>{if(!mc.classList.contains('hidden'))renderGifts();}).observe(mc,{attributes:true,attributeFilter:['class']});
+
+ /* ---- навигация ---- */
+ const _swPm=switchTab;
+ switchTab=function(t){
+  if(t==='promos'&&!isSup())t='profile';
+  const r=_swPm.apply(this,arguments.length?[t]:arguments);
+  if(t==='promos'){
+   document.querySelectorAll('nav .nav-btn').forEach(b=>b.classList.toggle('active',b.id==='nav-btn-promos'));
+   document.body.classList.remove('chat-split','chat-empty');
+   render();load();
+  }
+  return r;
+ };
+ window.switchTab=switchTab;
+ const _slPm=setLang;
+ setLang=function(){const r=_slPm.apply(this,arguments);try{if(!editing)render();renderGifts();}catch(e){}return r;};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!editing)load();});
+ setInterval(()=>{if(!document.hidden&&!editing)load();},30000);
+ render();load();
 })();
 </script>
 
