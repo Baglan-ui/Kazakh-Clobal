@@ -3258,7 +3258,7 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
  },400);
  /* тек хабарламалар бөлімі */
  const _swS=switchTab;
-switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='partners'&&t!=='tariffs'&&t!=='promos'&&t!=='banner'&&t!=='products')t='inbox';return _swS.call(this,t);};
+switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='partners'&&t!=='tariffs'&&t!=='promos'&&t!=='banner'&&t!=='products'&&t!=='convos')t='inbox';return _swS.call(this,t);};
  /* тіл ауысқанда қолдау аты қайта сызылады */
  const _sl=setLang;
  setLang=function(){const r=_sl.apply(this,arguments);try{paintBrand();if(window.renderInbox)window.renderInbox();if(window.renderDM)window.renderDM(0);}catch(e){}return r;};
@@ -4651,7 +4651,6 @@ var BANKX={halyk:{name:'',value:''},freedom:{name:'',value:''}},PEND=[],pendSeen
   }catch(e){}
  }
  window.kgTariff=function(){return active(MINE)?MINE:null;};
- window.kgTariffReady=async function(){try{await loadMine();}catch(e){}return window.kgTariff();};
 
  /* ---------- қарапайым қолданушы: тарифтер терезесін толықтыру ---------- */
  function paint(){
@@ -5329,48 +5328,130 @@ var BANKX={halyk:{name:'',value:''},freedom:{name:'',value:''}},PEND=[],pendSeen
  setInterval(function(){try{feedUi();navLabel();}catch(e){}},1500);
 })();
 </script>
-<script id="kg-limit">
-/* ===== v25: тарифсіз сатушы тек 1 өнім және ең көбі 5 дана сала алады. Тариф белсенді болса — шектеу жоқ ===== */
+<script>
+/* v14: сатушы картасы, растау/растамау, доход, қолдау: сөйлесулер */
 (function(){
- var MAXP=1,MAXS=5;
- var T=function(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;};
- var isSup=function(){try{return typeof isSupportMe==='function'&&isSupportMe();}catch(e){return false;}};
- function deny(){
-  try{closeModal('modal-product-form');}catch(e){}
-  alert(T('Сіздің рұқсатыңыз жоқ: тарифсіз тек '+MAXP+' өнім және ең көбі '+MAXS+' дана салуға болады. Шектеусіз салу үшін тариф алыңыз.','У вас нет разрешения: без тарифа можно выставить только '+MAXP+' товар и не более '+MAXS+' шт. Чтобы без ограничений, оформите тариф.','You do not have permission: without a tariff you can list only '+MAXP+' product and at most '+MAXS+' pieces. Get a tariff to remove the limit.'));
-  try{openTariffsModal();}catch(e){}
- }
- async function myCount(){
-  try{
-   var c=window.sb,u=await c.auth.getUser(),id=u&&u.data&&u.data.user?u.data.user.id:null;if(!id)return 0;
-   var r=await c.from('products').select('id',{count:'exact',head:true}).eq('seller_id',id);
-   return (r&&!r.error&&typeof r.count==='number')?r.count:0;
-  }catch(e){return 0;}
- }
- /* жаңа өнім қосу формасын тарифсіз 2-ші өнімге ашпау */
- var _of=openProductForm;
- openProductForm=function(id){
-  var self=this,args=arguments;
-  if(id||isSup())return _of.apply(self,args);
-  (async function(){
-   var t=null;try{t=window.kgTariffReady?await window.kgTariffReady():null;}catch(e){}
-   if(t||(await myCount())<MAXP)_of.apply(self,args);else deny();
-  })();
- };
- window.openProductForm=openProductForm;
- var _sp=saveProduct;
- saveProduct=async function(){
-  if(!isSup()){
-   var st=NaN,editing='';try{st=parseInt(pfv('stock'),10);editing=pfv('id');}catch(e){}
-   var t=null;try{t=window.kgTariffReady?await window.kgTariffReady():null;}catch(e){}
-   if(!t){
-    if(!isNaN(st)&&st>MAXS){deny();return;}
-    if(!editing&&(await myCount())>=MAXP){deny();return;}
-   }
-  }
-  return _sp.apply(this,arguments);
- };
- window.saveProduct=saveProduct;
+const $=id=>document.getElementById(id),sb=window.sb;if(!sb)return;
+const T=(k,r,e)=>{const l=typeof currentLang!=='undefined'?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BK={kaspi:'Kaspi.kz',halyk:'Halyk Bank',freedom:'Freedom Bank'};
+const LB={pending:['⏳ '+T('Растауды күтуде','Ждёт подтверждения','Awaiting confirmation'),'#b45309'],confirmed:['✅ '+T('Расталды','Подтверждён','Confirmed'),'#15803d'],rejected:['❌ '+T('Расталмады','Отклонён','Rejected'),'#dc2626']};
+const uidP=async()=>{const {data:{session}}=await sb.auth.getSession();return session&&session.user.id;};
+const pay={};
+async function getPay(id){if(pay[id]!==undefined)return pay[id];try{const {data}=await sb.from('seller_payment').select('*').eq('seller_id',id).maybeSingle();pay[id]=data||null;}catch(e){pay[id]=null;}return pay[id];}
+
+/* ---- 1. сатушы өз картасын енгізеді ---- */
+function payForm(){if(!isSeller()||$('kg-sp')||!$('seller-stats'))return;
+ const d=document.createElement('div');d.id='kg-sp';d.className='bg-white border rounded-xl p-3 text-xs space-y-2';
+ const inp=(k,ph)=>'<input id="sp-'+k+'" maxlength="40" placeholder="'+ph+'" class="w-full border rounded-xl px-3 py-2 text-xs">';
+ d.innerHTML='<b>💳 '+T('Төлем деректері (сатып алушы осыған аударады)','Платёжные данные (покупатель переводит сюда)','Payment details (buyers transfer here)')+'</b><p class="text-[10px] text-gray-500">'+T('Карта нөмірі немесе банкке байланған телефон. CVV, мерзім, PIN ЕШҚАШАН жазбаңыз. Бос банк таңдауда шықпайды.','Номер карты или телефон, привязанный к банку. CVV, срок и PIN НИКОГДА не вводите. Пустой банк не появится в выборе.','Card number or phone linked to the bank. NEVER enter CVV, expiry or PIN. An empty bank is hidden.')+'</p>'+
+ inp('holder',T('Алушының аты (мыс: Айгүл А.)','Имя получателя','Recipient name'))+inp('kaspi','Kaspi: 4400 0000 0000 0000 / +7 7XX XXX XX XX')+inp('halyk','Halyk: 4000 0000 0000 0000')+inp('freedom','Freedom: 4000 0000 0000 0000')+
+ '<button type="button" id="sp-save" class="w-full py-2.5 bg-amber-800 text-white font-bold rounded-xl">'+T('Сақтау','Сохранить','Save')+'</button>';
+ $('seller-stats').before(d);
+ uidP().then(getPay).then(p=>{if(p)['holder','kaspi','halyk','freedom'].forEach(k=>$('sp-'+k).value=p[k]||'');});
+ $('sp-save').onclick=async()=>{const id=await uidP(),v=k=>$('sp-'+k).value.trim();
+  const row={seller_id:id,holder:v('holder'),kaspi:v('kaspi'),halyk:v('halyk'),freedom:v('freedom'),updated_at:new Date().toISOString()};
+  for(const k of ['kaspi','halyk','freedom'])if(row[k]){const n=row[k].replace(/\D/g,'').length;if(/[a-zA-Zа-яА-Я]/.test(row[k])||n<10||n>19){note(BK[k]+': '+T('нөмір дұрыс емес','неверный номер','invalid number'));return;}}
+  if(!row.kaspi&&!row.halyk&&!row.freedom){note(T('Кемінде бір банк жазыңыз','Укажите хотя бы один банк','Enter at least one bank'));return;}
+  const {error}=await sb.from('seller_payment').upsert(row);
+  if(error){console.error(error);note(T('Сақталмады: ','Не сохранено: ','Not saved: ')+error.message);return;}
+  pay[id]=row;note('Карта сақталды!');};}
+
+/* ---- 2. сатып алушыға сатушының банкі шығады ---- */
+const items=()=>currentSelectedProduct?[currentSelectedProduct]:[...cart];
+async function showBank(){
+ const bb=$('bank-confirm-btn'),k=window.__bank;let box=$('kg-bank-sellers');
+ if(!box){box=document.createElement('div');box.id='kg-bank-sellers';box.className='space-y-2';$('bank-amount').closest('.border').after(box);}
+ const g={};items().forEach(i=>{if(i.sellerId==='system')return;const key=i.sellerUid||i.sellerId;(g[key]=g[key]||{n:i.sellerName,u:i.sellerUid,s:0}).s+=Number(i.priceUSD)||0;});
+ const ks=Object.keys(g);if(!ks.length){box.innerHTML='';return;}
+ bb.disabled=true;box.innerHTML='…';let ok=true,h='';
+ for(const key of ks){const s=g[key],p=s.u?await getPay(s.u):null,v=p&&p[k];if(!v)ok=false;
+  h+='<div class="border rounded-xl p-2.5 '+(v?'bg-white':'bg-red-50')+'"><div class="flex justify-between"><b>'+esc(s.n||'')+'</b><b class="text-amber-800">'+fmt(s.s)+'</b></div>'+
+  (v?'<div class="text-gray-500 mt-1">'+BK[k]+(p.holder?' · '+esc(p.holder):'')+'</div><div class="font-black text-sm tracking-wide select-all">'+esc(v)+'</div>':'<div class="text-red-600 font-bold mt-1">'+T('Бұл сатушы '+BK[k]+' қоспаған. Басқа банк таңдаңыз.','Продавец не добавил '+BK[k]+'. Выберите другой банк.','This seller has not added '+BK[k]+'. Choose another bank.')+'</div>')+'</div>';}
+ box.innerHTML=h;bb.disabled=!ok;}
+const _pc=processCheckoutConfirm;
+processCheckoutConfirm=function(){Object.keys(pay).forEach(k=>delete pay[k]);const r=_pc.apply(this,arguments);if(!$('checkout-step-2').classList.contains('hidden'))showBank();return r;};
+
+/* ---- 3. тапсырыс «pending» болып сатушыға түседі ---- */
+const _ro=window.recordOrderRemote;
+window.recordOrderRemote=async function(its,loc){
+ const ids=its.filter(i=>i.sellerId!=='system').map(i=>i.id);
+ if(!ids.length)return _ro&&_ro(its,loc);
+ try{const {error}=await sb.rpc('place_order_v2',{p_ids:ids,p_country:loc[0],p_region:loc[1],p_district:loc[2],p_house:loc[3],p_bank:window.__bank||null});
+  if(error)throw error;note('Тапсырыс қабылданды, сатушы растауын күтіңіз');}
+ catch(e){const m=String((e&&e.message)||'');
+  if(e&&(e.code==='PGRST202'||e.code==='42883'||/place_order_v2|schema cache/i.test(m))){console.warn('place_order_v2 жоқ, ескі place_order қолданылды');return _ro&&_ro(its,loc);}
+  alert(/out_of_stock/.test(m)?'Қоймада жоқ':/own_product/.test(m)?'Өз өніміңізді сатып ала алмайсыз':'Тапсырыс сақталмады');}
+ try{await window.loadProducts();}catch(e){}loadMine();};
+
+/* ---- 4. сатушы кабинеті: растау / растамау, доход ---- */
+let mine=[],me=null,loaded=false;
+async function loadMine(){if(!isSeller())return;me=await uidP();if(!me)return;
+ const {data,error}=await sb.from('order_items').select('id,order_id,buyer_id,name_kk,price_usd,status,bank,orders(created_at,buyer_name,country,region,district,house)').eq('seller_id',me).order('id',{ascending:false}).limit(300);
+ if(error){console.error(error);return;}mine=data||[];loaded=true;paintSeller();}
+function paintSeller(){if(!loaded||!isSeller()||!$('seller-stats'))return;
+ const st=x=>x.status||'confirmed',g={};mine.forEach(x=>(g[x.order_id]=g[x.order_id]||[]).push(x));
+ const ids=Object.keys(g).sort((a,b)=>b-a),inc=mine.filter(x=>st(x)==='confirmed').reduce((s,x)=>s+Number(x.price_usd),0),
+  pend=ids.filter(o=>g[o].some(x=>st(x)==='pending')).length,
+  np=customProducts.filter(p=>p.sellerUid?p.sellerUid===me:p.sellerId===currentUser.email).length;
+ $('seller-stats').innerHTML=[[T('Өнім','Товары','Products'),np],[T('Күтуде','Ожидают','Pending'),pend],[T('Доход','Доход','Income'),fmt(inc)]].map(x=>`<div class="bg-white border rounded-xl p-2"><div class="font-black text-amber-800">${x[1]}</div><div class="text-gray-500">${x[0]}</div></div>`).join('');
+ $('seller-orders').innerHTML=ids.map(o=>{const r=g[o],q=r[0].orders||{},s=st(r[0]),b=r[0].buyer_id;
+  return `<div class="bg-white border rounded-xl p-2 text-[11px]"><b>${esc(new Date(q.created_at||Date.now()).toLocaleString())}</b> · ${esc(q.buyer_name||'')}${r[0].bank?' · '+BK[r[0].bank]:''}<br>${esc(q.country||'')}, ${esc(q.region||'')}, ${esc(q.district||'')}, ${esc(q.house||'')}<br>${r.map(i=>esc(i.name_kk)+' — '+fmt(Number(i.price_usd))).join('<br>')}<div class="font-bold mt-1" style="color:${LB[s][1]}">${LB[s][0]}</div>`+
+  (s==='pending'?`<div class="flex gap-2 mt-1.5"><button type="button" class="kg-dec flex-1 py-2 rounded-xl bg-green-600 text-white font-bold" data-o="${o}" data-a="1">✅ ${T('Растау','Подтвердить','Confirm')}</button><button type="button" class="kg-dec flex-1 py-2 rounded-xl bg-red-100 text-red-700 font-bold" data-o="${o}" data-a="0">❌ ${T('Растамау','Отклонить','Reject')}</button></div>`:'')+
+  (b&&b!==me?`<button type="button" onclick="openDM('${esc(b)}')" class="text-emerald-700 font-bold mt-1 block"><i class="fa-solid fa-envelope"></i> ${T('Сатып алушыға жазу','Написать покупателю','Message the buyer')}</button>`:'')+'</div>';}).join('')||'<p class="text-xs text-gray-400 text-center py-2">Тапсырыс жоқ.</p>';}
+document.addEventListener('click',async e=>{const b=e.target.closest('.kg-dec');if(!b)return;const acc=b.dataset.a==='1';
+ if(!acc&&!confirm(T('Тапсырысты растамайсыз ба?','Отклонить заказ?','Reject this order?')))return;
+ document.querySelectorAll('.kg-dec').forEach(x=>x.disabled=true);
+ const {error}=await sb.rpc('seller_decide_order',{p_order_id:Number(b.dataset.o),p_accept:acc});
+ if(error){console.error(error);alert(/out_of_stock/.test(error.message)?'Қоймада жоқ':'Қате: '+error.message);}
+ else note(acc?'Тапсырыс қабылданды, қор азайды':'Тапсырыс қабылданбады');
+ try{await window.loadProducts();}catch(_){}loadMine();});
+const _rs=renderSeller;renderSeller=function(){_rs.apply(this,arguments);payForm();paintSeller();};
+
+/* сатып алушының «Тапсырыстарым» бетінде статус */
+const _oo=window.openOrdersModal;
+window.openOrdersModal=async function(){await _oo.apply(this,arguments);const b=$('my-orders-list'),id=await uidP();if(!b||!id)return;
+ const {data,error}=await sb.from('orders').select('id,created_at,order_items(name_kk,price_usd,status)').eq('buyer_id',id).order('created_at',{ascending:false}).limit(50);
+ if(error||!data||!data.length)return;
+ b.innerHTML=data.map(o=>{const its=o.order_items||[],s=(its[0]&&its[0].status)||'confirmed';return `<div class="border rounded-xl p-2 text-[11px]"><b>${esc(new Date(o.created_at).toLocaleString())}</b><br>${its.map(i=>esc(i.name_kk)+' — '+fmt(Number(i.price_usd))).join('<br>')}<div class="font-bold mt-1" style="color:${LB[s][1]}">${LB[s][0]}</div></div>`;}).join('');};
+
+/* ---- 5. қолдау: «Сөйлесулер» беті ---- */
+const holder=document.createElement('div');holder.id='tab-convos';holder.className='tab-content hidden';holder.innerHTML='<div class="sp-wrap"></div>';document.querySelector('main').appendChild(holder);
+const pg=holder.firstChild;let cv=[],pr={},q='',open=null,onlySB=true;
+const SU=()=>window.SUPPORT_UID||'',isSup=()=>typeof isSupportMe==='function'&&isSupportMe();
+const nm=id=>{const p=pr[id];return p?(((p.name||'')+' '+(p.surname||'')).trim()||p.nickname||'?'):'?'};
+const rl=id=>pr[id]&&pr[id].role==='seller'?T('Сатушы','Продавец','Seller'):T('Сатып алушы','Покупатель','Buyer');
+const rc=id=>pr[id]&&pr[id].role==='seller'?'#fbbf24':'#93c5fd';
+const txt=m=>{const b=m.body||'';return b.indexOf('🎤voice|')===0?'🎤':b.indexOf('🚫deleted|')===0?'🚫 '+T('өшірілді','удалено','deleted'):esc(b).replace(/\n/g,'<br>');};
+async function loadConv(){
+ const {data,error}=await sb.from('direct_messages').select('id,sender_id,recipient_id,body,created_at,image_url').order('created_at',{ascending:false}).limit(3000);
+ if(error){console.error(error);pg.innerHTML='<div class="sp-empty">'+esc(error.message)+'<br>SQL: dm_support_read</div>';return;}
+ const by={};(data||[]).forEach(m=>{if(m.sender_id===SU()||m.recipient_id===SU())return;const k=[m.sender_id,m.recipient_id].sort().join('|');(by[k]=by[k]||{k,a:k.split('|')[0],b:k.split('|')[1],m:[]}).m.push(m);});
+ cv=Object.values(by);const need=[...new Set(cv.flatMap(c=>[c.a,c.b]))].filter(id=>!pr[id]);
+ for(let i=0;i<need.length;i+=80){const r=await sb.from('profiles').select('id,role,name,surname,nickname').in('id',need.slice(i,i+80));(r.data||[]).forEach(p=>pr[p.id]=p);}
+ paint();}
+function paint(){const keep=pg.querySelector('#kgc-q'),foc=document.activeElement===keep;
+ if(open){const c=cv.filter(x=>x.k===open)[0];if(!c){open=null;return paint();}
+  pg.innerHTML='<div class="kgx-ttl"><h2>💬 '+esc(nm(c.a))+' ↔ '+esc(nm(c.b))+'</h2><button type="button" id="kgc-back" class="kgx-del">← '+T('Артқа','Назад','Back')+'</button></div>'+
+  c.m.slice().reverse().map(m=>'<div style="background:#111827;border:1px solid #1f2937;border-radius:12px;padding:8px 10px;margin:6px 0;color:#e5e7eb"><div style="font-size:11px;font-weight:700;color:'+rc(m.sender_id)+'">'+esc(nm(m.sender_id))+' · '+rl(m.sender_id)+' <span style="color:#9ca3af;font-weight:400">'+esc(new Date(m.created_at).toLocaleString())+'</span></div>'+(m.image_url?'<img src="'+esc(m.image_url)+'" style="max-height:200px;border-radius:8px;margin:4px 0" alt="">':'')+'<div style="font-size:13px">'+txt(m)+'</div></div>').join('');return;}
+ const s=q.trim().toLowerCase(),rows=cv.filter(c=>(!onlySB||(pr[c.a]&&pr[c.b]&&pr[c.a].role!==pr[c.b].role))&&(!s||(nm(c.a)+' '+nm(c.b)).toLowerCase().indexOf(s)>-1)).sort((x,y)=>new Date(y.m[0].created_at)-new Date(x.m[0].created_at));
+ pg.innerHTML='<div class="kgx-ttl"><h2>💬 '+T('Сөйлесулер','Переписки','Conversations')+'</h2><span>'+rows.length+'</span></div><input id="kgc-q" class="kgx-search" type="search" maxlength="60" placeholder="'+T('Аты бойынша іздеу','Поиск по имени','Search by name')+'" value="'+esc(q)+'">'+
+  '<label style="display:flex;gap:6px;align-items:center;color:#9ca3af;font-size:12px;margin:8px 0"><input type="checkbox" id="kgc-sb" '+(onlySB?'checked':'')+'> '+T('Тек сатушы ↔ сатып алушы','Только продавец ↔ покупатель','Seller ↔ buyer only')+'</label>'+
+  (rows.length?rows.map(c=>{const l=c.m[0];return '<div class="kgx-card" data-k="'+esc(c.k)+'" style="cursor:pointer;display:block"><div style="font-weight:700;color:#f3f4f6;font-size:13px"><span style="color:'+rc(c.a)+'">'+esc(nm(c.a))+'</span> ↔ <span style="color:'+rc(c.b)+'">'+esc(nm(c.b))+'</span></div><div style="color:#9ca3af;font-size:12px;margin-top:2px">'+rl(c.a)+' · '+rl(c.b)+' · '+c.m.length+' '+T('хабарлама','сообщ.','msgs')+' · '+esc(new Date(l.created_at).toLocaleString())+'</div><div style="color:#d1d5db;font-size:12px;margin-top:2px">'+(l.image_url?'📷 ':'')+txt(l).slice(0,90)+'</div></div>';}).join(''):'<div class="sp-empty">'+T('Сөйлесу жоқ','Переписок нет','No conversations')+'</div>');
+ if(foc){const n=pg.querySelector('#kgc-q');n.focus();try{n.setSelectionRange(q.length,q.length);}catch(e){}}}
+pg.addEventListener('input',e=>{if(e.target.id==='kgc-q'){q=e.target.value;paint();}});
+pg.addEventListener('change',e=>{if(e.target.id==='kgc-sb'){onlySB=e.target.checked;paint();}});
+pg.addEventListener('click',e=>{if(e.target.closest('#kgc-back')){open=null;paint();return;}const c=e.target.closest('.kgx-card[data-k]');if(c){open=c.dataset.k;paint();window.scrollTo(0,0);}});
+const prof=$('nav-btn-prof');
+if(prof&&!$('nav-btn-convos')){const nb=document.createElement('button');nb.id='nav-btn-convos';nb.type='button';nb.className='nav-btn sup-nav flex-col items-center text-gray-400 relative';nb.setAttribute('onclick',"switchTab('convos')");nb.innerHTML='<i class="fa-solid fa-comments text-lg"></i><span class="text-[10px] font-semibold" id="nav-convos-label"></span>';const pb=$('nav-btn-products');if(pb&&pb.parentNode===prof.parentNode)pb.after(nb);else prof.before(nb);}
+const lbl=()=>{const l=$('nav-convos-label');if(l)l.textContent=T('Сөйлесу','Переписки','Chats');};
+const _sw=switchTab;
+switchTab=function(t){if(t==='convos'&&!isSup())t='profile';const r=_sw.apply(this,arguments.length?[t]:arguments);
+ if(t==='convos'){document.querySelectorAll('nav .nav-btn').forEach(b=>b.classList.toggle('active',b.id==='nav-btn-convos'));document.body.classList.remove('chat-split','chat-empty');open=null;loadConv();}
+ if(t==='seller')loadMine();return r;};
+window.switchTab=switchTab;
+lbl();setInterval(()=>{lbl();if(!document.hidden&&isSeller())loadMine();if(!document.hidden&&isSup()&&!$('tab-convos').classList.contains('hidden')&&!open)loadConv();},20000);
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN')setTimeout(loadMine,1500);});setTimeout(loadMine,2500);
 })();
 </script>
 </body>
