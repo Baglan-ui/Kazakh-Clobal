@@ -2670,22 +2670,34 @@ let posts=[];
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4),L={kk:['қазір','мин','сағ','күн'],ru:['сейчас','мин','ч','дн'],en:['now','m','h','d']}[currentLang]||['','','',''];return m<1?L[0]:m<60?m+' '+L[1]:m<1440?Math.floor(m/60)+' '+L[2]:Math.floor(m/1440)+' '+L[3];};
 const rich=t=>esc(t).replace(/(^|\s)#([\p{L}_][\p{L}\d_]*)/gu,'$1<span class="text-amber-700 font-bold">#$2</span>').replace(/\n/g,'<br>');
 async function loadFeed(){
- const {data,error}=await sb.from('chat_messages').select('id,user_id,name,role,text,likes,created_at').order('created_at',{ascending:false}).limit(200);
+ /* v23: әлемдік чат 24 сағат сайын өшеді (қолдау қызметінде архивте сақталады) */
+ const since=new Date(Date.now()-864e5).toISOString();
+ let res=await sb.from('chat_messages').select('id,user_id,name,role,text,likes,created_at,deleted_at').gte('created_at',since).is('deleted_at',null).order('created_at',{ascending:false}).limit(200);
+ if(res.error)res=await sb.from('chat_messages').select('id,user_id,name,role,text,likes,created_at').gte('created_at',since).order('created_at',{ascending:false}).limit(200);
+ const {data,error}=res;
  if(error){console.error('feed',error);return;}
  const grew=data.length>posts.length;
  posts=data.reverse().map(r=>({id:r.id,by:r.user_id,name:r.name||'?',role:r.role,text:r.text,likes:r.likes||[],t:new Date(r.created_at).getTime()}));
+ window.__kgFeed=posts;window.__kgUid=uid;try{if(window.kgCheckMute)window.kgCheckMute();}catch(e){}
  if(!$('tab-feed').classList.contains('hidden'))renderFeed(grew);
 }
 window.renderFeed=function(sc){const l=$('feed-list');if(!l)return;
- l.innerHTML=posts.length?posts.map(p=>{const lk=p.likes,mine=p.by===uid,dm=!mine&&uid?`onclick="openDM('${esc(p.by)}')" style="cursor:pointer"`:'';
-  return `<div class="bg-white border rounded-xl p-2 shadow-sm flex gap-2"><span ${dm} class="shrink-0">${avh({name:p.name},'w-7 h-7')}</span><div class="flex-1 min-w-0"><div class="flex items-center gap-1 leading-tight"><b class="text-[11px] truncate" ${dm}>${esc(p.name)}</b>${isSel(p.role)?'<span class="text-[9px] bg-amber-100 text-amber-800 rounded px-1">Сатушы</span>':''}<span class="text-[9px] text-gray-400 ml-auto shrink-0">${ago(p.t)}</span></div><p class="text-xs break-words mt-0.5">${rich(p.text)}</p><div class="flex items-center gap-3 mt-1 text-[11px]"><button type="button" aria-label="Ұнату" onclick="likePost(${p.id})" class="${lk.includes(uid)?'text-red-500':'text-gray-400'}"><i class="fa-solid fa-heart"></i> ${lk.length}</button>${mine?`<button type="button" onclick="delPost(${p.id})" class="text-red-500"><i class="fa-solid fa-trash"></i> <span>Өшіру</span></button>`:''}</div></div></div>`;}).join(''):'<p class="text-gray-500 text-xs text-center py-8">Әзірге пост жоқ. Алғашқы болып жазыңыз!</p>';
+ const amSup=typeof window.isSupportMe==='function'&&window.isSupportMe(),SU=window.SUPPORT_UID||'';
+ const vis=posts.filter(p=>Date.now()-p.t<864e5);
+ l.innerHTML=vis.length?vis.map(p=>{const lk=p.likes,mine=p.by===uid,isS=!!SU&&p.by===SU,dm=!mine&&uid&&!isS?`onclick="openDM('${esc(p.by)}')" style="cursor:pointer"`:(isS&&!mine&&uid?`onclick="openDM('${esc(p.by)}')" style="cursor:pointer"`:'');
+  const su=isS&&window.supportUser?window.supportUser():null,nm=su?su.name:p.name,av=su?avh(su,'w-7 h-7'):avh({name:p.name},'w-7 h-7');
+  const badge=isS?'<span class="text-[9px] rounded px-1" style="background:#374151;color:#fff">Ресми</span>':(isSel(p.role)?'<span class="text-[9px] bg-amber-100 text-amber-800 rounded px-1">Сатушы</span>':'');
+  const mod=amSup&&!isS?`<button type="button" onclick="kgModMenu(${p.id})" class="text-amber-600 font-bold"><i class="fa-solid fa-shield-halved"></i> <span>Модерация</span></button>`:'';
+  const own=(mine&&!isS)||(amSup&&isS)?`<button type="button" onclick="delPost(${p.id})" class="text-red-500"><i class="fa-solid fa-trash"></i> <span>Өшіру</span></button>`:'';
+  return `<div class="bg-white border rounded-xl p-2 shadow-sm flex gap-2${isS?' kg-sup-msg':''}" data-pid="${p.id}"><span ${dm} class="shrink-0">${av}</span><div class="flex-1 min-w-0"><div class="flex items-center gap-1 leading-tight"><b class="text-[11px] truncate" ${dm}>${esc(nm)}</b>${badge}<span class="text-[9px] text-gray-400 ml-auto shrink-0">${ago(p.t)}</span></div><p class="text-xs break-words mt-0.5">${rich(p.text)}</p><div class="flex items-center gap-3 mt-1 text-[11px]"><button type="button" aria-label="Ұнату" onclick="likePost(${p.id})" class="${lk.includes(uid)?'text-red-500':'text-gray-400'}"><i class="fa-solid fa-heart"></i> ${lk.length}</button>${own}${mod}</div></div></div>`;}).join(''):'<p class="text-gray-500 text-xs text-center py-8">Әзірге пост жоқ. Алғашқы болып жазыңыз!</p>';
  if(sc)requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}));};
 let lastPost=0;
 window.sendPost=async function(){const i=$('feed-input'),v=i.value.trim();if(!v||!uid)return;
+ if(window.kgIsMuted&&window.kgIsMuted()){window.kgCheckMute&&window.kgCheckMute(true);return;}
  if(Date.now()-lastPost<3000){note('Тым жиі жібермеңіз');return;}lastPost=Date.now();
  i.value='';i.style.height='auto';$('feed-count').textContent=280;
  const {error}=await sb.from('chat_messages').insert({user_id:uid,name:nameOf(currentUser),role:isSel(currentUser.role)?'seller':'buyer',text:v.slice(0,280)});
- if(error){console.error(error);i.value=v;alert('Хабарлама жіберілмеді');return;}
+ if(error){console.error(error);i.value=v;if(window.kgCheckMute)window.kgCheckMute(true);if(!(window.kgIsMuted&&window.kgIsMuted()))alert('Хабарлама жіберілмеді');return;}
  await loadFeed();renderFeed(1);};
 window.likePost=async function(id){if(!uid)return;const {error}=await sb.rpc('toggle_chat_like',{msg_id:id});if(error){console.error(error);return;}await loadFeed();};
 window.delPost=async function(id){const {error}=await sb.from('chat_messages').delete().eq('id',id);if(error){console.error(error);return;}await loadFeed();};
@@ -3246,7 +3258,7 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
  },400);
  /* тек хабарламалар бөлімі */
  const _swS=switchTab;
-switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='partners'&&t!=='tariffs'&&t!=='promos'&&t!=='banner')t='inbox';return _swS.call(this,t);};
+switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='partners'&&t!=='tariffs'&&t!=='promos'&&t!=='banner'&&t!=='products')t='inbox';return _swS.call(this,t);};
  /* тіл ауысқанда қолдау аты қайта сызылады */
  const _sl=setLang;
  setLang=function(){const r=_sl.apply(this,arguments);try{paintBrand();if(window.renderInbox)window.renderInbox();if(window.renderDM)window.renderDM(0);}catch(e){}return r;};
@@ -4813,6 +4825,374 @@ var ALL=SEA.concat(HOL);
  var _sl=window.setLang||(typeof setLang==='function'?setLang:null);
  setInterval(function(){try{kaspiForm();}catch(e){}},1000);
  setTimeout(loadAll,1200);
+})();
+</script>
+<script id="kg-moderation">
+/* ===== v23: Әлемдік чат — 24 сағаттық тазалау + қолдау архиві, сұр қолдау хабарламасы, модерация (өшіру / сөз өшіру / тыйым), «Өнімдер» беті ===== */
+(function(){
+ var $=function(id){return document.getElementById(id);};
+ var T=function(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;};
+ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+ var isSup=function(){try{return typeof isSupportMe==='function'&&isSupportMe();}catch(e){return false;}};
+ var sb=function(){return window.sb;};
+ var SUP=function(){return window.SUPPORT_UID||'';};
+ var z2=function(n){return (n<10?'0':'')+n;};
+ function dstr(v){var d=new Date(v);return z2(d.getDate())+'.'+z2(d.getMonth()+1)+'.'+d.getFullYear();}
+ function tstr(v){var d=new Date(v);return z2(d.getHours())+':'+z2(d.getMinutes());}
+ function dt(v){return dstr(v)+' '+tstr(v);}
+ function isoDay(d){return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate());}
+ function errMsg(e){var m=String((e&&e.message)||e||'');
+  if(/does not exist|PGRST20|42P01|42703|schema cache|column/i.test(m))return T('Дерекқор дайын емес: supabase_moderation.sql файлын Supabase → SQL Editor ішінде іске қосыңыз.','База не готова: выполните supabase_moderation.sql в Supabase → SQL Editor.','Database not ready: run supabase_moderation.sql in Supabase → SQL Editor.');
+  if(/row-level security|policy|permission|42501|NOPERM/i.test(m))return T('Рұқсат жоқ: supabase_moderation.sql файлын іске қосыңыз және қолдау аккаунтымен кіріңіз.','Нет прав: выполните supabase_moderation.sql и войдите под аккаунтом поддержки.','No permission: run supabase_moderation.sql and sign in as the support account.');
+  return m||T('Қате шықты','Произошла ошибка','Something went wrong');}
+ function toast(t){var o=$('kgm-toast');if(o)o.remove();o=document.createElement('div');o.id='kgm-toast';o.textContent=t;document.body.appendChild(o);setTimeout(function(){if(o.parentNode)o.remove();},2600);}
+
+ /* ---------- стильдер ---------- */
+ var st=document.createElement('style');
+ st.textContent=
+ '#feed-list>div.kg-sup-msg,body.support-mode #feed-list>div.kg-sup-msg,body.dark #feed-list>div.kg-sup-msg{background:#6b7280!important;border-color:#4b5563!important;color:#fff!important}'+
+ '#feed-list>div.kg-sup-msg *{color:#fff!important}'+
+ '#feed-list>div.kg-sup-msg .tr-btn{background:rgba(255,255,255,.2)!important;border-color:rgba(255,255,255,.5)!important}'+
+ '#kg-feed-tools{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}'+
+ 'body.support-mode #kg-feed-tools{display:flex}'+
+ '#kg-feed-tools button{padding:8px 14px;border-radius:12px;background:#92400e;color:#fff;font-weight:800;font-size:12px;border:1px solid #f59e0b}'+
+ '#kg-feed-tools .kgm-note{flex-basis:100%;font-size:11px;color:#9ca3af}'+
+ '#kg-feed-hint{font-size:10px;color:#9ca3af;margin-left:auto}body.support-mode #kg-feed-hint{display:none}'+
+ '#kg-mute-note{display:none;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:800;text-align:center;padding:8px 10px}'+
+ '#feed-input:disabled{background:#f3f4f6;cursor:not-allowed}'+
+ '.kgm-ov{position:fixed;inset:0;z-index:10002;background:rgba(0,0,0,.72);display:flex;padding:14px;overflow-y:auto}'+
+ '.kgm-card{width:100%;max-width:26rem;margin:auto;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;background:#111827;color:#f3f4f6;border:1px solid #92400e}'+
+ '.kgm-card h3{font-weight:900;font-size:16px}'+
+ '.kgm-q{background:#1f2937;border-radius:12px;padding:8px 10px;font-size:13px;max-height:96px;overflow:auto;word-break:break-word}'+
+ '.kgm-sec{font-weight:900;font-size:12px;color:#fbbf24;margin-top:4px}'+
+ '.kgm-st{font-size:12px;color:#fca5a5;font-weight:700}'+
+ '.kgm-hint{font-size:12px;color:#9ca3af}'+
+ '.kgm-row3{display:flex;gap:8px}.kgm-row3 button{flex:1;padding:11px 0;border-radius:12px;background:#1f2937;color:#fbbf24;font-weight:900;font-size:13px;border:1px solid #92400e}'+
+ '.kgm-b{padding:12px 0;border-radius:12px;font-weight:800;font-size:14px;width:100%}'+
+ '.kgm-b.ok{background:#16a34a;color:#fff}.kgm-b.am{background:#92400e;color:#fff}.kgm-b.no{background:#374151;color:#e5e7eb}.kgm-b.rd{background:#dc2626;color:#fff}.kgm-b:disabled{opacity:.6}'+
+ '.kgm-err{color:#f87171;font-size:12px;font-weight:700}'+
+ '.kgm-words{background:#1f2937;border-radius:12px;padding:10px;line-height:2.1;font-size:14px;word-break:break-word}'+
+ '.kgm-w{display:inline-block;padding:0 6px;border-radius:8px;border:1px solid #4b5563;cursor:pointer;margin:0 1px}'+
+ '.kgm-w.on{background:#dc2626;color:#fff;border-color:#dc2626;text-decoration:line-through}'+
+ '.kgm-full{position:fixed;inset:0;z-index:10002;background:#0b1220;color:#e5e7eb;display:flex;flex-direction:column}'+
+ '.kgm-fh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #92400e;background:#111827;padding-top:max(12px,env(safe-area-inset-top))}'+
+ '.kgm-fh h3{font-weight:900;color:#fbbf24;font-size:16px}.kgm-fh button{color:#fbbf24;font-size:22px;padding:0 6px}'+
+ '.kgm-fl{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#111827;border-bottom:1px solid #1f2937}'+
+ '.kgm-fl input{flex:1;min-width:120px;background:#1f2937;color:#f3f4f6;border:1px solid #374151;border-radius:10px;padding:8px 10px;font-size:13px;color-scheme:dark}'+
+ '.kgm-fl .go{padding:8px 16px;border-radius:10px;background:#92400e;color:#fff;font-weight:800;border:1px solid #f59e0b}'+
+ '.kgm-fl .q{padding:6px 12px;border-radius:99px;background:#1f2937;color:#fbbf24;font-size:11px;font-weight:800;border:1px solid #374151}'+
+ '.kgm-list{flex:1;overflow-y:auto;padding:10px 14px 30px}'+
+ '.kgm-cnt{font-size:11px;color:#9ca3af;margin-bottom:6px}'+
+ '.kgm-day{position:sticky;top:0;background:#0b1220;color:#fbbf24;font-weight:900;font-size:12px;padding:6px 0;margin-top:8px}'+
+ '.kgm-msg{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:8px 10px;margin-bottom:6px}'+
+ '.kgm-msg.sup{background:#6b7280;border-color:#4b5563;color:#fff}'+
+ '.kgm-msg.del .kgm-mt{text-decoration:line-through;opacity:.6}'+
+ '.kgm-mh{display:flex;gap:8px;align-items:center;font-size:11px}.kgm-mh b{font-size:12px}.kgm-mh span{color:#9ca3af;margin-left:auto}.kgm-msg.sup .kgm-mh span{color:#e5e7eb}'+
+ '.kgm-mh em{font-style:normal;background:#dc2626;color:#fff;border-radius:99px;padding:0 7px;font-size:10px;font-weight:800}'+
+ '.kgm-mt{font-size:13px;margin-top:3px;word-break:break-word;white-space:pre-wrap}'+
+ '.kgm-orig{font-size:11px;margin-top:4px;color:#fbbf24;border-left:3px solid #f59e0b;padding-left:6px}'+
+ '.kgm-empty{text-align:center;color:#9ca3af;padding:36px 0;font-size:13px}'+
+ '.kgm-mu{display:flex;align-items:center;gap:8px;background:#1f2937;border-radius:12px;padding:9px 10px}.kgm-mu .n{flex:1;min-width:0}.kgm-mu b{display:block;font-size:13px}.kgm-mu small{color:#9ca3af;font-size:11px}'+
+ '.kgm-mu button{background:#16a34a;color:#fff;font-weight:800;font-size:11px;padding:7px 10px;border-radius:99px}'+
+ '#kgm-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:10010;background:rgba(17,24,39,.95);color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:99px;border:1px solid #374151;max-width:90vw;text-align:center}'+
+ /* өнімдер беті */
+ '.kgx-search{width:100%;border:1px solid #374151;background:#1f2937;color:#f3f4f6;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px}'+
+ '.kgx-card{display:flex;gap:10px;align-items:center;background:#111827;border:1px solid #1f2937;border-radius:16px;padding:10px;margin-bottom:8px;color:#e5e7eb}'+
+ '.kgx-img{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#1f2937;flex:none}'+
+ '.kgx-i{flex:1;min-width:0}.kgx-n{font-weight:800;font-size:14px;word-break:break-word}.kgx-p{color:#fbbf24;font-weight:900;font-size:13px}'+
+ '.kgx-m{font-size:11px;color:#9ca3af;margin-top:2px;word-break:break-word}'+
+ '.kgx-del{flex:none;background:#dc2626;color:#fff;font-weight:800;font-size:11px;padding:8px 10px;border-radius:12px;display:flex;align-items:center;gap:5px}'+
+ '.kgx-del:disabled{opacity:.5}'+
+ '.kgx-ttl{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.kgx-ttl h2{font-weight:900;font-size:18px;color:#fbbf24}.kgx-ttl span{font-size:12px;color:#9ca3af;font-weight:700}';
+ document.head.appendChild(st);
+
+ function overlay(html){
+  var o=document.createElement('div');o.className='kgm-ov';o.innerHTML='<div class="kgm-card">'+html+'</div>';document.body.appendChild(o);
+  o.addEventListener('mousedown',function(e){if(e.target===o)o.remove();});
+  o.querySelectorAll('[data-x]').forEach(function(b){b.addEventListener('click',function(){o.remove();});});
+  return o;
+ }
+ var B=function(id,txt,cls){return '<button type="button" class="kgm-b '+cls+'" id="'+id+'">'+txt+'</button>';};
+ async function myId(){if(window.__kgUid)return window.__kgUid;try{var r=await sb().auth.getUser();return r&&r.data&&r.data.user?r.data.user.id:null;}catch(e){return null;}}
+
+ /* ---------- қолданушы: жазуға тыйым ---------- */
+ var mute=null,lastChk=0,mTimer=null;
+ window.kgIsMuted=function(){return !!(mute&&new Date(mute).getTime()>Date.now());};
+ function paintMute(){
+  var inp=$('feed-input'),comp=$('feed-composer');if(!inp||!comp)return;
+  var nt=$('kg-mute-note');if(!nt){nt=document.createElement('div');nt.id='kg-mute-note';comp.insertBefore(nt,comp.firstChild);}
+  var on=window.kgIsMuted();
+  if(on){
+   if(!inp.dataset.ph)inp.dataset.ph=inp.placeholder;
+   inp.disabled=true;inp.value='';inp.placeholder='🔇';
+   nt.style.display='block';
+   nt.textContent='🔇 '+T('Сізге әлемдік чатқа жазуға тыйым салынды. Тыйым аяқталады: ','Вам запрещено писать в мировой чат. Запрет до: ','You are banned from writing in the world chat. Until: ')+dt(mute);
+  }else{
+   if(inp.disabled){inp.disabled=false;if(inp.dataset.ph)inp.placeholder=inp.dataset.ph;}
+   nt.style.display='none';
+  }
+  clearTimeout(mTimer);
+  if(on){var ms=new Date(mute).getTime()-Date.now();mTimer=setTimeout(paintMute,Math.min(Math.max(ms,0)+500,2000000000));}
+ }
+ window.kgCheckMute=async function(force){
+  if(isSup())return;
+  var now=Date.now();if(!force&&now-lastChk<15000){paintMute();return;}lastChk=now;
+  try{
+   var id=await myId();if(!id)return;
+   var r=await sb().from('chat_mutes').select('muted_until').eq('user_id',id).maybeSingle();
+   mute=(!r.error&&r.data&&new Date(r.data.muted_until).getTime()>Date.now())?r.data.muted_until:null;
+  }catch(e){}
+  paintMute();
+  if(force&&window.kgIsMuted())toast('🔇 '+T('Сіз әлемдік чатқа жаза алмайсыз','Вы не можете писать в мировой чат','You cannot write in the world chat'));
+ };
+
+ /* ---------- қолдау: жазуға тыйым салу / алу ---------- */
+ async function getMute(uid){
+  try{var r=await sb().from('chat_mutes').select('muted_until').eq('user_id',uid).maybeSingle();
+   if(!r.error&&r.data&&new Date(r.data.muted_until).getTime()>Date.now())return r.data.muted_until;}catch(e){}
+  return null;
+ }
+ async function setMute(uid,hours){
+  var me=await myId();
+  var r=await sb().from('chat_mutes').upsert({user_id:uid,muted_until:new Date(Date.now()+hours*36e5).toISOString(),muted_by:me},{onConflict:'user_id'}).select('user_id');
+  if(r.error)throw r.error;
+  if(!r.data||!r.data.length)throw new Error('NOPERM');
+ }
+ async function unMute(uid){
+  var r=await sb().from('chat_mutes').delete().eq('user_id',uid).select('user_id');
+  if(r.error)throw r.error;
+ }
+ function label(h){return h===168?'1 '+T('апта','неделю','week'):h+' '+T('сағ','ч','h');}
+
+ /* ---------- қолдау: хабарламаны өшіру ---------- */
+ async function delMsg(p){
+  if(!confirm(T('Хабарлама өшірілсін бе? (қолдау архивінде қалады)','Удалить сообщение? (останется в архиве поддержки)','Delete this message? (it stays in the support archive)')))return false;
+  var r=await sb().from('chat_messages').update({deleted_at:new Date().toISOString()}).eq('id',p.id).select('id');
+  if(r.error||!r.data||!r.data.length){
+   var r2=await sb().from('chat_messages').delete().eq('id',p.id).select('id');
+   if(r2.error){alert(errMsg(r2.error));return false;}
+   if(!r2.data||!r2.data.length){alert(errMsg(r.error||'NOPERM'));return false;}
+  }
+  var a=window.__kgFeed||[],i=a.indexOf(p);if(i>-1)a.splice(i,1);
+  if(typeof window.renderFeed==='function')window.renderFeed();
+  toast(T('Хабарлама өшірілді','Сообщение удалено','Message deleted'));
+  return true;
+ }
+
+ /* ---------- қолдау: сөзді өшіру ---------- */
+ function wordDialog(p){
+  var toks=String(p.text).split(/(\s+)/),sel={};
+  var o=overlay('<h3>✂ '+esc(T('Сөзді өшіру','Удалить слово','Remove a word'))+'</h3>'+
+   '<div class="kgm-hint">'+esc(T('Өшіргіңіз келетін сөзді басыңыз (бірнешеуін таңдауға болады). Олар *** болып өзгереді.','Нажмите на слова, которые нужно убрать (можно несколько). Они заменятся на ***.','Tap the words to remove (you can pick several). They are replaced with ***.'))+'</div>'+
+   '<div class="kgm-words" id="kgm-w"></div><div class="kgm-err" id="kgm-err"></div>'+
+   B('kgm-wok','✂ '+esc(T('Таңдалған сөздерді өшіру','Убрать выбранные','Remove selected')),'am')+B('kgm-wno',esc(T('Болдырмау','Отмена','Cancel')),'no'));
+  var box=o.querySelector('#kgm-w');
+  function draw(){box.innerHTML=toks.map(function(t,i){
+   if(t==='')return '';
+   if(/^\s+$/.test(t))return esc(t).replace(/\n/g,'<br>');
+   return '<span class="kgm-w'+(sel[i]?' on':'')+'" data-i="'+i+'">'+esc(t)+'</span>';}).join('');}
+  draw();
+  box.addEventListener('click',function(e){var w=e.target.closest('.kgm-w');if(!w)return;var i=w.getAttribute('data-i');sel[i]=!sel[i];draw();});
+  o.querySelector('#kgm-wno').addEventListener('click',function(){o.remove();});
+  o.querySelector('#kgm-wok').addEventListener('click',async function(){
+   var btn=this,er=o.querySelector('#kgm-err');
+   if(!Object.keys(sel).some(function(k){return sel[k];})){er.textContent=T('Алдымен сөзді таңдаңыз','Сначала выберите слово','Pick a word first');return;}
+   var nt=toks.map(function(t,i){return sel[i]?'***':t;}).join('').replace(/(\*\*\*\s*){2,}/g,'*** ').trim();
+   btn.disabled=true;
+   try{
+    var r=await sb().from('chat_messages').update({text:nt}).eq('id',p.id).select('id');
+    if(r.error)throw r.error;
+    if(!r.data||!r.data.length)throw new Error('NOPERM');
+    p.text=nt;if(typeof window.renderFeed==='function')window.renderFeed();
+    o.remove();toast(T('Сөз өшірілді','Слово удалено','Word removed'));
+   }catch(e){console.error(e);er.textContent=errMsg(e);btn.disabled=false;}
+  });
+ }
+
+ /* ---------- қолдау: модерация терезесі ---------- */
+ window.kgModMenu=async function(id){
+  if(!isSup())return;
+  var p=(window.__kgFeed||[]).filter(function(x){return String(x.id)===String(id);})[0];if(!p)return;
+  var cur=await getMute(p.by);
+  var o=overlay('<h3>'+esc(p.name||'?')+'</h3><div class="kgm-q">'+esc(p.text)+'</div>'+
+   B('kgm-del','🗑 '+esc(T('Хабарламаны өшіру','Удалить сообщение','Delete message')),'rd')+
+   B('kgm-word','✂ '+esc(T('Сөзді өшіру','Удалить слово','Remove a word')),'am')+
+   '<div class="kgm-sec">🔇 '+esc(T('Әлемдік чатқа жазуға тыйым салу','Запретить писать в мировой чат','Ban from writing in the world chat'))+'</div>'+
+   (cur?'<div class="kgm-st">'+esc(T('Қазір тыйым бар, аяқталады: ','Сейчас запрет до: ','Currently banned until: ')+dt(cur))+'</div>':'')+
+   '<div class="kgm-row3"><button type="button" data-h="24">'+label(24)+'</button><button type="button" data-h="48">'+label(48)+'</button><button type="button" data-h="168">'+label(168)+'</button></div>'+
+   (cur?B('kgm-un','✅ '+esc(T('Тыйымды алып тастау','Снять запрет','Lift the ban')),'ok'):'')+
+   '<div class="kgm-err" id="kgm-err"></div>'+B('kgm-c',esc(T('Жабу','Закрыть','Close')),'no'));
+  var er=function(t){o.querySelector('#kgm-err').textContent=t||'';};
+  o.querySelector('#kgm-c').addEventListener('click',function(){o.remove();});
+  o.querySelector('#kgm-del').addEventListener('click',async function(){if(await delMsg(p))o.remove();});
+  o.querySelector('#kgm-word').addEventListener('click',function(){o.remove();wordDialog(p);});
+  o.querySelectorAll('.kgm-row3 button').forEach(function(b){b.addEventListener('click',async function(){
+   var h=parseInt(b.getAttribute('data-h'),10);
+   if(!confirm(p.name+': '+label(h)+' '+T('жазуға тыйым салынсын ба?','— запретить писать?','— ban from writing?')))return;
+   try{await setMute(p.by,h);o.remove();toast('🔇 '+p.name+' — '+label(h));}catch(e){console.error(e);er(errMsg(e));}
+  });});
+  var un=o.querySelector('#kgm-un');
+  if(un)un.addEventListener('click',async function(){try{await unMute(p.by);o.remove();toast('✅ '+T('Тыйым алынды','Запрет снят','Ban lifted'));}catch(e){console.error(e);er(errMsg(e));}});
+ };
+
+ /* ---------- қолдау: тыйым салынғандар тізімі ---------- */
+ async function mutesPanel(){
+  var o=overlay('<h3>🔇 '+esc(T('Тыйым салынғандар','Заблокированные в чате','Banned from chat'))+'</h3><div id="kgm-ml" class="kgm-hint">…</div>'+B('kgm-mc',esc(T('Жабу','Закрыть','Close')),'no'));
+  o.querySelector('#kgm-mc').addEventListener('click',function(){o.remove();});
+  var box=o.querySelector('#kgm-ml');
+  async function load(){
+   try{
+    var r=await sb().from('chat_mutes').select('user_id,muted_until').gt('muted_until',new Date().toISOString()).order('muted_until',{ascending:true});
+    if(r.error)throw r.error;
+    var rows=r.data||[];
+    if(!rows.length){box.className='kgm-empty';box.textContent=T('Қазір тыйым салынған адам жоқ','Сейчас никто не заблокирован','Nobody is banned right now');return;}
+    var names={};
+    try{var pr=await sb().from('profiles').select('id,name,surname,nickname').in('id',rows.map(function(x){return x.user_id;}));
+     (pr.data||[]).forEach(function(u){names[u.id]=((u.name||'')+' '+(u.surname||'')).trim()||u.nickname||u.id.slice(0,8);});}catch(e){}
+    box.className='';
+    box.innerHTML=rows.map(function(x){return '<div class="kgm-mu"><div class="n"><b>'+esc(names[x.user_id]||x.user_id.slice(0,8))+'</b><small>'+esc(T('Дейін: ','До: ','Until: ')+dt(x.muted_until))+'</small></div><button type="button" data-u="'+esc(x.user_id)+'">'+esc(T('Алып тастау','Снять','Lift'))+'</button></div>';}).join('<div style="height:6px"></div>');
+   }catch(e){console.error(e);box.className='kgm-err';box.textContent=errMsg(e);}
+  }
+  box.addEventListener('click',async function(e){var b=e.target.closest('button[data-u]');if(!b)return;
+   try{await unMute(b.getAttribute('data-u'));toast('✅ '+T('Тыйым алынды','Запрет снят','Ban lifted'));load();}catch(er){alert(errMsg(er));}});
+  load();
+ }
+
+ /* ---------- қолдау: әлемдік чат архиві (күн бойынша іздеу) ---------- */
+ function archive(){
+  var today=isoDay(new Date());
+  var f=document.createElement('div');f.className='kgm-full';
+  f.innerHTML='<div class="kgm-fh"><h3>📚 '+esc(T('Әлемдік чат архиві','Архив мирового чата','World chat archive'))+'</h3><button type="button" id="kga-x" aria-label="x">✕</button></div>'+
+   '<div class="kgm-fl"><input type="date" id="kga-from" value="'+today+'"><input type="date" id="kga-to" value="'+today+'">'+
+   '<input type="text" id="kga-q" maxlength="60" placeholder="'+esc(T('Сөз немесе аты бойынша іздеу','Поиск по слову или имени','Search by word or name'))+'">'+
+   '<button type="button" class="go" id="kga-go">'+esc(T('Іздеу','Найти','Search'))+'</button>'+
+   '<button type="button" class="q" data-d="0">'+esc(T('Бүгін','Сегодня','Today'))+'</button><button type="button" class="q" data-d="1">'+esc(T('Кеше','Вчера','Yesterday'))+'</button><button type="button" class="q" data-d="7">'+esc(T('7 күн','7 дней','7 days'))+'</button><button type="button" class="q" data-d="30">'+esc(T('30 күн','30 дней','30 days'))+'</button></div>'+
+   '<div class="kgm-list" id="kga-list"></div>';
+  document.body.appendChild(f);
+  var list=f.querySelector('#kga-list');
+  f.querySelector('#kga-x').addEventListener('click',function(){f.remove();});
+  async function run(){
+   var from=f.querySelector('#kga-from').value,to=f.querySelector('#kga-to').value,q=f.querySelector('#kga-q').value.replace(/[,()%*\\]/g,' ').trim();
+   if(!from||!to){return;}
+   if(from>to){var t=from;from=to;to=t;}
+   var a=new Date(from+'T00:00:00'),b=new Date(to+'T23:59:59.999');
+   list.innerHTML='<div class="kgm-empty">…</div>';
+   function qb(cols,full){
+    var x=sb().from('chat_messages').select(cols).gte('created_at',a.toISOString()).lte('created_at',b.toISOString()).order('created_at',{ascending:true}).limit(1000);
+    if(q)x=x.or(full?('text.ilike.*'+q+'*,orig_text.ilike.*'+q+'*,name.ilike.*'+q+'*'):('text.ilike.*'+q+'*,name.ilike.*'+q+'*'));
+    return x;}
+   var r=await qb('id,user_id,name,role,text,orig_text,created_at,deleted_at',true);
+   if(r.error)r=await qb('id,user_id,name,role,text,created_at',false);
+   if(r.error){console.error(r.error);list.innerHTML='<div class="kgm-err">'+esc(errMsg(r.error))+'</div>';return;}
+   var rows=r.data||[];
+   if(!rows.length){list.innerHTML='<div class="kgm-empty">'+esc(T('Бұл күндері хабарлама жоқ','За эти дни сообщений нет','No messages for these days'))+'</div>';return;}
+   var last='',h='<div class="kgm-cnt">'+rows.length+(rows.length>=1000?'+':'')+' '+esc(T('хабарлама','сообщений','messages'))+'</div>';
+   rows.forEach(function(m){
+    var day=dstr(m.created_at);if(day!==last){h+='<div class="kgm-day">'+day+'</div>';last=day;}
+    var isS=!!SUP()&&m.user_id===SUP(),nm=isS&&window.supportUser?window.supportUser().name:(m.name||'?');
+    h+='<div class="kgm-msg'+(isS?' sup':'')+(m.deleted_at?' del':'')+'"><div class="kgm-mh"><b>'+esc(nm)+'</b>'+(m.deleted_at?'<em>'+esc(T('өшірілген','удалено','deleted'))+'</em>':'')+'<span>'+tstr(m.created_at)+'</span></div><div class="kgm-mt">'+esc(m.text)+'</div>'+
+     (m.orig_text&&m.orig_text!==m.text?'<div class="kgm-orig">'+esc(T('Түпнұсқа: ','Оригинал: ','Original: ')+m.orig_text)+'</div>':'')+'</div>';
+   });
+   list.innerHTML=h;
+  }
+  f.querySelector('#kga-go').addEventListener('click',run);
+  f.querySelector('#kga-q').addEventListener('keydown',function(e){if(e.key==='Enter')run();});
+  f.querySelectorAll('.kgm-fl .q').forEach(function(b){b.addEventListener('click',function(){
+   var d=parseInt(b.getAttribute('data-d'),10),now=new Date(),s=new Date(now.getTime()-d*864e5);
+   f.querySelector('#kga-from').value=isoDay(s);f.querySelector('#kga-to').value=d===1?isoDay(s):isoDay(now);run();});});
+  run();
+ }
+
+ /* ---------- әлемдік чат бетіне құралдар ---------- */
+ function feedUi(){
+  var l=$('feed-list');if(!l)return;
+  var lg=(typeof currentLang!=='undefined')?currentLang:'kk';
+  var t=$('kg-feed-tools');
+  if(!t){t=document.createElement('div');t.id='kg-feed-tools';l.parentNode.insertBefore(t,l);}
+  if(t.getAttribute('data-l')!==lg){
+   t.setAttribute('data-l',lg);
+   t.innerHTML='<button type="button" id="kgm-arc">📚 '+esc(T('Архив','Архив','Archive'))+'</button><button type="button" id="kgm-mut">🔇 '+esc(T('Тыйымдар','Баны','Bans'))+'</button>'+
+    '<span class="kgm-note">⏳ '+esc(T('Чат әр 24 сағат сайын тазаланады, барлық хабарлама осы архивте сақталады','Чат очищается каждые 24 часа, все сообщения хранятся в архиве','The chat clears every 24 hours; all messages are kept in the archive'))+'</span>';
+  }
+  var h2=document.querySelector('#tab-feed h2'),hint=$('kg-feed-hint');
+  if(h2&&!hint){hint=document.createElement('span');hint.id='kg-feed-hint';h2.parentNode.appendChild(hint);}
+  if(hint)hint.textContent='⏳ '+T('24 сағат сайын тазаланады','Очищается каждые 24 ч','Clears every 24 h');
+ }
+ document.addEventListener('click',function(e){
+  if(e.target.closest('#kgm-arc')){archive();return;}
+  if(e.target.closest('#kgm-mut')){mutesPanel();return;}
+ });
+
+ /* ---------- қолдау: «Өнімдер» беті ---------- */
+ var main=document.querySelector('main');
+ var holder=document.createElement('div');holder.id='tab-products';holder.className='tab-content hidden';
+ holder.innerHTML='<div class="sp-wrap"></div>';main.appendChild(holder);
+ var pg=holder.firstChild,pq='';
+ function plist(){try{return (typeof customProducts!=='undefined'&&Array.isArray(customProducts))?customProducts:[];}catch(e){return [];}}
+ function pname(p){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return (l==='ru'&&p.name_ru)||(l==='en'&&p.name_en)||p.name_kk||p.name_ru||p.name_en||'?';}
+ function pprice(p){var v=p.price_kzt!=null?Number(p.price_kzt):(p.priceUSD&&window.RATES?p.priceUSD*RATES.KZT:null);if(v==null||isNaN(v))return '';return Math.round(v).toLocaleString('ru-RU')+' ₸';}
+ function renderProducts(){
+  if(!pg)return;
+  var all=plist(),q=pq.trim().toLowerCase();
+  var rows=q?all.filter(function(p){return (pname(p)+' '+(p.name_kk||'')+' '+(p.name_ru||'')+' '+(p.name_en||'')+' '+(p.sellerName||'')+' '+(p.category||'')).toLowerCase().indexOf(q)>-1;}):all;
+  var keep=pg.querySelector('#kgx-q'),focus=document.activeElement===keep;
+  pg.innerHTML='<div class="kgx-ttl"><h2>📦 '+esc(T('Өнімдер','Товары','Products'))+'</h2><span>'+all.length+' '+esc(T('өнім сайтта','товаров на сайте','products on site'))+'</span></div>'+
+   '<input id="kgx-q" class="kgx-search" type="search" maxlength="60" placeholder="'+esc(T('Өнім, сатушы немесе санат бойынша іздеу','Поиск по товару, продавцу или категории','Search by product, seller or category'))+'" value="'+esc(pq)+'">'+
+   (rows.length?rows.map(function(p){
+    return '<div class="kgx-card"><img class="kgx-img" src="'+esc(p.img||'')+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="kgx-i"><div class="kgx-n">'+esc(pname(p))+'</div><div class="kgx-p">'+esc(pprice(p))+'</div>'+
+     '<div class="kgx-m">'+esc(T('Сатушы','Продавец','Seller'))+': '+esc(p.sellerName||'—')+' · '+esc(T('Қалдық','Остаток','Stock'))+': '+esc(p.stock==null?'—':p.stock)+(p.category?' · '+esc(p.category):'')+'</div></div>'+
+     '<button type="button" class="kgx-del" data-pid="'+esc(p.id)+'"><i class="fa-solid fa-trash"></i> '+esc(T('Алып тастау','Убрать','Remove'))+'</button></div>';}).join('')
+   :'<div class="sp-empty">'+esc(all.length?T('Ештеңе табылмады','Ничего не найдено','Nothing found'):T('Сайтта әзірге өнім жоқ','На сайте пока нет товаров','No products on the site yet'))+'</div>');
+  if(focus){var nq=pg.querySelector('#kgx-q');if(nq){nq.focus();try{nq.setSelectionRange(pq.length,pq.length);}catch(e){}}}
+ }
+ pg.addEventListener('input',function(e){if(e.target.id==='kgx-q'){pq=e.target.value;renderProducts();}});
+ pg.addEventListener('click',async function(e){
+  var b=e.target.closest('.kgx-del');if(!b||!isSup())return;
+  var id=b.getAttribute('data-pid'),p=plist().filter(function(x){return String(x.id)===id;})[0];
+  if(!p||!confirm(T('«'+pname(p)+'» өнімін сайттан алып тастау керек пе? Бұл әрекетті қайтару мүмкін емес.','Убрать «'+pname(p)+'» с сайта? Это действие нельзя отменить.','Remove “'+pname(p)+'” from the site? This cannot be undone.')))return;
+  b.disabled=true;
+  try{
+   var r=await sb().from('products').delete().eq('id',p.id).select('id');
+   if(r.error)throw r.error;
+   if(!r.data||!r.data.length)throw new Error('NOPERM');
+   if(typeof window.loadProducts==='function')await window.loadProducts();
+   renderProducts();toast(T('Өнім сайттан алынды','Товар убран с сайта','Product removed from the site'));
+  }catch(er){console.error(er);alert(errMsg(er));b.disabled=false;}
+ });
+ var _op=window.__onProducts;
+ window.__onProducts=function(){try{if(typeof _op==='function')_op();}catch(e){}try{renderProducts();}catch(e){}};
+
+ /* ---------- навигация: «Баннер» астында «Өнімдер» батырмасы ---------- */
+ var prof=$('nav-btn-prof');
+ if(prof&&!$('nav-btn-products')){
+  var nb=document.createElement('button');
+  nb.id='nav-btn-products';nb.type='button';
+  nb.className='nav-btn sup-nav flex-col items-center text-gray-400 relative';
+  nb.setAttribute('onclick',"switchTab('products')");
+  nb.innerHTML='<i class="fa-solid fa-box-open text-lg"></i><span class="text-[10px] font-semibold" id="nav-products-label"></span>';
+  var bn=$('nav-btn-banner');
+  if(bn&&bn.parentNode===prof.parentNode&&bn.nextSibling)prof.parentNode.insertBefore(nb,bn.nextSibling);else prof.parentNode.insertBefore(nb,prof);
+ }
+ function navLabel(){var l=$('nav-products-label');if(l)l.textContent=T('Өнімдер','Товары','Products');}
+ var _sw=switchTab;
+ switchTab=function(t){
+  if(t==='products'&&!isSup())t='profile';
+  var r=_sw.apply(this,arguments.length?[t]:arguments);
+  if(t==='products'){
+   document.querySelectorAll('nav .nav-btn').forEach(function(b){b.classList.toggle('active',b.id==='nav-btn-products');});
+   document.body.classList.remove('chat-split','chat-empty');
+   renderProducts();
+   if(typeof window.loadProducts==='function')window.loadProducts();
+  }
+  if(t==='feed'){feedUi();}
+  return r;
+ };
+ window.switchTab=switchTab;
+ var _sl=setLang;
+ setLang=function(){var r=_sl.apply(this,arguments);try{navLabel();renderProducts();feedUi();}catch(e){}return r;};
+
+ navLabel();feedUi();renderProducts();
+ setInterval(function(){try{feedUi();navLabel();}catch(e){}},1500);
 })();
 </script>
 </body>
