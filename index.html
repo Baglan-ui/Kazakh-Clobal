@@ -10,6 +10,11 @@
     <meta property="og:description" content="Kazakh crafts, clothes and food, delivered worldwide">
     <title>Kazakh Global</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    /* Tailwind негізгі CDN-нен жүктелмесе (ноутбукта бөгеттелсе), резервтік көздерден жүктейміз */
+    if(typeof tailwind==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"><\/script>');window.__twFb=1;}
+    </script>
+    <style>.bg-opacity-50{background-color:rgba(0,0,0,.5)!important}.bg-opacity-40{background-color:rgba(0,0,0,.4)!important}.bg-opacity-60{background-color:rgba(0,0,0,.6)!important}</style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -3463,6 +3468,24 @@ document.addEventListener('change',e=>{
  .sp-save{width:100%;padding:11px;border-radius:12px;background:#92400e;color:#fff;font-weight:800}
  .sp-cancel{width:100%;padding:10px;border-radius:12px;background:#e5e7eb;color:#374151;font-weight:700;margin-top:6px}
  .sp-back{font-size:13px;font-weight:700;color:#6b7280}
+ .sp-card{position:relative;overflow:hidden}
+ .sp-card.sp-t-basic{background:#f1dfc6!important;border:2px solid #c49a6c!important;color:#5c3d1e!important}
+ .sp-card.sp-t-basic .sp-price{color:#8b5a2b!important}.sp-card.sp-t-basic .sp-desc{color:#6b4a2b!important}
+ .sp-card.sp-t-mid{background:#d9dce1!important;border:2px solid #8b929c!important;color:#2f3640!important}
+ .sp-card.sp-t-mid .sp-price{color:#4b5563!important}.sp-card.sp-t-mid .sp-desc{color:#4b5563!important}
+ .sp-card.sp-t-premium{background:linear-gradient(135deg,#fff4b8,#ffd54a 55%,#fff4b8)!important;border:2px solid #eab308!important;color:#6b3f06!important;box-shadow:0 0 18px rgba(234,179,8,.6)!important}
+ .sp-card.sp-t-premium .sp-price{color:#b45309!important}.sp-card.sp-t-premium .sp-desc{color:#7c4a0a!important}
+ .sp-card.sp-t-pro{background:linear-gradient(135deg,#1e1b4b,#5b21b6 50%,#be185d)!important;border:2px solid #e9d5ff!important;color:#fff!important;box-shadow:0 0 26px rgba(168,85,247,.75),0 0 4px #fde047!important}
+ .sp-card.sp-t-pro .sp-price{color:#fde047!important;text-shadow:0 0 10px rgba(253,224,71,.7)}.sp-card.sp-t-pro .sp-desc{color:#ede9fe!important}
+ .sp-card.sp-t-pro::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:spShine 3.2s infinite}
+ @keyframes spShine{0%{left:-60%}60%,100%{left:130%}}
+ .sp-card.sp-t .sp-edit,.sp-card.sp-t .sp-del{background:rgba(255,255,255,.7)!important;border-color:rgba(0,0,0,.15)!important;color:#374151!important}
+ .sp-card.sp-t .sp-del{color:#dc2626!important}
+ .sp-partner{cursor:pointer;transition:transform .15s}.sp-partner:hover{transform:translateY(-2px)}
+ .sp-chev{color:#9ca3af;font-size:13px}
+ .sp-pop{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px}
+ .sp-pop>div{width:100%;max-width:340px;border-radius:20px;padding:20px;text-align:center;max-height:85vh;overflow-y:auto}
+ .sp-pop img{width:110px;height:110px;border-radius:18px;object-fit:cover;margin:0 auto 10px;display:block;border:1px solid #e5e7eb}
  body.support-mode .sp-head h2{color:#fbbf24}
  body.support-mode .sp-card{background:#111827;border-color:#1f2937;color:#e5e7eb}
  body.support-mode .sp-desc{color:#9ca3af}
@@ -3490,14 +3513,41 @@ document.addEventListener('change',e=>{
  const pgP=mkPage('partners'),pgT=mkPage('tariffs');
  let editing={partners:null,tariffs:null},tmpLogo='';
 
+ const TIER_IC={basic:'fa-leaf',mid:'fa-medal',premium:'fa-crown',pro:'fa-gem',other:''};
+ function tierOf(n){
+  n=String(n||'').toLowerCase();
+  if(/(^|[^a-zа-яәіңғүұқөһ])(про|pro)([^a-zа-яәіңғүұқөһ]|$)/.test(n))return 'pro';
+  if(/прем|prem/.test(n))return 'premium';
+  if(/средн|орташа|medium|middle|standard|стандарт/.test(n))return 'mid';
+  if(/обыч|қарапайым|basic|regular|simple|эконом|econom/.test(n))return 'basic';
+  return 'other';
+ }
+ function showPartner(p){
+  const dark=document.body.classList.contains('support-mode')||document.body.classList.contains('dark');
+  const o=document.createElement('div');o.className='sp-pop';
+  o.innerHTML='<div style="background:'+(dark?'#111827':'#fff')+';color:'+(dark?'#e5e7eb':'#111827')+'">'
+   +(p.logo?'<img src="'+esc(p.logo)+'" alt="">':'')
+   +'<div style="font-weight:900;font-size:17px;margin-bottom:8px">'+esc(p.name)+'</div>'
+   +'<div style="font-size:13px;line-height:1.6;white-space:pre-line;opacity:.85">'+(p.info?esc(p.info):T('Қосымша ақпарат жоқ','Дополнительной информации нет','No additional information'))+'</div>'
+   +'<button style="margin-top:16px;width:100%;padding:10px;border-radius:12px;background:#92400e;color:#fff;font-weight:800">'+T('Жабу','Закрыть','Close')+'</button></div>';
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('button'))o.remove();});
+  document.body.appendChild(o);
+ }
+ document.addEventListener('click',e=>{
+  if(e.target.closest('button'))return;
+  const c=e.target.closest('.sp-partner');if(!c)return;
+  const p=data.partners.find(x=>x.id===c.dataset.pid);if(p)showPartner(p);
+ });
  function partnerCard(p,manage){
-  return '<div class="sp-card"><div class="sp-row"><div class="sp-logo">'+(p.logo?'<img src="'+esc(p.logo)+'" alt="">':'<i class="fa-solid fa-handshake-angle"></i>')+'</div>'
+  return '<div class="sp-card sp-partner" data-pid="'+esc(p.id)+'"><div class="sp-row"><div class="sp-logo">'+(p.logo?'<img src="'+esc(p.logo)+'" alt="">':'<i class="fa-solid fa-handshake-angle"></i>')+'</div>'
    +'<div style="flex:1;min-width:0"><div class="sp-name">'+esc(p.name)+'</div></div>'
+   +(manage?'':'<i class="fa-solid fa-circle-info sp-chev"></i>')
    +(manage?'<div style="display:flex;flex-direction:column;gap:6px"><button class="sp-edit" data-act="edit-p" data-id="'+p.id+'">'+T('Өзгерту','Изменить','Edit')+'</button><button class="sp-del" data-act="del-p" data-id="'+p.id+'">'+T('Өшіру','Удалить','Delete')+'</button></div>':'')
    +'</div></div>';
  }
  function tariffCard(t,manage){
-  return '<div class="sp-card"><div class="sp-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="sp-name">'+esc(t.name)+'</div><div class="sp-price">'+esc(t.price)+'</div></div>'
+  const k=tierOf(t.name),ic=TIER_IC[k];
+  return '<div class="sp-card sp-t sp-t-'+k+'"><div class="sp-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="sp-name">'+(ic?'<i class="fa-solid '+ic+'" style="margin-right:6px"></i>':'')+esc(t.name)+'</div><div class="sp-price">'+esc(t.price)+'</div></div>'
    +(manage?'<div style="display:flex;flex-direction:column;gap:6px"><button class="sp-edit" data-act="edit-t" data-id="'+t.id+'">'+T('Өзгерту','Изменить','Edit')+'</button><button class="sp-del" data-act="del-t" data-id="'+t.id+'">'+T('Өшіру','Удалить','Delete')+'</button></div>':'')
    +'</div>'+(t.desc?'<div class="sp-desc">'+esc(t.desc)+'</div>':'')+'</div>';
  }
@@ -3506,6 +3556,7 @@ document.addEventListener('change',e=>{
   pgP.innerHTML='<div class="sp-head"><button class="sp-back" onclick="switchTab(\'profile\')">← '+T('Артқа','Назад','Back')+'</button><h2>'+T('Серіктестер','Партнёры','Partners')+'</h2><button class="sp-add" data-act="add-p" title="+">+</button></div>'
   +'<div class="sp-form'+(f?' open':'')+'" id="sp-form-p"><label class="sp-drop" id="sp-drop-p">'+(tmpLogo?'<img src="'+esc(tmpLogo)+'">':'<i class="fa-solid fa-image" style="font-size:24px"></i><span>'+T('Логотип қосу','Добавить логотип','Add logo')+'</span>')+'<input type="file" accept="image/*" id="sp-file-p" style="display:none"></label>'
   +'<input id="sp-pname" type="text" maxlength="80" placeholder="'+T('Компания / серіктес атауы','Название компании / партнёра','Company / partner name')+'" value="'+esc(f&&f!=='new'?f.name:'')+'">'
+  +'<textarea id="sp-pinfo" rows="4" maxlength="500" placeholder="'+T('Серіктес туралы қысқаша мәлімет','Краткая информация о партнёре','Short information about the partner')+'">'+esc(f&&f!=='new'?(f.info||''):'')+'</textarea>'
   +'<button class="sp-save" data-act="save-p">'+T('Сақтау','Сохранить','Save')+'</button><button class="sp-cancel" data-act="cancel-p">'+T('Болдырмау','Отмена','Cancel')+'</button></div>'
   +(data.partners.length?data.partners.map(p=>partnerCard(p,true)).join(''):'<div class="sp-empty">'+T('Әзірге серіктестер жоқ. «+» батырмасын басыңыз.','Партнёров пока нет. Нажмите «+».','No partners yet. Press "+".')+'</div>');
  }
@@ -3514,7 +3565,7 @@ document.addEventListener('change',e=>{
   pgT.innerHTML='<div class="sp-head"><button class="sp-back" onclick="switchTab(\'profile\')">← '+T('Артқа','Назад','Back')+'</button><h2>'+T('Тарифтер','Тарифы','Tariffs')+'</h2><button class="sp-add" data-act="add-t" title="+">+</button></div>'
   +'<div class="sp-form'+(f?' open':'')+'" id="sp-form-t">'
   +'<input id="sp-tname" list="sp-tnames" type="text" maxlength="60" placeholder="'+T('Тариф атауы (Қарапайым, Орташа, Премиум...)','Название тарифа (Обычный, Средний, Премиум...)','Tariff name (Basic, Standard, Premium...)')+'" value="'+esc(f&&f!=='new'?f.name:'')+'">'
-  +'<datalist id="sp-tnames"><option value="Обычный"><option value="Средний"><option value="Премиум"></datalist>'
+  +'<datalist id="sp-tnames"><option value="Обычный"><option value="Средний"><option value="Премиум"><option value="Про"></datalist>'
   +'<input id="sp-tprice" type="text" maxlength="40" placeholder="'+T('Тариф сомасы (мыс: 5000 ₸ / ай)','Сумма тарифа (напр.: 5000 ₸ / мес)','Tariff price (e.g. 5000 ₸ / month)')+'" value="'+esc(f&&f!=='new'?f.price:'')+'">'
   +'<textarea id="sp-tdesc" rows="5" maxlength="1500" placeholder="'+T('Бұл тарифте не болады (әр жолға бір мүмкіндік)','Что входит в тариф (каждая возможность с новой строки)','What the tariff includes (one feature per line)')+'">'+esc(f&&f!=='new'?f.desc:'')+'</textarea>'
   +'<button class="sp-save" data-act="save-t">'+T('Сақтау','Сохранить','Save')+'</button><button class="sp-cancel" data-act="cancel-t">'+T('Болдырмау','Отмена','Cancel')+'</button></div>'
@@ -3622,11 +3673,11 @@ document.addEventListener('change',e=>{
  document.addEventListener('change',async e=>{
   if(e.target.id!=='sp-file-p')return;
   const f=e.target.files[0];if(!f||!f.type.startsWith('image/'))return;
-  const nm0=$('sp-pname')?$('sp-pname').value:'';
+  const nm0=$('sp-pname')?$('sp-pname').value:'',inf0=$('sp-pinfo')?$('sp-pinfo').value:'';
   e.target.value='';
   let url;try{url=await cropLogo(f);}catch(_){return;}
   if(!url)return;tmpLogo=url;
-  renderPartnersPage();if($('sp-pname'))$('sp-pname').value=nm0;
+  renderPartnersPage();if($('sp-pname'))$('sp-pname').value=nm0;if($('sp-pinfo'))$('sp-pinfo').value=inf0;
  });
  document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||!isSup())return;
@@ -3636,13 +3687,13 @@ document.addEventListener('change',e=>{
   else if(a==='edit-p'){const p=data.partners.find(x=>x.id===id);if(p){editing.partners=p;tmpLogo=p.logo||'';renderPartnersPage();}}
   else if(a==='del-p'){if(!confirm('Өшіру керек пе?'))return;data.partners=data.partners.filter(x=>x.id!==id);await save('partners');}
   else if(a==='save-p'){
-   const name=$('sp-pname').value.trim();if(!name){alert('Атауын жазыңыз');return;}
+   const name=$('sp-pname').value.trim(),info=$('sp-pinfo').value.trim();if(!name){alert('Атауын жазыңыз');return;}
    if(!tmpLogo){alert('Логотип жүктеңіз');return;}
    b.disabled=true;b.textContent='...';
    const logo=String(tmpLogo).startsWith('data:')?await uploadLogo(tmpLogo):tmpLogo;
    const cur=editing.partners;
-   if(cur&&cur!=='new'){const p=data.partners.find(x=>x.id===cur.id);if(p){p.name=name;p.logo=logo;}}
-   else data.partners.push({id:uid(),name,logo});
+   if(cur&&cur!=='new'){const p=data.partners.find(x=>x.id===cur.id);if(p){p.name=name;p.logo=logo;p.info=info;}}
+   else data.partners.push({id:uid(),name,logo,info});
    editing.partners=null;tmpLogo='';await save('partners');
   }
   else if(a==='add-t'){editing.tariffs='new';renderTariffsPage();}
@@ -3667,6 +3718,19 @@ document.addEventListener('change',e=>{
  const _sl=setLang;setLang=function(){const r=_sl.apply(this,arguments);try{repaint();}catch(e){}return r;};
  data.partners=readLocal('partners');data.tariffs=readLocal('tariffs');repaint();
  load();
+})();
+</script>
+
+<script>
+/* ===== v18: дизайн жүктелмесе қосымша резерв (кеш кейін тексеру) ===== */
+(function(){
+ function ok(){const d=document.createElement('div');d.className='p-4';d.style.cssText='position:absolute;visibility:hidden';document.body.appendChild(d);const r=getComputedStyle(d).paddingTop==='16px';d.remove();return r;}
+ function tryFix(step){
+  if(ok())return;
+  if(step===0){const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4';document.head.appendChild(sc);setTimeout(()=>tryFix(1),2500);}
+  else if(step===1){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css';document.head.appendChild(l);}
+ }
+ window.addEventListener('load',()=>setTimeout(()=>tryFix(0),1200));
 })();
 </script>
 </body>
