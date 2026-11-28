@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
 <script>(function(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){var m={};var st={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v);if(window.__userSync)window.__userSync(k,String(v));},removeItem:function(k){delete m[k]},clear:function(){m={}}};try{Object.defineProperty(window,'localStorage',{value:st,configurable:true});}catch(_){}}})();</script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Kazakh Global — Қазақстанның қолөнері мен тағамдарын әлемге жеткізетін платформа">
     <meta name="theme-color" content="#92400e">
     <meta property="og:title" content="Kazakh Global">
@@ -82,7 +82,157 @@ button:has(#dm-badge:not(.hidden)){animation:dmpulse 1.3s ease-in-out infinite}<
 @keyframes spFill{to{width:100%}}
 .rb-spin{display:inline-block;width:14px;height:14px;border:2px solid #fcd34d;border-top-color:#92400e;border-radius:50%;animation:rbs .7s linear infinite;vertical-align:middle;margin-left:4px}
 @keyframes rbs{to{transform:rotate(360deg)}}
-</style></head>
+</style><style id="auto-responsive">
+/* ===== AUTO-RESPONSIVE: телефон / планшет / компьютер ===== */
+
+/* --- Барлық құрылғыға: ойық (notch) пен төменгі жолақ --- */
+header.sticky{padding-top:env(safe-area-inset-top,0px)}
+@media (hover:none){.product-card:hover{transform:none}}
+
+/* --- ТЕЛЕФОН және ПЛАНШЕТ (<1024px): төменгі навигация --- */
+@media (max-width:1023px){
+  body>nav.fixed{padding-bottom:env(safe-area-inset-bottom,0px)}
+  #dm-composer,#feed-composer{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+  #cart-checkout-box{bottom:calc(4rem + env(safe-area-inset-bottom,0px))!important}
+  #feed-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+}
+/* iOS-та жазу кезінде экран өздігінен үлкеймеуі үшін */
+@media (max-width:1023px) and (hover:none){
+  input,select,textarea{font-size:16px!important}
+}
+
+/* --- ТЕЛЕФОН, жатық қалып (аласа экран) --- */
+@media (max-height:480px) and (orientation:landscape) and (max-width:1023px){
+  body{padding-bottom:4.5rem!important}
+  .nav-btn{padding:2px 14px}
+  .nav-btn span{font-size:9px}
+  [id^="modal-"]>div{max-height:94vh;overflow-y:auto}
+  [id^="modal-"]>div.flex-col{height:min(450px,92vh)!important;overflow:hidden}
+  #auth-guard-container{align-items:flex-start}
+}
+
+/* --- ПЛАНШЕТ және одан жоғары (≥768px) --- */
+@media (min-width:768px){
+  body main.max-w-6xl,body header>div.max-w-6xl{padding-left:1.5rem;padding-right:1.5rem}
+  body .text-\[10px\]{font-size:11.5px}
+  body .text-\[11px\]{font-size:12.5px}
+  body .nav-btn{padding:8px 30px}
+  body .nav-btn i{font-size:1.35rem}
+  body .nav-btn span{font-size:12px}
+  .product-card .imgbox.h-32{height:9rem}
+  #main-banner-box{padding:1.75rem 2rem}
+  #lbl-banner-title{font-size:1.9rem}
+  #lbl-banner-desc{font-size:.9rem}
+  #tab-cart{max-width:56rem;margin-left:auto;margin-right:auto}
+  #cart-checkout-box{max-width:56rem!important}
+  #auth-guard-container>div{max-width:30rem;padding:2rem}
+  [id^="modal-"]>div.max-w-sm{max-width:28rem}
+  [id^="modal-"]>div.max-w-md{max-width:32rem}
+  #modal-seller-chat>div.h-\[450px\],#modal-support>div.h-\[450px\]{height:min(560px,85vh)}
+}
+
+/* --- КОМПЬЮТЕР / НОУТБУК (≥1024px): сол жақта навигация панелі --- */
+@media (min-width:1024px){
+  html{font-size:17px}
+  body{padding-left:96px;padding-bottom:2rem!important}
+  body>nav.fixed{top:0;bottom:0;left:0;right:auto;width:96px;border-top:0;border-right:1px solid #e5e7eb;box-shadow:2px 0 8px rgba(0,0,0,.04)}
+  body>nav.fixed>div.max-w-6xl{max-width:none;height:100%;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;padding:20px 8px}
+  body>nav.fixed .nav-btn{width:100%;padding:12px 4px;border-radius:14px}
+  body>nav.fixed .nav-btn:hover{background:#fef3c7}
+  body>nav.fixed .nav-btn.active::before{top:22%;bottom:22%;left:-8px;right:auto;width:3px;height:auto;border-radius:0 4px 4px 0}
+  body>nav.fixed .nav-btn.active i{transform:scale(1.12)}
+  body>nav.fixed #cart-badge{right:22px}
+
+  body main.max-w-6xl,body header>div.max-w-6xl{max-width:80rem;padding-left:2rem;padding-right:2rem}
+  header.sticky{background:rgba(255,255,255,.96);backdrop-filter:blur(8px)}
+  .product-card{transition:transform .2s,box-shadow .2s}
+  .product-card:hover{box-shadow:0 10px 24px rgba(146,64,14,.15)}
+  .product-card .imgbox.h-32{height:11rem}
+  #main-banner-box{padding:2.5rem 3rem}
+  #lbl-banner-title{font-size:2.4rem}
+  #lbl-banner-desc{font-size:1rem;max-width:42rem}
+
+  /* Төменгі жолақтар енді сол жақ панельден кейін басталады */
+  #dm-composer,#feed-composer,#cart-checkout-box{left:96px!important;bottom:0!important}
+  #feed-fab{bottom:28px!important;right:28px!important;width:3.25rem;height:3.25rem}
+  #tab-inbox>.max-w-2xl,#tab-dm>.max-w-2xl,#tab-feed>.max-w-2xl,#tab-seller>.max-w-2xl,
+  #dm-composer .max-w-2xl,#feed-composer .max-w-2xl{max-width:48rem}
+  #user-profile{max-width:36rem}
+  #cart-items-container{margin-bottom:6rem}
+
+  /* Тауар беті: екі баған (сурет сол жақта, мәлімет оң жақта) */
+  #modal-product-detail>div.max-w-2xl{
+    max-width:72rem;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+    grid-template-rows:auto repeat(4,auto) 1fr;gap:1.25rem 2rem;align-items:start;padding:1.5rem 2rem}
+  #modal-product-detail>div.max-w-2xl>*{margin:0!important}
+  #modal-product-detail>div.max-w-2xl>*:nth-child(1){grid-column:1/3}
+  #modal-product-detail>div.max-w-2xl>*:nth-child(2){grid-column:1;grid-row:2/7;position:sticky;top:1rem}
+  #modal-product-detail>div.max-w-2xl>*:nth-child(n+3){grid-column:2}
+  #modal-product-detail #detail-product-img{max-height:560px}
+  #modal-product-detail>div.fixed{max-width:72rem;padding-left:2rem;padding-right:2rem}
+}
+
+/* --- ҮЛКЕН ЭКРАН (≥1440px) --- */
+@media (min-width:1440px){
+  body main.max-w-6xl,body header>div.max-w-6xl{max-width:96rem}
+  #products-grid,#favorites-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (min-width:1920px){
+  html{font-size:18px}
+  #products-grid,#favorites-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+/* --- ЧАТ: компьютерде екі панель (сол жақта чаттар, оң жақта ашық чат) --- */
+#chat-placeholder{display:none}
+#nav-btn-inbox{display:none}
+@media (min-width:1024px){
+  #nav-btn-inbox{display:flex}
+  body.chat-split main.max-w-6xl{max-width:none;margin:0;padding:0!important}
+  /* сол жақ панель: чаттар тізімі, навигацияға жанасып тұрады */
+  body.chat-split #tab-inbox{position:fixed;top:var(--hh,64px);bottom:0;left:96px;width:360px;overflow-y:auto;background:#fff;border-right:1px solid #e5e7eb;z-index:30}
+  body.chat-split #tab-inbox>div.max-w-2xl{max-width:none;margin:0;padding:12px}
+  body.chat-split #inbox-list{border-radius:14px}
+  #inbox-list>.chat-active{background:#fef3c7!important}
+  body.dark.chat-split #tab-inbox{background:#111827;border-color:#374151}
+  body.dark #inbox-list>.chat-active{background:#451a03!important}
+  /* оң жақ панель: ашылған чат, оң шетке дейін */
+  body.chat-split #tab-dm{margin-left:360px;min-height:calc(100vh - var(--hh,64px))}
+  body.chat-split #tab-dm>div.max-w-2xl{max-width:none;margin:0;padding:0 24px 110px!important}
+  body.chat-split #tab-dm>div.max-w-2xl>div:first-child{position:sticky;top:calc(var(--hh,64px) + 8px);z-index:15;margin-top:12px}
+  body.chat-split #dm-composer{left:456px!important}
+  body.chat-split #dm-composer .max-w-2xl{max-width:none;margin:0;padding:0 12px}
+  body.chat-split #dm-list .dm-msg{max-width:min(72%,44rem)!important}
+  /* чат таңдалмаған кезде */
+  body.chat-split.chat-empty #chat-placeholder{display:flex;position:fixed;top:var(--hh,64px);bottom:0;left:456px;right:0;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#92400e;text-align:center;padding:24px}
+  body.chat-split.chat-empty #chat-placeholder i{font-size:72px;opacity:.35}
+  body.chat-split.chat-empty #chat-placeholder p{font-size:1rem;font-weight:700;max-width:22rem}
+  body.dark.chat-split.chat-empty #chat-placeholder{color:#fbbf24}
+}
+/* --- ҚОЛДАУ ҚЫЗМЕТІ акаунты: навигация батырмалары + кіші аударма --- */
+.sup-nav{display:none!important}
+body.support-mode>nav.fixed{display:block!important;background:#0b1220;border-color:#1f2937}
+body.support-mode>nav .nav-btn{display:none!important}
+body.support-mode>nav .nav-btn.sup-nav,body.support-mode>nav #nav-btn-inbox{display:flex!important}
+body.support-mode>nav .nav-btn.active{background:#451a03;color:#fbbf24!important}
+body.support-mode>nav .nav-btn.active::before{background:#fbbf24}
+body.support-mode>nav .nav-btn:hover{background:#1f2937}
+body.support-mode .sup-tabs{display:none!important}
+@media (min-width:768px){
+  .sup-tr{max-width:19rem;padding:8px 10px;border-radius:14px}
+  .sup-tr-h{font-size:13px}
+  .sup-langs{margin-top:6px}
+  .sup-langs button{padding:5px 0;font-size:11px}
+  .tr-wrap{max-width:18rem}
+  .tr-out{font-size:11.5px;padding:3px 6px}
+}
+@media (min-width:1024px){
+  body.chat-split #tab-dm .sup-tools{display:none!important}
+  body.support-mode.chat-split #tab-inbox{background:#0b1220;border-color:#1f2937}
+  body.support-mode #inbox-list>.chat-active{background:#451a03!important}
+  body.support-mode.chat-split.chat-empty #chat-placeholder{color:#fbbf24}
+}
+/* ===== /AUTO-RESPONSIVE ===== */
+</style>
+</head>
 <script>window.__t0=Date.now();</script><body id="body-root" class="bg-gray-100 text-gray-800 font-sans pb-28 min-h-screen transition-colors duration-200">
 <div id="splash"><div class="sp-logo">K</div><div class="sp-name">Kazakh Global</div><div class="sp-bar"><i></i></div></div>
 
@@ -3139,6 +3289,107 @@ document.addEventListener('change',e=>{
  if(!e.target.classList||!e.target.classList.contains('sup-auto'))return;
  auto=e.target.checked;try{localStorage.setItem('otanic_sup_auto',auto?'1':'0');}catch(x){}paint();
  if(auto)document.querySelectorAll('.tr-wrap').forEach(run);});
+})();
+</script>
+<script>
+/* Компьютерде чат: сол жақта чаттар тізімі + оң жақта ашылған чат */
+(function(){
+  var mq=window.matchMedia('(min-width:1024px)');
+  var g=function(id){return document.getElementById(id);};
+  var TXT={kk:['Хаттар','Сөйлесу үшін сол жақтан чатты таңдаңыз'],ru:['Сообщения','Выберите чат слева, чтобы начать общение'],en:['Messages','Select a chat on the left to start messaging']};
+  var main=document.querySelector('main');
+  var ph=document.createElement('div');ph.id='chat-placeholder';
+  ph.innerHTML='<i class="fa-regular fa-comments"></i><p></p>';
+  if(main)main.appendChild(ph);
+
+  /* Сол жақ навигацияға "Хаттар" батырмасы (тек компьютерде көрінеді) */
+  var prof=g('nav-btn-prof');
+  if(prof&&!g('nav-btn-inbox')){
+    var b=document.createElement('button');
+    b.id='nav-btn-inbox';b.type='button';
+    b.className='nav-btn flex-col items-center text-gray-400 relative';
+    b.setAttribute('onclick','openInbox()');
+    b.innerHTML='<i class="fa-solid fa-envelope text-lg"></i><span id="nav-dm-badge" class="absolute -top-1 right-2 bg-red-500 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center hidden">0</span><span id="nav-inbox-label" class="text-[10px] font-semibold">Хаттар</span>';
+    prof.parentNode.insertBefore(b,prof);
+    var src=g('dm-badge');
+    var sync=function(){var d=g('nav-dm-badge'),s=g('dm-badge');if(!d||!s)return;d.textContent=s.textContent;d.classList.toggle('hidden',s.classList.contains('hidden'));};
+    if(src){new MutationObserver(sync).observe(src,{attributes:true,childList:true,characterData:true,subtree:true});sync();}
+  }
+
+  /* Қолдау қызметі акаунтына арналған батырмалар: Әлемдік чат, Серіктестер, Тариф */
+  var SUPN=[
+    {id:'nav-btn-feed',icon:'fa-globe',click:"switchTab('feed')",t:{kk:'Әлемдік чат',ru:'Мировой чат',en:'World chat'}},
+    {id:'nav-btn-partners',icon:'fa-handshake-angle',click:'openPartnersModal()',t:{kk:'Серіктестер',ru:'Партнёры',en:'Partners'}},
+    {id:'nav-btn-tariffs',icon:'fa-tags',click:'openTariffsModal()',t:{kk:'Тарифтер',ru:'Тарифы',en:'Tariffs'}}
+  ];
+  var inboxBtn=g('nav-btn-inbox');
+  if(inboxBtn&&prof){
+    SUPN.forEach(function(d){
+      if(g(d.id))return;
+      var x=document.createElement('button');
+      x.id=d.id;x.type='button';
+      x.className='nav-btn sup-nav flex-col items-center text-gray-400 relative';
+      x.setAttribute('onclick',d.click);
+      x.innerHTML='<i class="fa-solid '+d.icon+' text-lg"></i><span class="text-[10px] font-semibold" data-sn="'+d.id+'"></span>';
+      prof.parentNode.insertBefore(x,prof);
+    });
+  }
+  function lang(){return (typeof currentLang!=='undefined'&&TXT[currentLang])?currentLang:'kk';}
+  function labels(){SUPN.forEach(function(d){var e=document.querySelector('[data-sn="'+d.id+'"]');if(e)e.textContent=d.t[lang()];});var l=g('nav-inbox-label');if(l)l.textContent=TXT[lang()][0];var p=ph.querySelector('p');if(p)p.textContent=TXT[lang()][1];}
+  function measure(){var h=document.querySelector('header.sticky');document.documentElement.style.setProperty('--hh',(h?h.offsetHeight:64)+'px');}
+  function mark(){
+    var l=g('inbox-list');if(!l)return;
+    var cur=(typeof dmWith!=='undefined')?dmWith:null,open=!g('tab-dm').classList.contains('hidden');
+    Array.prototype.forEach.call(l.children,function(r){
+      var m=(r.getAttribute('onclick')||'').match(/openDM\('([^']*)'\)/);
+      r.classList.toggle('chat-active',!!(open&&cur&&m&&m[1]===cur));
+    });
+  }
+  function apply(t){
+    var b=document.body;
+    if(mq.matches&&(t==='inbox'||t==='dm')){
+      measure();labels();
+      b.classList.add('chat-split');
+      g('tab-inbox').classList.remove('hidden');
+      if(t==='dm'){g('tab-dm').classList.remove('hidden');b.classList.remove('chat-empty');}
+      else{g('tab-dm').classList.add('hidden');b.classList.add('chat-empty');}
+      try{if(typeof renderInbox==='function')renderInbox();}catch(e){}
+      mark();
+      var nb=g('nav-btn-inbox');
+      document.querySelectorAll('nav .nav-btn').forEach(function(x){x.classList.toggle('active',x===nb);});
+    }else{
+      b.classList.remove('chat-split','chat-empty');
+      var nb2=g('nav-btn-inbox');if(nb2)nb2.classList.remove('active');
+    }
+  }
+  var _sw=switchTab;
+  switchTab=function(t){_sw.apply(this,arguments);apply(t);};
+
+  /* Жаңа хабарлама келгенде/тізім жаңарғанда белсенді чат белгісін сақтау */
+  if(typeof renderInbox==='function'){
+    var _ri=renderInbox;
+    window.renderInbox=function(){var r=_ri.apply(this,arguments);try{mark();}catch(e){}return r;};
+  }
+  if(typeof setLang==='function'){
+    var _sl=setLang;
+    setLang=function(){var r=_sl.apply(this,arguments);try{labels();}catch(e){}return r;};
+  }
+  /* Экран өлшемі өзгерсе (мысалы, планшетті бұрғанда) */
+  var onChange=function(){
+    measure();
+    var b=document.body;
+    if(!mq.matches&&b.classList.contains('chat-split')){
+      b.classList.remove('chat-split','chat-empty');
+      if(!g('tab-dm').classList.contains('hidden'))g('tab-inbox').classList.add('hidden');
+      else g('tab-inbox').classList.remove('hidden');
+    }else if(mq.matches){
+      var t=!g('tab-dm').classList.contains('hidden')?'dm':(!g('tab-inbox').classList.contains('hidden')?'inbox':null);
+      if(t)apply(t);
+    }
+  };
+  if(mq.addEventListener)mq.addEventListener('change',onChange);else if(mq.addListener)mq.addListener(onChange);
+  window.addEventListener('resize',measure);
+  labels();measure();
 })();
 </script>
 </body>
