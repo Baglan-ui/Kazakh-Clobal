@@ -498,6 +498,10 @@ body.support-mode .sup-tabs{display:none!important}
                     <i class="fa-solid fa-store"></i>
                     <span id="lbl-role-seller">Сатушы (Тек Қазақстан азаматы)</span>
                 </button>
+                <button type="button" onclick="selectRole('courier')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow transition text-xs flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <span>Доставщик</span>
+                </button>
             </div>
 
             <!-- 3. САПЫП АЛУШЫНЫҢ ТІРКЕЛУ ФОРМАСЫ -->
@@ -1800,7 +1804,7 @@ body.support-mode .sup-tabs{display:none!important}
             }
         }
 
-        function selectRole(role) { if (role === 'buyer') switchAuthView('buyer'); else switchAuthView('seller'); }
+        function selectRole(role) { window.__courier = role === 'courier'; if (role === 'buyer' || role === 'courier') switchAuthView('buyer'); else switchAuthView('seller'); }
 
         function handleRegisterBuyer(e) {
             e.preventDefault();
@@ -1818,7 +1822,7 @@ body.support-mode .sup-tabs{display:none!important}
             if (!isLatinPassword(p1)) { showError(errorBox, "Құпия сөз кемінде 8 таңбадан, әріп пен саннан тұруы тиіс!"); return; }
             if (p1 !== p2) { showError(errorBox, "Құпия сөздер сәйкес келмейді!"); return; }
 
-            const newUser = { role: 'Сатып алушы', name, surname, nickname: name, phone: '', email: phone, gender, password: p1, avatar: null, address: "" };
+            const newUser = { role: window.__courier?'Доставщик':'Сатып алушы', name, surname, nickname: name, phone: '', email: phone, gender, password: p1, avatar: null, address: "" };
             saveNewUserAndLogin(newUser, errorBox);
         }
 
@@ -2466,7 +2470,7 @@ const digits=x=>String(x||'').replace(/\D/g,'');
 /* phone numbers become a technical email alias; real emails stay as they are */
 const aliasEmail=id=>{const s=String(id||'').trim().toLowerCase();return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)?s:'';};
 function buildUser(au){const m=au.user_metadata||{};let prev=null;try{prev=JSON.parse(localStorage.getItem('otanic_user'));}catch(e){}
- const u={role:m.role==='seller'?'Сатушы':'Сатып алушы',name:m.name||'',surname:m.surname||'',nickname:m.nickname||m.name||'',phone:m.phone||'',email:m.app_email||au.email,gender:m.gender||'',address:m.address||'',avatar:null,salt:au.id,authId:au.id};
+ const u={role:m.role==='seller'?'Сатушы':m.role==='courier'?'Доставщик':'Сатып алушы',name:m.name||'',surname:m.surname||'',nickname:m.nickname||m.name||'',phone:m.phone||'',email:m.app_email||au.email,gender:m.gender||'',address:m.address||'',avatar:null,salt:au.id,authId:au.id};
  let sa=null;try{sa=localStorage.getItem('otanic_avatar_'+au.id);}catch(e){}
  u.avatar=sa||null;
  return (prev&&prev.salt===au.id)?Object.assign(u,prev,{avatar:prev.avatar||sa||null}):u;}
@@ -2490,7 +2494,7 @@ window.saveNewUserAndLogin=async function(u,eb){
  try{const email=aliasEmail(u.email||u.phone);
   if(!email){showError(eb,'Дұрыс email жазыңыз (мысалы: name@gmail.com)');return;}
   const {data,error}=await sb.auth.signUp({email,password:u.password,options:{emailRedirectTo:location.origin+location.pathname,data:{
-   name:u.name,surname:u.surname,role:u.role==='Сатушы'?'seller':'buyer',country:'KZ',phone:u.phone||'',
+   name:u.name,surname:u.surname,role:u.role==='Сатушы'?'seller':u.role==='Доставщик'?'courier':'buyer',country:'KZ',phone:u.phone||'',
    nickname:u.nickname||u.name,gender:u.gender||'',address:u.address||'',app_email:u.email||u.phone,iin:u.role==='Сатушы'?String(u.iin||''):''}}});
   if(error){console.error(error);showError(eb,friendly(error));return;}
   if(!data.session){showError(eb,'Поштаға растау хаты жіберілді. Сілтемені басып, кейін кіріңіз.');return;}
@@ -2618,7 +2622,7 @@ const sb=window.sb;if(!sb){console.error('Supabase дайын емес');return;
 const $=id=>document.getElementById(id);
 let uid=null;const prof={};
 const isSel=r=>r==='seller'||r==='Сатушы';
-const roleLbl=r=>isSel(r)?'Сатушы':'Сатып алушы';
+const roleLbl=r=>isSel(r)?'Сатушы':(r==='courier'||r==='Доставщик')?'Доставщик':'Сатып алушы';
 const nameOf=u=>(u&&(u.name||u.nickname))||'?';
 const deb=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms);};};
 Object.assign(DICT,{
@@ -2644,7 +2648,7 @@ async function syncUser(){
   for(let i=0;i<30&&!currentUser;i++)await new Promise(r=>setTimeout(r,100));
   let {data,error}=await sb.from('profiles').select('id,role,name,surname,nickname,avatar_url').eq('id',uid).maybeSingle();
   if(error)throw error;
-  if(!data){const m=session.user.user_metadata||{};const ins=await sb.from('profiles').insert({id:uid,role:m.role==='seller'?'seller':'buyer',name:m.name||null,surname:m.surname||null,nickname:m.nickname||m.name||String(session.user.email||'').split('@')[0]}).select('id,role,name,surname,nickname,avatar_url').maybeSingle();if(ins.error)console.error('profile heal',ins.error);else data=ins.data;}
+  if(!data){const m=session.user.user_metadata||{};const ins=await sb.from('profiles').insert({id:uid,role:m.role==='seller'?'seller':m.role==='courier'?'courier':'buyer',name:m.name||null,surname:m.surname||null,nickname:m.nickname||m.name||String(session.user.email||'').split('@')[0]}).select('id,role,name,surname,nickname,avatar_url').maybeSingle();if(ins.error)console.error('profile heal',ins.error);else data=ins.data;}
   if(data){prof[uid]=data;if(currentUser&&data.avatar_url&&!currentUser.avatar){currentUser.avatar=data.avatar_url;try{localStorage.setItem('otanic_avatar_'+uid,data.avatar_url);}catch(e){}}
    if(currentUser){const r=roleLbl(data.role);
     if(currentUser.role!==r){currentUser.role=r;try{localStorage.setItem('otanic_user',JSON.stringify(currentUser));}catch(e){}}
@@ -5341,44 +5345,18 @@ const pay={};
 async function getPay(id){if(pay[id]!==undefined)return pay[id];try{const {data}=await sb.from('seller_payment').select('*').eq('seller_id',id).maybeSingle();pay[id]=data||null;}catch(e){pay[id]=null;}return pay[id];}
 
 /* ---- 1. сатушы өз картасын енгізеді ---- */
-function payForm(){if(!isSeller()||$('kg-sp')||!$('seller-stats'))return;
- const d=document.createElement('div');d.id='kg-sp';d.className='bg-white border rounded-xl p-3 text-xs space-y-2';
- const inp=(k,ph)=>'<input id="sp-'+k+'" maxlength="40" placeholder="'+ph+'" class="w-full border rounded-xl px-3 py-2 text-xs">';
- d.innerHTML='<b>💳 '+T('Төлем деректері (сатып алушы осыған аударады)','Платёжные данные (покупатель переводит сюда)','Payment details (buyers transfer here)')+'</b><p class="text-[10px] text-gray-500">'+T('Карта нөмірі немесе банкке байланған телефон. CVV, мерзім, PIN ЕШҚАШАН жазбаңыз. Бос банк таңдауда шықпайды.','Номер карты или телефон, привязанный к банку. CVV, срок и PIN НИКОГДА не вводите. Пустой банк не появится в выборе.','Card number or phone linked to the bank. NEVER enter CVV, expiry or PIN. An empty bank is hidden.')+'</p>'+
- inp('holder',T('Алушының аты (мыс: Айгүл А.)','Имя получателя','Recipient name'))+inp('kaspi','Kaspi: 4400 0000 0000 0000 / +7 7XX XXX XX XX')+inp('halyk','Halyk: 4000 0000 0000 0000')+inp('freedom','Freedom: 4000 0000 0000 0000')+
- '<button type="button" id="sp-save" class="w-full py-2.5 bg-amber-800 text-white font-bold rounded-xl">'+T('Сақтау','Сохранить','Save')+'</button>';
- $('seller-stats').before(d);
- uidP().then(getPay).then(p=>{if(p)['holder','kaspi','halyk','freedom'].forEach(k=>$('sp-'+k).value=p[k]||'');});
- $('sp-save').onclick=async()=>{const id=await uidP(),v=k=>$('sp-'+k).value.trim();
-  const row={seller_id:id,holder:v('holder'),kaspi:v('kaspi'),halyk:v('halyk'),freedom:v('freedom'),updated_at:new Date().toISOString()};
-  for(const k of ['kaspi','halyk','freedom'])if(row[k]){const n=row[k].replace(/\D/g,'').length;if(/[a-zA-Zа-яА-Я]/.test(row[k])||n<10||n>19){note(BK[k]+': '+T('нөмір дұрыс емес','неверный номер','invalid number'));return;}}
-  if(!row.kaspi&&!row.halyk&&!row.freedom){note(T('Кемінде бір банк жазыңыз','Укажите хотя бы один банк','Enter at least one bank'));return;}
-  const {error}=await sb.from('seller_payment').upsert(row);
-  if(error){console.error(error);note(T('Сақталмады: ','Не сохранено: ','Not saved: ')+error.message);return;}
-  pay[id]=row;note('Карта сақталды!');};}
-
 /* ---- 2. сатып алушыға сатушының банкі шығады ---- */
 const items=()=>currentSelectedProduct?[currentSelectedProduct]:[...cart];
-async function showBank(){
- const bb=$('bank-confirm-btn'),k=window.__bank;let box=$('kg-bank-sellers');
- if(!box){box=document.createElement('div');box.id='kg-bank-sellers';box.className='space-y-2';$('bank-amount').closest('.border').after(box);}
- const g={};items().forEach(i=>{if(i.sellerId==='system')return;const key=i.sellerUid||i.sellerId;(g[key]=g[key]||{n:i.sellerName,u:i.sellerUid,s:0}).s+=Number(i.priceUSD)||0;});
- const ks=Object.keys(g);if(!ks.length){box.innerHTML='';return;}
- bb.disabled=true;box.innerHTML='…';let ok=true,h='';
- for(const key of ks){const s=g[key],p=s.u?await getPay(s.u):null,v=p&&p[k];if(!v)ok=false;
-  h+='<div class="border rounded-xl p-2.5 '+(v?'bg-white':'bg-red-50')+'"><div class="flex justify-between"><b>'+esc(s.n||'')+'</b><b class="text-amber-800">'+fmt(s.s)+'</b></div>'+
-  (v?'<div class="text-gray-500 mt-1">'+BK[k]+(p.holder?' · '+esc(p.holder):'')+'</div><div class="font-black text-sm tracking-wide select-all">'+esc(v)+'</div>':'<div class="text-red-600 font-bold mt-1">'+T('Бұл сатушы '+BK[k]+' қоспаған. Басқа банк таңдаңыз.','Продавец не добавил '+BK[k]+'. Выберите другой банк.','This seller has not added '+BK[k]+'. Choose another bank.')+'</div>')+'</div>';}
- box.innerHTML=h;bb.disabled=!ok;}
 const _pc=processCheckoutConfirm;
-processCheckoutConfirm=function(){Object.keys(pay).forEach(k=>delete pay[k]);const r=_pc.apply(this,arguments);if(!$('checkout-step-2').classList.contains('hidden'))showBank();return r;};
+processCheckoutConfirm=function(){Object.keys(pay).forEach(k=>delete pay[k]);if($('kg-qty'))$('kg-qty').value=1;const r=_pc.apply(this,arguments);if(!$('checkout-step-2').classList.contains('hidden'))showBank();return r;};
 
 /* ---- 3. тапсырыс «pending» болып сатушыға түседі ---- */
 const _ro=window.recordOrderRemote;
 window.recordOrderRemote=async function(its,loc){
- const ids=its.filter(i=>i.sellerId!=='system').map(i=>i.id);
+ let ids=its.filter(i=>i.sellerId!=='system').map(i=>i.id);if(currentSelectedProduct&&ids.length===1)ids=Array(qty()).fill(ids[0]);
  if(!ids.length)return _ro&&_ro(its,loc);
  try{const {error}=await sb.rpc('place_order_v2',{p_ids:ids,p_country:loc[0],p_region:loc[1],p_district:loc[2],p_house:loc[3],p_bank:window.__bank||null});
-  if(error)throw error;note('Тапсырыс қабылданды, сатушы растауын күтіңіз');}
+  if(error)throw error;note('Тапсырыс қабылданды, сатушы растауын күтіңіз');notifySellers(ids);}
  catch(e){const m=String((e&&e.message)||'');
   if(e&&(e.code==='PGRST202'||e.code==='42883'||/place_order_v2|schema cache/i.test(m))){console.warn('place_order_v2 жоқ, ескі place_order қолданылды');return _ro&&_ro(its,loc);}
   alert(/out_of_stock/.test(m)?'Қоймада жоқ':/own_product/.test(m)?'Өз өніміңізді сатып ала алмайсыз':'Тапсырыс сақталмады');}
@@ -5387,16 +5365,17 @@ window.recordOrderRemote=async function(its,loc){
 /* ---- 4. сатушы кабинеті: растау / растамау, доход ---- */
 let mine=[],me=null,loaded=false;
 async function loadMine(){if(!isSeller())return;me=await uidP();if(!me)return;
- const {data,error}=await sb.from('order_items').select('id,order_id,buyer_id,name_kk,price_usd,status,bank,orders(created_at,buyer_name,country,region,district,house)').eq('seller_id',me).order('id',{ascending:false}).limit(300);
+ const {data,error}=await sb.from('order_items').select('id,order_id,buyer_id,name_kk,price_usd,status,bank,ship_status,carrier,track,orders(created_at,buyer_name,country,region,district,house)').eq('seller_id',me).order('id',{ascending:false}).limit(300);
  if(error){console.error(error);return;}mine=data||[];loaded=true;paintSeller();}
 function paintSeller(){if(!loaded||!isSeller()||!$('seller-stats'))return;
  const st=x=>x.status||'confirmed',g={};mine.forEach(x=>(g[x.order_id]=g[x.order_id]||[]).push(x));
  const ids=Object.keys(g).sort((a,b)=>b-a),inc=mine.filter(x=>st(x)==='confirmed').reduce((s,x)=>s+Number(x.price_usd),0),
   pend=ids.filter(o=>g[o].some(x=>st(x)==='pending')).length,
   np=customProducts.filter(p=>p.sellerUid?p.sellerUid===me:p.sellerId===currentUser.email).length;
- $('seller-stats').innerHTML=[[T('Өнім','Товары','Products'),np],[T('Күтуде','Ожидают','Pending'),pend],[T('Доход','Доход','Income'),fmt(inc)]].map(x=>`<div class="bg-white border rounded-xl p-2"><div class="font-black text-amber-800">${x[1]}</div><div class="text-gray-500">${x[0]}</div></div>`).join('');
+ const sh=[[T('Өнім','Товары','Products'),np],[T('Тапсырыс','Заказы','Orders'),ids.length],[T('Доход','Доход','Income'),fmt(inc)]].map(x=>`<div class="bg-white border rounded-xl p-2"><div class="font-black text-amber-800">${x[1]}</div><div class="text-gray-500">${x[0]}</div></div>`).join('');$('seller-stats').innerHTML=sh;if($('inc-stats'))$('inc-stats').innerHTML=sh;
+ if($('inc-list'))$('inc-list').innerHTML=ids.filter(o=>st(g[o][0])==='confirmed').map(o=>{const r=g[o],q=r[0].orders||{};return '<div class="bg-white border rounded-xl p-2 text-[11px] flex justify-between gap-2"><div><b>'+esc(new Date(q.created_at||Date.now()).toLocaleString())+'</b> · '+esc(q.buyer_name||'')+'<br>'+r.map(i=>esc(i.name_kk)).join(', ')+'</div><b class="text-green-700 shrink-0">+'+fmt(r.reduce((s,i)=>s+Number(i.price_usd),0))+'</b></div>';}).join('')||'<p class="text-xs text-gray-400 text-center py-2">'+T('Түскен ақша жоқ','Поступлений нет','No income yet')+'</p>';try{pendingCards();}catch(e){}
  $('seller-orders').innerHTML=ids.map(o=>{const r=g[o],q=r[0].orders||{},s=st(r[0]),b=r[0].buyer_id;
-  return `<div class="bg-white border rounded-xl p-2 text-[11px]"><b>${esc(new Date(q.created_at||Date.now()).toLocaleString())}</b> · ${esc(q.buyer_name||'')}${r[0].bank?' · '+BK[r[0].bank]:''}<br>${esc(q.country||'')}, ${esc(q.region||'')}, ${esc(q.district||'')}, ${esc(q.house||'')}<br>${r.map(i=>esc(i.name_kk)+' — '+fmt(Number(i.price_usd))).join('<br>')}<div class="font-bold mt-1" style="color:${LB[s][1]}">${LB[s][0]}</div>`+
+  return `<div class="bg-white border rounded-xl p-2 text-[11px]"><b>${esc(new Date(q.created_at||Date.now()).toLocaleString())}</b> · ${esc(q.buyer_name||'')}${r[0].bank?' · '+BK[r[0].bank]:''}<br>${esc(q.country||'')}, ${esc(q.region||'')}, ${esc(q.district||'')}, ${esc(q.house||'')}<br>${r.map(i=>esc(i.name_kk)+' — '+fmt(Number(i.price_usd))).join('<br>')}<div class="font-bold mt-1" style="color:${LB[s][1]}">${LB[s][0]}</div>${shLine(r[0])}`+
   (s==='pending'?`<div class="flex gap-2 mt-1.5"><button type="button" class="kg-dec flex-1 py-2 rounded-xl bg-green-600 text-white font-bold" data-o="${o}" data-a="1">✅ ${T('Растау','Подтвердить','Confirm')}</button><button type="button" class="kg-dec flex-1 py-2 rounded-xl bg-red-100 text-red-700 font-bold" data-o="${o}" data-a="0">❌ ${T('Растамау','Отклонить','Reject')}</button></div>`:'')+
   (b&&b!==me?`<button type="button" onclick="openDM('${esc(b)}')" class="text-emerald-700 font-bold mt-1 block"><i class="fa-solid fa-envelope"></i> ${T('Сатып алушыға жазу','Написать покупателю','Message the buyer')}</button>`:'')+'</div>';}).join('')||'<p class="text-xs text-gray-400 text-center py-2">Тапсырыс жоқ.</p>';}
 document.addEventListener('click',async e=>{const b=e.target.closest('.kg-dec');if(!b)return;const acc=b.dataset.a==='1';
@@ -5411,21 +5390,27 @@ const _rs=renderSeller;renderSeller=function(){_rs.apply(this,arguments);payForm
 /* сатып алушының «Тапсырыстарым» бетінде статус */
 const _oo=window.openOrdersModal;
 window.openOrdersModal=async function(){await _oo.apply(this,arguments);const b=$('my-orders-list'),id=await uidP();if(!b||!id)return;
- const {data,error}=await sb.from('orders').select('id,created_at,order_items(name_kk,price_usd,status)').eq('buyer_id',id).order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await sb.from('orders').select('id,created_at,order_items(name_kk,price_usd,status,ship_status,carrier,track)').eq('buyer_id',id).order('created_at',{ascending:false}).limit(50);
  if(error||!data||!data.length)return;
- b.innerHTML=data.map(o=>{const its=o.order_items||[],s=(its[0]&&its[0].status)||'confirmed';return `<div class="border rounded-xl p-2 text-[11px]"><b>${esc(new Date(o.created_at).toLocaleString())}</b><br>${its.map(i=>esc(i.name_kk)+' — '+fmt(Number(i.price_usd))).join('<br>')}<div class="font-bold mt-1" style="color:${LB[s][1]}">${LB[s][0]}</div></div>`;}).join('');};
+ b.innerHTML=data.map(o=>{const its=o.order_items||[],s=(its[0]&&its[0].status)||'confirmed';return `<div class="border rounded-xl p-2 text-[11px]"><b>${esc(new Date(o.created_at).toLocaleString())}</b><br>${its.map(i=>esc(i.name_kk)+' — '+fmt(Number(i.price_usd))).join('<br>')}<div class="font-bold mt-1" style="color:${LB[s][1]}">${LB[s][0]}</div>${shLine(its[0])}</div>`;}).join('');};
 
 /* ---- 5. қолдау: «Сөйлесулер» беті ---- */
 const holder=document.createElement('div');holder.id='tab-convos';holder.className='tab-content hidden';holder.innerHTML='<div class="sp-wrap"></div>';document.querySelector('main').appendChild(holder);
-const pg=holder.firstChild;let cv=[],pr={},q='',open=null,onlySB=true;
+const pg=holder.firstChild;let cv=[],pr={},q='',open=null,onlySB=false;
 const SU=()=>window.SUPPORT_UID||'',isSup=()=>typeof isSupportMe==='function'&&isSupportMe();
 const nm=id=>{const p=pr[id];return p?(((p.name||'')+' '+(p.surname||'')).trim()||p.nickname||'?'):'?'};
-const rl=id=>pr[id]&&pr[id].role==='seller'?T('Сатушы','Продавец','Seller'):T('Сатып алушы','Покупатель','Buyer');
-const rc=id=>pr[id]&&pr[id].role==='seller'?'#fbbf24':'#93c5fd';
-const txt=m=>{const b=m.body||'';return b.indexOf('🎤voice|')===0?'🎤':b.indexOf('🚫deleted|')===0?'🚫 '+T('өшірілді','удалено','deleted'):esc(b).replace(/\n/g,'<br>');};
+const rl=id=>pr[id]&&pr[id].role==='seller'?T('Сатушы','Продавец','Seller'):pr[id]&&pr[id].role==='courier'?T('Доставщик','Доставщик','Courier'):T('Сатып алушы','Покупатель','Buyer');
+const rc=id=>pr[id]&&pr[id].role==='seller'?'#fbbf24':pr[id]&&pr[id].role==='courier'?'#86efac':'#93c5fd';
+const ar={};
+const pv=m=>{const b=m.body||'';return b.indexOf('🎤voice|')===0?'🎤':b.indexOf('🚫deleted|')===0?'🚫':b.replace(/\n/g,' ');};
+const txt=m=>{const b=m.body||'';
+ if(b.indexOf('🎤voice|')===0){const p=b.split('|'),u=p.slice(2).join('|');return '🎤 '+esc(p[1])+'s<br><audio controls preload="none" src="'+esc(u)+'" style="max-width:100%;height:34px"></audio>';}
+ if(b.indexOf('🚫deleted|')===0){const o=ar[m.id];return '<i style="color:#f87171">🚫 '+T('өшірілген хабарлама','удалённое сообщение','deleted message')+'</i>'+(o?'<br>'+(o.image_url?'<img src="'+esc(o.image_url)+'" style="max-height:160px;border-radius:8px;margin:4px 0" alt=""><br>':'')+txt({body:o.body}):'');}
+ return esc(b).replace(/\n/g,'<br>');};
 async function loadConv(){
  const {data,error}=await sb.from('direct_messages').select('id,sender_id,recipient_id,body,created_at,image_url').order('created_at',{ascending:false}).limit(3000);
  if(error){console.error(error);pg.innerHTML='<div class="sp-empty">'+esc(error.message)+'<br>SQL: dm_support_read</div>';return;}
+ try{const a=await sb.from('dm_archive').select('message_id,body,image_url');(a.data||[]).forEach(x=>{ar[x.message_id]=x;});}catch(e){}
  const by={};(data||[]).forEach(m=>{if(m.sender_id===SU()||m.recipient_id===SU())return;const k=[m.sender_id,m.recipient_id].sort().join('|');(by[k]=by[k]||{k,a:k.split('|')[0],b:k.split('|')[1],m:[]}).m.push(m);});
  cv=Object.values(by);const need=[...new Set(cv.flatMap(c=>[c.a,c.b]))].filter(id=>!pr[id]);
  for(let i=0;i<need.length;i+=80){const r=await sb.from('profiles').select('id,role,name,surname,nickname').in('id',need.slice(i,i+80));(r.data||[]).forEach(p=>pr[p.id]=p);}
@@ -5437,7 +5422,7 @@ function paint(){const keep=pg.querySelector('#kgc-q'),foc=document.activeElemen
  const s=q.trim().toLowerCase(),rows=cv.filter(c=>(!onlySB||(pr[c.a]&&pr[c.b]&&pr[c.a].role!==pr[c.b].role))&&(!s||(nm(c.a)+' '+nm(c.b)).toLowerCase().indexOf(s)>-1)).sort((x,y)=>new Date(y.m[0].created_at)-new Date(x.m[0].created_at));
  pg.innerHTML='<div class="kgx-ttl"><h2>💬 '+T('Сөйлесулер','Переписки','Conversations')+'</h2><span>'+rows.length+'</span></div><input id="kgc-q" class="kgx-search" type="search" maxlength="60" placeholder="'+T('Аты бойынша іздеу','Поиск по имени','Search by name')+'" value="'+esc(q)+'">'+
   '<label style="display:flex;gap:6px;align-items:center;color:#9ca3af;font-size:12px;margin:8px 0"><input type="checkbox" id="kgc-sb" '+(onlySB?'checked':'')+'> '+T('Тек сатушы ↔ сатып алушы','Только продавец ↔ покупатель','Seller ↔ buyer only')+'</label>'+
-  (rows.length?rows.map(c=>{const l=c.m[0];return '<div class="kgx-card" data-k="'+esc(c.k)+'" style="cursor:pointer;display:block"><div style="font-weight:700;color:#f3f4f6;font-size:13px"><span style="color:'+rc(c.a)+'">'+esc(nm(c.a))+'</span> ↔ <span style="color:'+rc(c.b)+'">'+esc(nm(c.b))+'</span></div><div style="color:#9ca3af;font-size:12px;margin-top:2px">'+rl(c.a)+' · '+rl(c.b)+' · '+c.m.length+' '+T('хабарлама','сообщ.','msgs')+' · '+esc(new Date(l.created_at).toLocaleString())+'</div><div style="color:#d1d5db;font-size:12px;margin-top:2px">'+(l.image_url?'📷 ':'')+txt(l).slice(0,90)+'</div></div>';}).join(''):'<div class="sp-empty">'+T('Сөйлесу жоқ','Переписок нет','No conversations')+'</div>');
+  (rows.length?rows.map(c=>{const l=c.m[0];return '<div class="kgx-card" data-k="'+esc(c.k)+'" style="cursor:pointer;display:block"><div style="font-weight:700;color:#f3f4f6;font-size:13px"><span style="color:'+rc(c.a)+'">'+esc(nm(c.a))+'</span> ↔ <span style="color:'+rc(c.b)+'">'+esc(nm(c.b))+'</span></div><div style="color:#9ca3af;font-size:12px;margin-top:2px">'+rl(c.a)+' · '+rl(c.b)+' · '+c.m.length+' '+T('хабарлама','сообщ.','msgs')+' · '+esc(new Date(l.created_at).toLocaleString())+'</div><div style="color:#d1d5db;font-size:12px;margin-top:2px">'+(l.image_url?'📷 ':'')+esc(pv(l).slice(0,90))+'</div></div>';}).join(''):'<div class="sp-empty">'+T('Сөйлесу жоқ','Переписок нет','No conversations')+'</div>');
  if(foc){const n=pg.querySelector('#kgc-q');n.focus();try{n.setSelectionRange(q.length,q.length);}catch(e){}}}
 pg.addEventListener('input',e=>{if(e.target.id==='kgc-q'){q=e.target.value;paint();}});
 pg.addEventListener('change',e=>{if(e.target.id==='kgc-sb'){onlySB=e.target.checked;paint();}});
@@ -5452,6 +5437,95 @@ switchTab=function(t){if(t==='convos'&&!isSup())t='profile';const r=_sw.apply(th
 window.switchTab=switchTab;
 lbl();setInterval(()=>{lbl();if(!document.hidden&&isSeller())loadMine();if(!document.hidden&&isSup()&&!$('tab-convos').classList.contains('hidden')&&!open)loadConv();},20000);
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN')setTimeout(loadMine,1500);});setTimeout(loadMine,2500);
+
+/* ---- v15: «Доходы» беті, сан (шт), хабарлама ішінде растау ---- */
+function payForm(){if(!isSeller()||$('kg-sp')||!$('inc-pay'))return;
+ const d=document.createElement('div');d.id='kg-sp';d.className='space-y-2';
+ const blk=(k,c)=>'<div class="bg-white border rounded-xl p-3 space-y-1.5"><b style="color:'+c+'">'+BK[k]+'</b><input id="sp-'+k+'" maxlength="40" inputmode="numeric" placeholder="'+T('Карта нөмірі','Номер карты','Card number')+'" class="w-full border rounded-xl px-3 py-2 text-xs"><input id="sp-'+k+'-n" maxlength="60" placeholder="'+T('Карта иесінің аты','Имя владельца карты','Cardholder name')+'" class="w-full border rounded-xl px-3 py-2 text-xs"></div>';
+ d.innerHTML='<p class="text-[10px] text-gray-500">'+T('Сатып алушы төлегенде осы нөмір мен ат шығады. CVV, мерзім, PIN ЕШҚАШАН жазбаңыз. Бос банк таңдауда шықпайды.','Покупатель увидит этот номер и имя. CVV, срок и PIN НИКОГДА не вводите. Пустой банк не появится.','Buyers will see this number and name. NEVER enter CVV, expiry or PIN. An empty bank is hidden.')+'</p>'+blk('halyk','#00995d')+blk('freedom','#7ac143')+blk('kaspi','#f14635')+'<button type="button" id="sp-save" class="w-full py-2.5 bg-amber-800 text-white font-bold rounded-xl">'+T('Сақтау','Сохранить','Save')+'</button>';
+ $('inc-pay').appendChild(d);
+ uidP().then(id=>{delete pay[id];return getPay(id);}).then(p=>{if(p)['kaspi','halyk','freedom'].forEach(k=>{$('sp-'+k).value=p[k]||'';$('sp-'+k+'-n').value=p[k+'_name']||'';});});
+ $('sp-save').onclick=async()=>{const id=await uidP(),row={seller_id:id,updated_at:new Date().toISOString()};
+  for(const k of ['kaspi','halyk','freedom']){row[k]=$('sp-'+k).value.trim();row[k+'_name']=$('sp-'+k+'-n').value.trim();
+   if(row[k]){const n=row[k].replace(/\D/g,'').length;if(/[a-zA-Zа-яА-Я]/.test(row[k])||n<10||n>19){note(BK[k]+': '+T('нөмір дұрыс емес','неверный номер','invalid number'));return;}
+    if(!row[k+'_name']){note(BK[k]+': '+T('карта иесінің атын жазыңыз','укажите имя владельца','enter the cardholder name'));return;}}}
+  if(!row.kaspi&&!row.halyk&&!row.freedom){note(T('Кемінде бір банк жазыңыз','Укажите хотя бы один банк','Enter at least one bank'));return;}
+  const {error}=await sb.from('seller_payment').upsert(row);
+  if(error){console.error(error);note(T('Сақталмады: ','Не сохранено: ','Not saved: ')+error.message);return;}
+  pay[id]=row;note('Карта сақталды!');};}
+async function showBank(){
+ const bb=$('bank-confirm-btn'),k=window.__bank,cur=currentSelectedProduct,real=cur&&cur.sellerId!=='system';let box=$('kg-bank-sellers'),qr=$('kg-qty-row');
+ if(!box){box=document.createElement('div');box.id='kg-bank-sellers';box.className='space-y-2';$('bank-amount').closest('.border').after(box);}
+ if(!real&&qr){qr.remove();qr=null;}
+ if(real&&!qr){qr=document.createElement('div');qr.id='kg-qty-row';qr.className='flex items-center justify-between border rounded-xl p-2.5';qr.innerHTML='<b>'+T('Неше дана (шт) қажет?','Сколько штук нужно?','How many (pcs)?')+'</b><input id="kg-qty" type="number" min="1" value="1" class="w-20 border rounded-xl px-2 py-1.5 text-center font-bold">';box.before(qr);qr.querySelector('input').oninput=showBank;}
+ const n=qty(),g={};let tot=0;items().forEach(i=>{if(i.sellerId==='system')return;const key=i.sellerUid||i.sellerId,c=real?n:1,a=(Number(i.priceUSD)||0)*c;tot+=a;const s=(g[key]=g[key]||{n:i.sellerName,u:i.sellerUid,s:0,c:0});s.s+=a;s.c+=c;});
+ const ks=Object.keys(g);if(!ks.length){box.innerHTML='';return;}
+ $('bank-amount').textContent=fmt(tot);bb.disabled=true;let ok=true,h='';
+ for(const key of ks){const s=g[key],p=s.u?await getPay(s.u):null,v=p&&p[k];if(!v)ok=false;
+  h+='<div class="border rounded-xl p-2.5 '+(v?'bg-white':'bg-red-50')+'"><div class="flex justify-between"><b>'+esc(s.n||'')+' · '+s.c+' '+T('шт','шт.','pcs')+'</b><b class="text-amber-800">'+fmt(s.s)+'</b></div>'+
+  (v?'<div class="text-gray-500 mt-1">'+BK[k]+' · '+esc(p[k+'_name']||p.holder||'')+'</div><div class="font-black text-sm tracking-wide select-all">'+esc(v)+'</div>':'<div class="text-red-600 font-bold mt-1">'+T('Бұл сатушы '+BK[k]+' қоспаған. Басқа банк таңдаңыз.','Продавец не добавил '+BK[k]+'. Выберите другой банк.','This seller has not added '+BK[k]+'. Choose another bank.')+'</div>')+'</div>';}
+ box.innerHTML=h;bb.disabled=!ok;}
+function qty(){const c=currentSelectedProduct,e=$('kg-qty');if(!c||!e)return 1;return Math.max(1,Math.min(parseInt(e.value)||1,c.stock||1));}
+async function notifySellers(ids){try{const b=await uidP(),by={};
+ ids.forEach(id=>{const p=customProducts.find(x=>x.id===id);if(!p||!p.sellerUid)return;const s=(by[p.sellerUid]=by[p.sellerUid]||{});const e=(s[id]=s[id]||{n:p.name_kk,c:0,p:Number(p.price_kzt!=null?p.price_kzt:p.priceUSD*RATES.KZT)});e.c++;});
+ for(const u of Object.keys(by)){const l=Object.values(by[u]),tot=l.reduce((a,e)=>a+e.c*e.p,0);
+  await sb.from('direct_messages').insert({sender_id:b,recipient_id:u,body:'🛒 '+T('Жаңа тапсырыс','Новый заказ','New order')+':\n'+l.map(e=>e.n+' × '+e.c+' '+T('шт','шт.','pcs')).join('\n')+'\n'+T('Сома','Сумма','Total')+': '+Math.round(tot).toLocaleString('ru-RU')+' ₸ ('+BK[window.__bank||'kaspi']+')\n'+T('Аударым түссе, төменде «Растау» басыңыз.','Если деньги пришли, нажмите «Подтвердить» ниже.','If the money arrived, tap Confirm below.')});}
+}catch(e){console.warn(e);}}
+let withId=null;
+function pendingCards(){const l=$('dm-list');if(!l||!withId||!isSeller())return;l.querySelectorAll('.kg-dm-ord').forEach(x=>x.remove());
+ const g={};mine.filter(x=>x.status==='pending'&&x.buyer_id===withId).forEach(x=>(g[x.order_id]=g[x.order_id]||[]).push(x));
+ Object.keys(g).forEach(o=>{const r=g[o],d=document.createElement('div');d.className='kg-dm-ord';d.style.cssText='background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;padding:10px;margin:10px 0;font-size:12px;color:#78350f';
+  d.innerHTML='<b>🛒 '+T('Төлем растау керек','Нужно подтвердить оплату','Payment to confirm')+'</b><br>'+r.map(i=>esc(i.name_kk)+' — '+fmt(Number(i.price_usd))).join('<br>')+'<div class="flex gap-2 mt-2"><button type="button" class="kg-dec flex-1 py-2 rounded-xl bg-green-600 text-white font-bold" data-o="'+o+'" data-a="1">✅ '+T('Растау','Подтвердить','Confirm')+'</button><button type="button" class="kg-dec flex-1 py-2 rounded-xl bg-red-100 text-red-700 font-bold" data-o="'+o+'" data-a="0">❌ '+T('Растамау','Отклонить','Reject')+'</button></div>';l.appendChild(d);});}
+const _od=window.openDM;window.openDM=function(id){withId=id;if(isSeller())loadMine().then(pendingCards);return _od.apply(this,arguments);};
+const _rd=window.renderDM;window.renderDM=function(){const r=_rd.apply(this,arguments);try{pendingCards();}catch(e){}return r;};
+/* навигация: сатушыда Себет пен Таңдаулы орнына «Доходы» */
+const st15=document.createElement('style');st15.textContent='.inc-nav{display:none}body.seller-mode .inc-nav{display:flex}body.seller-mode #nav-btn-fav,body.seller-mode #nav-btn-cart,body.seller-mode #cart-checkout-box,body.seller-mode #seller-stats{display:none!important}';document.head.appendChild(st15);
+const inc=document.createElement('div');inc.id='tab-income';inc.className='tab-content hidden';inc.innerHTML='<div class="max-w-2xl mx-auto space-y-3" style="padding-bottom:90px"><h2 class="font-black text-sm text-amber-800">💰 '+'Доходы</h2><div id="inc-stats" class="grid grid-cols-3 gap-2 text-center text-[11px]"></div><h3 class="font-bold text-xs text-gray-500 uppercase pt-1" id="inc-h1"></h3><div id="inc-list" class="space-y-2"></div><h3 class="font-bold text-xs text-gray-500 uppercase pt-2" id="inc-h2"></h3><div id="inc-pay"></div></div>';document.querySelector('main').appendChild(inc);
+const nbI=document.createElement('button');nbI.id='nav-btn-income';nbI.type='button';nbI.className='nav-btn inc-nav flex-col items-center text-gray-400';nbI.setAttribute('onclick',"switchTab('income')");nbI.innerHTML='<i class="fa-solid fa-wallet text-lg"></i><span class="text-[10px] font-semibold" id="nav-income-label"></span>';$('nav-btn-home').after(nbI);
+const lab15=()=>{document.body.classList.toggle('seller-mode',isSeller()&&!isSup());const a=$('nav-income-label');if(a)a.textContent=T('Доходы','Доходы','Income');const s=$('nav-btn-seller');if(s&&s.querySelector('span'))s.querySelector('span').textContent=T('Товары','Товары','Products');
+ const h1=$('inc-h1'),h2=$('inc-h2');if(h1)h1.textContent=T('Түскен ақшалар','Поступившие деньги','Received money');if(h2)h2.textContent=T('Төлем деректері (карта)','Платёжные данные (карты)','Payment details (cards)');};
+const _sw2=switchTab;
+switchTab=function(t){if(t==='income'&&!isSeller())t='home';const r=_sw2.apply(this,arguments.length?[t]:arguments);
+ if(t==='income'){document.querySelectorAll('nav .nav-btn').forEach(b=>b.classList.toggle('active',b.id==='nav-btn-income'));lab15();payForm();loadMine();paintSeller();}return r;};
+window.switchTab=switchTab;
+lab15();setInterval(lab15,1500);
+/* ---- v16: Доставщик ---- */
+const isCr=()=>!!currentUser&&currentUser.role==='Доставщик';
+const SH={taken:['📦 '+T('Алынды','Принят','Taken'),'#b45309'],shipped:['🚚 '+T('Жолда','В пути','Shipped'),'#1d4ed8'],delivered:['✅ '+T('Жеткізілді','Доставлено','Delivered'),'#15803d']};
+function shLine(x){return x&&x.ship_status&&SH[x.ship_status]?'<div class="font-bold" style="color:'+SH[x.ship_status][1]+'">'+SH[x.ship_status][0]+(x.carrier?' · '+esc(x.carrier):'')+(x.track?' · '+esc(x.track):'')+'</div>':'';}
+const st16=document.createElement('style');st16.textContent='.cr-nav{display:none}body.courier-mode .cr-nav{display:flex}body.courier-mode #nav-btn-fav,body.courier-mode #nav-btn-cart,body.courier-mode #cart-checkout-box{display:none!important}';document.head.appendChild(st16);
+const crt=document.createElement('div');crt.id='tab-courier';crt.className='tab-content hidden';crt.innerHTML='<div class="max-w-2xl mx-auto space-y-3" style="padding-bottom:90px"><h2 class="font-black text-sm text-amber-800" id="cr-h"></h2><div id="cr-body" class="space-y-2"></div></div>';document.querySelector('main').appendChild(crt);
+const nbC=document.createElement('button');nbC.id='nav-btn-courier';nbC.type='button';nbC.className='nav-btn cr-nav flex-col items-center text-gray-400';nbC.setAttribute('onclick',"switchTab('courier')");nbC.innerHTML='<i class="fa-solid fa-truck-fast text-lg"></i><span class="text-[10px] font-semibold" id="nav-courier-label"></span>';$('nav-btn-home').after(nbC);
+let cj=[],cpr={},cme=null;
+async function loadCr(){if(!isCr())return;cme=await uidP();
+ const {data,error}=await sb.from('order_items').select('id,order_id,buyer_id,seller_id,name_kk,price_usd,ship_status,carrier,track,courier_id,orders(created_at,buyer_name,country,region,district,house)').eq('status','confirmed').order('order_id',{ascending:false}).limit(300);
+ if(error){console.error(error);$('cr-body').innerHTML='<p class="text-xs text-red-600">'+esc(error.message)+'</p>';return;}
+ cj=data||[];const need=[...new Set(cj.map(x=>x.seller_id).filter(i=>i&&!cpr[i]))];
+ for(let i=0;i<need.length;i+=80){const r=await sb.from('profiles').select('id,name,surname,nickname').in('id',need.slice(i,i+80));(r.data||[]).forEach(p=>cpr[p.id]=p);}
+ paintCr();}
+function paintCr(){const g={};cj.forEach(x=>(g[x.order_id]=g[x.order_id]||[]).push(x));
+ const sn=id=>{const p=cpr[id];return p?(((p.name||'')+' '+(p.surname||'')).trim()||p.nickname||'?'):'?'};
+ const card=o=>{const r=g[o],f=r[0],q=f.orders||{},mineO=f.courier_id===cme,done=f.ship_status==='delivered';
+  return '<div class="bg-white border rounded-xl p-2.5 text-[11px] space-y-1"><b>'+esc(new Date(q.created_at||Date.now()).toLocaleString())+'</b> · '+esc(q.buyer_name||'')+'<br>📍 '+esc(q.country||'')+', '+esc(q.region||'')+', '+esc(q.district||'')+', '+esc(q.house||'')+'<br>'+
+  r.map(i=>esc(i.name_kk)+' — '+esc(sn(i.seller_id))).join('<br>')+shLine(f)+
+  (!f.courier_id?'<button type="button" class="cr-take w-full py-2 rounded-xl bg-amber-800 text-white font-bold" data-o="'+o+'">📦 '+T('Алдым','Беру заказ','Take order')+'</button>':'')+
+  (mineO&&!done?'<input id="cr-c-'+o+'" maxlength="40" placeholder="'+T('Қызмет (Қазпошта, СДЭК, DHL...)','Служба (Казпочта, СДЭК, DHL...)','Carrier (Kazpost, CDEK, DHL...)')+'" value="'+esc(f.carrier||'')+'" class="w-full border rounded-xl px-3 py-2"><input id="cr-t-'+o+'" maxlength="60" placeholder="'+T('Трек-нөмір','Трек-номер','Tracking number')+'" value="'+esc(f.track||'')+'" class="w-full border rounded-xl px-3 py-2"><div class="flex gap-2"><button type="button" class="cr-up flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold" data-o="'+o+'" data-s="shipped">🚚 '+T('Жолда','В пути','Shipped')+'</button><button type="button" class="cr-up flex-1 py-2 rounded-xl bg-green-600 text-white font-bold" data-o="'+o+'" data-s="delivered">✅ '+T('Жеткізілді','Доставлено','Delivered')+'</button></div>':'')+
+  (mineO&&f.buyer_id?'<button type="button" onclick="openDM(\''+esc(f.buyer_id)+'\')" class="text-emerald-700 font-bold block"><i class="fa-solid fa-envelope"></i> '+T('Сатып алушыға жазу','Написать покупателю','Message the buyer')+'</button>':'')+
+  (mineO&&f.seller_id?'<button type="button" onclick="openDM(\''+esc(f.seller_id)+'\')" class="text-emerald-700 font-bold block"><i class="fa-solid fa-envelope"></i> '+T('Сатушыға жазу','Написать продавцу','Message the seller')+'</button>':'')+'</div>';};
+ const ids=Object.keys(g).sort((a,b)=>b-a),free=ids.filter(o=>!g[o][0].courier_id),my=ids.filter(o=>g[o][0].courier_id===cme);
+ const sec=(t,l)=>'<h3 class="font-bold text-xs text-gray-500 uppercase pt-1">'+t+'</h3>'+(l.length?l.map(card).join(''):'<p class="text-xs text-gray-400 text-center py-2">—</p>');
+ $('cr-body').innerHTML=sec(T('Бос тапсырыстар','Свободные заказы','Open orders'),free)+sec(T('Менің жеткізулерім','Мои доставки','My deliveries'),my);}
+document.addEventListener('click',async e=>{const t=e.target.closest('.cr-take'),u=e.target.closest('.cr-up');if(!t&&!u)return;const b=t||u,o=Number(b.dataset.o);b.disabled=true;
+ const r=t?await sb.rpc('courier_take',{p_order_id:o}):await sb.rpc('courier_update',{p_order_id:o,p_status:b.dataset.s,p_carrier:($('cr-c-'+o)||{}).value||'',p_track:($('cr-t-'+o)||{}).value||''});
+ if(r.error){console.error(r.error);alert(/taken/.test(r.error.message)?'Бұл тапсырысты басқа доставщик алды':'Қате: '+r.error.message);}else note('Тапсырыс қабылданды');
+ loadCr();});
+const lab16=()=>{document.body.classList.toggle('courier-mode',isCr()&&!isSup());const a=$('nav-courier-label');if(a)a.textContent=T('Доставка','Доставка','Delivery');const h=$('cr-h');if(h)h.textContent='🚚 '+T('Доставка','Доставка','Delivery');};
+const _sw3=switchTab;
+switchTab=function(t){if(t==='courier'&&!isCr())t='home';const r=_sw3.apply(this,arguments.length?[t]:arguments);
+ if(t==='courier'){document.querySelectorAll('nav .nav-btn').forEach(b=>b.classList.toggle('active',b.id==='nav-btn-courier'));lab16();loadCr();}return r;};
+window.switchTab=switchTab;
+lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').classList.contains('hidden'))loadCr();},1500*10);
+
 })();
 </script>
 </body>
