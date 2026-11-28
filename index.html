@@ -4260,10 +4260,98 @@ document.addEventListener('change',e=>{
   {id:'summer',bg:'linear-gradient(135deg,#0369a1 0%,#0ea5e9 55%,#fbbf24 135%)',big:'☀️',bits:['✦','✧','✦'],mode:'rise',desc:'#fef9c3',ic:'☀️',name:['Жаз','Лето','Summer']},
   {id:'spring',bg:'linear-gradient(135deg,#166534 0%,#16a34a 55%,#f472b6 135%)',big:'🌸',bits:['🌸','🌷','🌼'],mode:'fall',desc:'#dcfce7',ic:'🌸',name:['Көктем','Весна','Spring']}
  ];
- var find=function(id){for(var i=0;i<SEA.length;i++)if(SEA[i].id===id)return SEA[i];return null;};
+  /* ---- МЕРЕКЕ баннерлері (маусымдар өзгеріссіз қалды) ---- */
+ var YR=function(){var d=new Date();return d.getFullYear()+(d.getMonth()>=6?1:0);};
+ var HOL=[
+  {id:'newyear',h:1,bg:'linear-gradient(135deg,#052e16 0%,#14532d 45%,#1e3a8a 135%)',big:'🎁',bits:['❄','❅','✨','❆'],mode:'fall',fx:['garland','trees'],num:YR,ic:'🎄',
+   name:['Жаңа жыл','Новый год','New Year'],
+   ship:['1–2 қаңтар · Жаңа жыл','1–2 января · Новый год','1–2 January · New Year'],
+   title:['Жаңа жыл құтты болсын!','С Новым годом!','Happy New Year!'],
+   sub:['Қазақстаннан жаңажылдық сыйлықтар — жақындарыңызға','Новогодние подарки из Казахстана — для ваших близких','New Year gifts from Kazakhstan for your loved ones']},
+  {id:'march8',h:1,bg:'linear-gradient(135deg,#9d174d 0%,#db2777 50%,#f9a8d4 135%)',big:'💐',bits:['🌷','🌸','🌺','🌹'],mode:'fall',fx:[],num:'8',ic:'🌷',
+   name:['8 наурыз','8 Марта','8 March'],
+   ship:['8 наурыз · Халықаралық әйелдер күні','8 марта · Международный женский день','8 March · Women’s Day'],
+   title:['Әйелдер күні құтты болсын!','С 8 Марта!','Happy Women’s Day!'],
+   sub:['Аналарға, қарындастарға, жарларға — ең әдемі сыйлықтар','Мамам, сёстрам и любимым — самые красивые подарки','The most beautiful gifts for mothers, sisters and loved ones']},
+  {id:'nauryz',h:1,bg:'linear-gradient(135deg,#065f46 0%,#059669 50%,#fde047 135%)',big:'☀️',bits:['🌷','🌱','🌼','✦'],mode:'fall',fx:['strip'],num:'22',ic:'🌱',
+   name:['Наурыз','Наурыз','Nauryz'],
+   ship:['21–23 наурыз · Наурыз мейрамы','21–23 марта · Наурыз','21–23 March · Nauryz'],
+   title:['Наурыз мейрамы құтты болсын!','С праздником Наурыз!','Happy Nauryz!'],
+   sub:['Жаңа көктем — ақ мол, береке-бірлік болсын','Пусть весна принесёт мир, достаток и добро в каждый дом','May spring bring peace, abundance and joy to every home']},
+  {id:'ramadan',h:1,bg:'linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#4c1d95 135%)',big:'🕌',bits:['✦','✧','⭐','✨'],mode:'twinkle',fx:['moon'],ic:'🌙',
+   name:['Рамазан','Рамазан','Ramadan'],
+   ship:['Қасиетті Рамазан айы','Священный месяц Рамазан','The holy month of Ramadan'],
+   title:['Рамазан айы құтты болсын!','Рамазан мубарак!','Ramadan Mubarak!'],
+   sub:['Мейірім мен игілік айы — тілектеріңіз қабыл болсын','Месяц милосердия и добра — пусть молитвы будут приняты','A month of mercy and kindness — may your prayers be accepted']},
+  {id:'kurban',h:1,bg:'linear-gradient(135deg,#134e4a 0%,#0f766e 50%,#fbbf24 140%)',big:'🐑',bits:['✦','✧','🌙','✨'],mode:'twinkle',fx:['moon'],ic:'🐑',
+   name:['Құрбан айт','Курбан айт','Kurban Ait'],
+   ship:['Құрбан айт мерекесі','Праздник Курбан айт','Eid al-Adha'],
+   title:['Құрбан айт құтты болсын!','С праздником Курбан айт!','Eid al-Adha Mubarak!'],
+   sub:['Ақ дастархан, ақ тілек, береке-бірлік болсын','Пусть в доме будут достаток, мир и согласие','Wishing your home abundance, peace and unity']},
+  {id:'unity',h:1,bg:'linear-gradient(135deg,#0e7490 0%,#06b6d4 55%,#fde68a 140%)',big:'🤝',bits:['🕊','✦','🌼','✧'],mode:'rise',fx:['sun','strip'],num:'1',ic:'🤝',
+   name:['Бірлік күні','День единства','Unity Day'],
+   ship:['1 мамыр · Қазақстан халқының бірлігі күні','1 мая · День единства народа Казахстана','1 May · Day of Unity of the People of Kazakhstan'],
+   title:['Бірлік күні құтты болсын!','С Днём единства народа Казахстана!','Happy Unity Day!'],
+   sub:['Бірлік бар жерде — тірлік бар','Где единство — там жизнь и процветание','Where there is unity, there is prosperity']},
+  {id:'defender',h:1,bg:'linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#0ea5e9 140%)',big:'🎖️',bits:['⭐','✦','✧','⭐'],mode:'rise',fx:['strip'],num:'7',ic:'🎖️',
+   name:['Отан қорғаушы күні','День защитника Отечества','Defender’s Day'],
+   ship:['7 мамыр · Отан қорғаушы күні','7 мая · День защитника Отечества','7 May · Defender of the Fatherland Day'],
+   title:['Отан қорғаушы күні құтты болсын!','С Днём защитника Отечества!','Happy Defender of the Fatherland Day!'],
+   sub:['Елдің тыныштығын күзеткендерге — алғыс','Благодарим тех, кто охраняет мир и покой страны','Thank you to those who keep our country safe']},
+  {id:'victory',h:1,bg:'linear-gradient(135deg,#1c1917 0%,#9a3412 50%,#f97316 135%)',big:'🕊️',bits:['⭐','🌹','✦','🎆'],mode:'rise',fx:['ribbon'],num:'9',ic:'🕊️',
+   name:['Жеңіс күні','День Победы','Victory Day'],
+   ship:['9 мамыр · Жеңіс күні','9 мая · День Победы','9 May · Victory Day'],
+   title:['Жеңіс күні құтты болсын!','С Днём Победы!','Happy Victory Day!'],
+   sub:['Ерлікті ұмытпаймыз, ардагерлерге тағзым','Помним подвиг и склоняем голову перед ветеранами','We remember and honour our veterans']},
+  {id:'capital',h:1,bg:'linear-gradient(135deg,#1e3a8a 0%,#0284c7 55%,#fbbf24 135%)',big:'🏙️',bits:['✦','🎈','✧','🎆'],mode:'rise',fx:['sun','strip'],num:'6',ic:'🏙️',
+   name:['Астана күні','День столицы','Capital Day'],
+   ship:['6 шілде · Астана күні','6 июля · День столицы','6 July · Capital Day'],
+   title:['Астана күні құтты болсын!','С Днём столицы!','Happy Capital Day!'],
+   sub:['Елорда — еліміздің жүрегі','Астана — сердце нашей страны','Astana — the heart of our country']},
+  {id:'constitution',h:1,bg:'linear-gradient(135deg,#075985 0%,#00afca 55%,#fec50c 140%)',big:'📜',bits:['✦','✧','⚖️','✦'],mode:'rise',fx:['sun','strip'],num:'30',ic:'📜',
+   name:['Конституция күні','День Конституции','Constitution Day'],
+   ship:['30 тамыз · Конституция күні','30 августа · День Конституции','30 August · Constitution Day'],
+   title:['Конституция күні құтты болсын!','С Днём Конституции!','Happy Constitution Day!'],
+   sub:['Заң мен тәртіп — ел тірегі','Закон и порядок — опора страны','Law and order are the pillars of the nation']},
+  {id:'republic',h:1,bg:'linear-gradient(135deg,#0c4a6e 0%,#00afca 55%,#fec50c 140%)',big:'🦅',bits:['✦','🍁','✧','🍂'],mode:'fall',fx:['sun','strip'],num:'25',ic:'🦅',
+   name:['Республика күні','День Республики','Republic Day'],
+   ship:['25 қазан · Республика күні','25 октября · День Республики','25 October · Republic Day'],
+   title:['Республика күні құтты болсын!','С Днём Республики!','Happy Republic Day!'],
+   sub:['Туған елім — алтын бесігім','Родная страна — золотая колыбель','Our homeland, our golden cradle']},
+  {id:'independence',h:1,bg:'linear-gradient(135deg,#083344 0%,#00afca 50%,#fec50c 140%)',big:'🎆',bits:['❄','✦','🎇','✧'],mode:'rise',fx:['sun','strip'],num:'16',ic:'🎆',
+   name:['Тәуелсіздік күні','День Независимости','Independence Day'],
+   ship:['16 желтоқсан · Тәуелсіздік күні','16 декабря · День Независимости','16 December · Independence Day'],
+   title:['Тәуелсіздік күні құтты болсын!','С Днём Независимости!','Happy Independence Day!'],
+   sub:['Тәуелсіз ел — ертеңіміздің кепілі','Независимая страна — гарантия нашего будущего','An independent nation, a promise for our future']}
+ ];
+var ALL=SEA.concat(HOL);
+ var find=function(id){for(var i=0;i<ALL.length;i++)if(ALL[i].id===id)return ALL[i];return null;};
+ var pick=function(a){return T(a[0],a[1],a[2]);};
+
+ /* ---- Авто режим: күнге қарай мереке не маусым ---- */
+ var MOV={2026:{ram:[2,19,3,20]},2027:{ram:[2,8,3,9],kur:[5,16,5,18]}}; /* ҚМДБ күнтізбесі; жыл сайын жаңартып отырыңыз */
+ function inWin(n,m1,d1,m2,d2){var a=m1*100+d1,b=m2*100+d2;return a<=b?(n>=a&&n<=b):(n>=a||n<=b);}
+ function autoPick(){
+  var d=new Date(),y=d.getFullYear(),m=d.getMonth()+1,n=m*100+d.getDate(),mv=MOV[y]||{},t=d.getTime();
+  function span(r,before){return t>=new Date(y,r[0]-1,r[1]-(before||0)).getTime()&&t<=new Date(y,r[2]-1,r[3],23,59,59).getTime();}
+  if(inWin(n,12,20,1,2))return 'newyear';
+  if(inWin(n,3,4,3,8))return 'march8';
+  if(mv.ram&&span(mv.ram,0))return 'ramadan';
+  if(inWin(n,3,14,3,23))return 'nauryz';
+  if(inWin(n,4,27,5,1))return 'unity';
+  if(inWin(n,5,4,5,7))return 'defender';
+  if(inWin(n,5,8,5,9))return 'victory';
+  if(mv.kur&&span(mv.kur,2))return 'kurban';
+  if(inWin(n,7,3,7,6))return 'capital';
+  if(inWin(n,8,27,8,30))return 'constitution';
+  if(inWin(n,10,22,10,25))return 'republic';
+  if(inWin(n,12,13,12,16))return 'independence';
+  return m===12||m<=2?'winter':m<=5?'spring':m<=8?'summer':'autumn';
+ }
+
  var nm=function(s){return T(s.name[0],s.name[1],s.name[2]);};
  var cur=null;
- try{var v0=localStorage.getItem(LS);if(find(v0))cur=v0;}catch(e){}
+ try{var v0=localStorage.getItem(LS);if(find(v0)||v0==='auto')cur=v0;}catch(e){}
 
  /* ---- CSS ---- */
  var st=document.createElement('style');
@@ -4292,6 +4380,40 @@ document.addEventListener('change',e=>{
  '.bn-card .m{position:absolute;font-size:14px;opacity:.85}'+
  '.bn-card .ck{position:absolute;z-index:3;top:10px;right:10px;background:#fbbf24;color:#451a03;font-size:11px;font-weight:900;padding:4px 10px;border-radius:99px;display:flex;align-items:center;gap:5px}'+
  '#bn-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:400;background:rgba(17,24,39,.94);color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:99px;border:1px solid #374151;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:90vw;text-align:center}';
+  st.textContent+=
+  '#main-banner-box[data-holiday]>#lbl-banner-ship,#main-banner-box[data-holiday]>#lbl-banner-title,#main-banner-box[data-holiday]>#lbl-banner-desc{display:none}'+
+  '#main-banner-box[data-holiday]{min-height:132px;display:flex;align-items:center}'+
+  '.kg-bn-txt{max-width:68%;padding:2px 0}'+
+  '#main-banner-box[data-fx~="trees"] .kg-bn-txt{padding-bottom:26px}'+
+  '.kg-bn-p{display:inline-block;background:rgba(255,255,255,.22);color:#fff;padding:3px 12px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}'+
+  '.kg-bn-t{font-size:20px;font-weight:900;line-height:1.15;margin:8px 0 4px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4)}'+
+  '.kg-bn-s{font-size:12px;line-height:1.4;color:rgba(255,255,255,.95);text-shadow:0 1px 4px rgba(0,0,0,.4)}'+
+  '@media (min-width:768px){#main-banner-box[data-holiday]{min-height:160px}.kg-bn-t{font-size:28px}.kg-bn-s{font-size:14px}.kg-bn-txt{max-width:62%}}'+
+  '@media (min-width:1024px){#main-banner-box[data-holiday]{min-height:190px}.kg-bn-t{font-size:34px}.kg-bn-s{font-size:15px}}'+
+  '.kg-bn-fx .num{position:absolute;right:14px;top:-8px;font-style:normal;font-weight:900;font-size:96px;line-height:1;color:#fff;opacity:.16;letter-spacing:-.03em}'+
+  '.kg-bn-fx .kg-sun{position:absolute;right:-48px;top:-48px;width:150px;height:150px;opacity:.6;animation:kgBnSpin 70s linear infinite}'+
+  '.kg-bn-fx .kg-sun svg{width:100%;height:100%;display:block}'+
+  '#main-banner-box[data-fx~="sun"] .kg-bn-fx .big{font-size:70px;right:12px;opacity:.5}'+
+  '#main-banner-box[data-fx~="moon"] .kg-bn-txt{max-width:56%}'+
+  '.kg-bn-fx .kg-strip{position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(90deg,#fec50c 0 12px,rgba(254,197,12,.15) 12px 18px)}'+
+  '.kg-bn-fx .kg-strip.rb{background:repeating-linear-gradient(90deg,#f97316 0 10px,#111827 10px 18px)}'+
+  '.kg-bn-fx .kg-garland{position:absolute;left:0;right:0;top:0;height:20px;display:flex;justify-content:space-around;align-items:flex-start}'+
+  '.kg-bn-fx .kg-garland i{display:block;width:8px;height:8px;border-radius:50%;animation:kgBnBlink 1.4s ease-in-out infinite}'+
+  '.kg-bn-fx .kg-garland i:nth-child(even){margin-top:7px}'+
+  '.kg-bn-fx .kg-trees{position:absolute;left:0;right:0;bottom:-4px;display:flex;justify-content:space-around;align-items:flex-end;opacity:.92}'+
+  '.kg-bn-fx .kg-trees b{font-weight:400;line-height:1}'+
+  '.kg-bn-fx .kg-moon{position:absolute;right:16px;top:8px;width:64px;height:64px;filter:drop-shadow(0 0 12px rgba(253,230,138,.9));animation:kgBnGlow 3.5s ease-in-out infinite}'+
+  '.kg-bn-fx .kg-moon svg,.kg-bn-fx .kg-lan svg{width:100%;height:auto;display:block}'+
+  '.kg-bn-fx .kg-lan{position:absolute;top:-2px;transform-origin:50% 0;filter:drop-shadow(0 0 8px rgba(253,224,71,.75));animation:kgBnSwing 3.2s ease-in-out infinite}'+
+  '@keyframes kgBnTw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.25)}}'+
+  '@keyframes kgBnSpin{to{transform:rotate(360deg)}}'+
+  '@keyframes kgBnBlink{0%,100%{opacity:.25}50%{opacity:1;box-shadow:0 0 8px currentColor}}'+
+  '@keyframes kgBnSwing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}'+
+  '@keyframes kgBnGlow{0%,100%{opacity:.85}50%{opacity:1}}'+
+  '@media (prefers-reduced-motion:reduce){.kg-sun,.kg-lan,.kg-moon,.kg-garland i{animation:none!important}}'+
+  '.bn-sec{font-weight:900;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:#92400e;margin:20px 2px 10px}'+
+  'body.support-mode .bn-sec{color:#fbbf24}'+
+  '.bn-card .t2{position:relative;z-index:2;display:block;font-size:11px;opacity:.9;margin-top:3px}';
  document.head.appendChild(st);
 
  function toast(t){
@@ -4300,26 +4422,47 @@ document.addEventListener('change',e=>{
   setTimeout(function(){if(o.parentNode)o.remove();},2200);
  }
 
- /* ---- басты беттегі баннерге қолдану ---- */
+  /* ---- басты беттегі баннерге қолдану ---- */
+ var SUN=(function(){var r='';for(var i=0;i<32;i++){var a=i*Math.PI*2/32,L1=i%2?50:58;r+='<line x1="'+(60+Math.cos(a)*34).toFixed(1)+'" y1="'+(60+Math.sin(a)*34).toFixed(1)+'" x2="'+(60+Math.cos(a)*L1).toFixed(1)+'" y2="'+(60+Math.sin(a)*L1).toFixed(1)+'"/>';}return '<svg viewBox="0 0 120 120"><g stroke="#fec50c" stroke-width="4" stroke-linecap="round">'+r+'</g><circle cx="60" cy="60" r="26" fill="#fec50c"/></svg>';})();
+ var MOON='<svg viewBox="0 0 64 64"><defs><mask id="kgmm"><rect width="64" height="64" fill="#fff"/><circle cx="43" cy="25" r="21" fill="#000"/></mask></defs><circle cx="30" cy="34" r="24" fill="#fde68a" mask="url(#kgmm)"/></svg>';
+ var LAN='<svg viewBox="0 0 40 80"><line x1="20" y1="0" x2="20" y2="14" stroke="#fcd34d" stroke-width="2"/><path d="M12 16h16l-3 6H15z" fill="#fbbf24"/><path d="M15 22h10c6 6 7 20 0 28H15c-7-8-6-22 0-28z" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5"/><ellipse cx="20" cy="36" rx="4" ry="9" fill="#fef3c7"/><path d="M14 50h12l-2 6H16z" fill="#fbbf24"/><circle cx="20" cy="60" r="2.5" fill="#fcd34d"/></svg>';
  function apply(id){
   var box=$('main-banner-box');if(!box)return;
+  if(id==='auto')id=autoPick();
   var s=find(id);
-  Array.prototype.slice.call(box.children).forEach(function(c){if(c.classList.contains('kg-bn-fx'))c.remove();});
+  Array.prototype.slice.call(box.children).forEach(function(c){if(c.classList.contains('kg-bn-fx')||c.classList.contains('kg-bn-txt'))c.remove();});
+  box.removeAttribute('data-holiday');box.removeAttribute('data-fx');
   if(!s){box.removeAttribute('data-season');box.style.background='';return;}
   box.setAttribute('data-season',s.id);box.style.background=s.bg;
   var fx=document.createElement('div');fx.className='kg-bn-fx';
-  var h='<span class="big">'+s.big+'</span>',r=Math.random;
+  var h='',r=Math.random,f=s.fx||[];
+  if(s.h){
+   box.setAttribute('data-holiday','1');box.setAttribute('data-fx',f.join(' '));
+   if(f.indexOf('sun')>-1)h+='<div class="kg-sun">'+SUN+'</div>';
+   if(s.num&&f.indexOf('sun')<0)h+='<em class="num">'+(typeof s.num==='function'?s.num():s.num)+'</em>';
+   if(f.indexOf('moon')>-1)h+='<div class="kg-moon">'+MOON+'</div><div class="kg-lan" style="left:54%;width:24px;animation-delay:-.8s">'+LAN+'</div><div class="kg-lan" style="left:68%;width:34px">'+LAN+'</div>';
+   if(f.indexOf('garland')>-1){var gc=['#f87171','#fbbf24','#34d399','#60a5fa'],gi='';for(var g=0;g<18;g++)gi+='<i style="background:'+gc[g%4]+';color:'+gc[g%4]+';animation-delay:-'+((g%4)*.35).toFixed(2)+'s"></i>';h+='<div class="kg-garland">'+gi+'</div>';}
+   if(f.indexOf('trees')>-1){var tr=['🎄','🎄','🎁','🎄','🎄','🎁','🎄'],ts=[34,46,26,40,32,24,44],tt='';for(var q=0;q<tr.length;q++)tt+='<b style="font-size:'+ts[q]+'px">'+tr[q]+'</b>';h+='<div class="kg-trees">'+tt+'</div>';}
+   if(f.indexOf('strip')>-1)h+='<div class="kg-strip"></div>';
+   if(f.indexOf('ribbon')>-1)h+='<div class="kg-strip rb"></div>';
+  }
+  h+='<span class="big">'+s.big+'</span>';
   for(var i=0;i<14;i++){
-   var dur=(s.mode==='rise'?4.5+r()*3:5+r()*4).toFixed(2);
-   h+='<span style="left:'+(r()*96).toFixed(1)+'%;font-size:'+(11+r()*13).toFixed(0)+'px;--dx:'+((r()*70-35)).toFixed(0)+'px;--rot:'+((r()*540-270)).toFixed(0)+'deg;'+
-    'animation-name:'+(s.mode==='rise'?'kgBnRise':'kgBnFall')+';animation-duration:'+dur+'s;animation-delay:-'+(r()*dur).toFixed(2)+'s">'+s.bits[i%s.bits.length]+'</span>';
+   var tw=s.mode==='twinkle',dur=(tw?2+r()*3:(s.mode==='rise'?4.5+r()*3:5+r()*4)).toFixed(2);
+   h+='<span style="left:'+(r()*96).toFixed(1)+'%;'+(tw?'top:'+(r()*82).toFixed(0)+'%;':'')+'font-size:'+(11+r()*13).toFixed(0)+'px;--dx:'+((r()*70-35)).toFixed(0)+'px;--rot:'+((r()*540-270)).toFixed(0)+'deg;'+
+    'animation-name:'+(tw?'kgBnTw':(s.mode==='rise'?'kgBnRise':'kgBnFall'))+';animation-duration:'+dur+'s;animation-delay:-'+(r()*dur).toFixed(2)+'s">'+s.bits[i%s.bits.length]+'</span>';
   }
   fx.innerHTML=h;box.insertBefore(fx,box.firstChild);
+  if(s.h){
+   var tx=document.createElement('div');tx.className='kg-bn-txt';
+   tx.innerHTML='<span class="kg-bn-p">'+esc(pick(s.ship))+'</span><h2 class="kg-bn-t">'+esc(pick(s.title))+'</h2><p class="kg-bn-s">'+esc(pick(s.sub))+'</p>';
+   box.appendChild(tx);
+  }
   box.classList.remove('kg-bn-pop');void box.offsetWidth;box.classList.add('kg-bn-pop');
  }
 
  /* ---- сақтау / оқу: Supabase (site_content), болмаса осы құрылғы ---- */
- function parse(v){try{if(typeof v==='string')v=JSON.parse(v);}catch(e){}var x=Array.isArray(v)?v[0]:v;if(x&&typeof x==='object')x=x.season;return find(x)?x:null;}
+ function parse(v){try{if(typeof v==='string')v=JSON.parse(v);}catch(e){}var x=Array.isArray(v)?v[0]:v;if(x&&typeof x==='object')x=x.season;return (find(x)||x==='auto')?x:null;}
  async function loadRemote(){
   try{
    var c=window.sb;if(!c)return;
@@ -4348,23 +4491,38 @@ document.addEventListener('change',e=>{
            summer:[['✦','9%','60px'],['✧','30%','16px'],['✦','52%','66px'],['✧','66%','18px']],
            spring:[['🌸','8%','20px'],['🌷','36%','62px'],['🌼','54%','14px'],['🌸','66%','68px']]};
  function bannerTitle(){var t=$('lbl-banner-title');return t?t.textContent:'';}
+ function miniOf(s){
+  if(MINI[s.id])return MINI[s.id];
+  var p=['8%','34%','56%','68%'],z=['20px','62px','14px','66px'];
+  return p.map(function(x,i){return [s.bits[i%s.bits.length],x,z[i]];});
+ }
+ function card(s){
+  var mini=miniOf(s).map(function(m){return '<span class="m" style="left:'+m[1]+';top:'+(8+Math.round(Math.random()*40))+'px;font-size:'+m[2]+'">'+m[0]+'</span>';}).join('');
+  var sub=s.h?pick(s.title):bannerTitle();
+  return '<button type="button" class="bn-card'+(cur===s.id?' on':'')+'" data-s="'+s.id+'" style="background:'+s.bg+'">'+mini+
+   '<span class="n">'+(s.ic||'')+' '+esc(nm(s))+'</span><span class="s">'+esc(sub)+'</span><span class="b">'+s.big+'</span>'+
+   (cur===s.id?'<span class="ck"><i class="fa-solid fa-check"></i>'+T('Таңдалған','Выбрано','Selected')+'</span>':'')+'</button>';
+ }
  function render(){
+  var today=find(autoPick()),
+  autoCard='<button type="button" class="bn-card'+(cur==='auto'?' on':'')+'" data-s="auto" style="background:linear-gradient(135deg,#374151 0%,#111827 100%)">'+
+   '<span class="n">🗓 '+T('Авто · күнге қарай','Авто · по дате','Auto · by date')+'</span>'+
+   '<span class="s">'+T('Мереке мен маусым күнге қарай өздігінен ауысады','Праздник и сезон меняются сами по дате','Holidays and seasons switch by themselves by date')+'</span>'+
+   '<span class="t2">'+T('Бүгін','Сегодня','Today')+': '+esc(today?nm(today):'')+'</span><span class="b">🗓</span>'+
+   (cur==='auto'?'<span class="ck"><i class="fa-solid fa-check"></i>'+T('Таңдалған','Выбрано','Selected')+'</span>':'')+'</button>';
   page.innerHTML='<div class="sp-head"><button class="sp-back" onclick="switchTab(\'profile\')">← '+T('Артқа','Назад','Back')+'</button><h2>'+T('Баннер','Баннер','Banner')+'</h2><span style="width:42px"></span></div>'+
-   '<p class="bn-hint">'+T('Басты беттегі «Қазақстанның Ең Үздік Өнімдері» баннерін маусымға қарай таңдаңыз. Бірін басыңыз — сатушылар мен сатып алушыларға бірден өзгереді.',
-     'Выберите сезонное оформление баннера «Лучшие товары Казахстана» на главной странице. Нажмите на вариант — у продавцов и покупателей он сменится сразу.',
-     'Pick a seasonal look for the "Best products of Kazakhstan" banner on the home page. Tap one and it changes for sellers and buyers right away.')+'</p>'+
-   SEA.map(function(s){
-    var mini=MINI[s.id].map(function(m){return '<span class="m" style="left:'+m[1]+';top:'+(8+Math.round(Math.random()*40))+'px;font-size:'+m[2]+'">'+m[0]+'</span>';}).join('');
-    return '<button type="button" class="bn-card'+(cur===s.id?' on':'')+'" data-s="'+s.id+'" style="background:'+s.bg+'">'+mini+
-     '<span class="n">'+s.ic+' '+esc(nm(s))+'</span><span class="s">'+esc(bannerTitle())+'</span><span class="b">'+s.big+'</span>'+
-     (cur===s.id?'<span class="ck"><i class="fa-solid fa-check"></i>'+T('Таңдалған','Выбрано','Selected')+'</span>':'')+'</button>';
-   }).join('');
+   '<p class="bn-hint">'+T('Басты беттегі баннерді мереке немесе маусымға қарай таңдаңыз. Бірін басыңыз — сатушылар мен сатып алушыларға бірден өзгереді. «Авто» таңдасаңыз, баннер күнге қарай өзі ауысады.',
+     'Выберите баннер на главной странице по празднику или сезону. Нажмите на вариант — у продавцов и покупателей он сменится сразу. В режиме «Авто» баннер меняется сам по дате.',
+     'Pick the home page banner by holiday or season. Tap one and it changes for sellers and buyers right away. In “Auto” mode the banner switches by date.')+'</p>'+
+   autoCard+
+   '<h3 class="bn-sec">'+T('Мерекелер','Праздники','Holidays')+'</h3>'+HOL.map(card).join('')+
+   '<h3 class="bn-sec">'+T('Маусымдар','Времена года','Seasons')+'</h3>'+SEA.map(card).join('');
  }
  page.addEventListener('click',function(e){
   var b=e.target.closest('.bn-card');if(!b)return;
-  var id=b.getAttribute('data-s');if(!find(id))return;
+  var id=b.getAttribute('data-s');if(!find(id)&&id!=='auto')return;
   cur=id;apply(id);render();save(id);
-  toast(T('Баннер өзгертілді','Баннер изменён','Banner changed')+': '+nm(find(id)));
+  toast(T('Баннер өзгертілді','Баннер изменён','Banner changed')+': '+(id==='auto'?T('Авто','Авто','Auto'):nm(find(id))));
  });
 
  /* ---- навигация батырмасы (Хаттар · Чат · Серіктес · Тариф · Промо · Баннер) ---- */
@@ -4391,7 +4549,7 @@ document.addEventListener('change',e=>{
  };
  window.switchTab=switchTab;
  var _sl=setLang;
- setLang=function(){var r=_sl.apply(this,arguments);try{labels();render();}catch(e){}return r;};
+ setLang=function(){var r=_sl.apply(this,arguments);try{labels();render();if(cur)apply(cur);}catch(e){}return r;};
 
  /* ---- іске қосу ---- */
  labels();render();
@@ -4400,6 +4558,7 @@ document.addEventListener('change',e=>{
  if(window.sb&&window.sb.auth)window.sb.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')setTimeout(loadRemote,250);});
  document.addEventListener('visibilitychange',function(){if(!document.hidden)loadRemote();});
  setInterval(function(){if(!document.hidden)loadRemote();},120000);
+ setInterval(function(){if(cur==='auto'&&!document.hidden)apply('auto');},3600000);
 })();
 </script>
 
