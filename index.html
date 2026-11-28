@@ -2895,7 +2895,7 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
  },400);
  /* тек хабарламалар бөлімі */
  const _swS=switchTab;
- switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm')t='inbox';return _swS.call(this,t);};
+switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed')t='inbox';return _swS.call(this,t);};
  /* тіл ауысқанда қолдау аты қайта сызылады */
  const _sl=setLang;
  setLang=function(){const r=_sl.apply(this,arguments);try{paintBrand();if(window.renderInbox)window.renderInbox();if(window.renderDM)window.renderDM(0);}catch(e){}return r;};
@@ -2981,6 +2981,164 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
   const im=e.target.closest&&e.target.closest('#dm-head img[data-av],#dm-list img[data-av]');
   if(!im)return;e.stopPropagation();e.preventDefault();showViewer(im.getAttribute('src'),false);
  },true);
+})();
+</script>
+<script>
+/* ===== v17: қолдау чаты тек мәтін, птичкалар, қолдау бетінде әлемдік чат + аударма ===== */
+(function(){
+const $=id=>document.getElementById(id);
+const SUP=()=>window.SUPPORT_UID||'';
+const sup=()=>typeof isSupportMe==='function'&&isSupportMe();
+Object.assign(DICT,{
+ 'Аудару':['Перевести','Translate'],'Аударма':['Перевод','Translation'],'Авто':['Авто','Auto'],
+ 'Аударылмады':['Не удалось перевести','Could not translate'],
+ 'Хабарлама таңдалған тілде':['Сообщение уже на выбранном языке','Message is already in the selected language']});
+
+/* ---------- стильдер ---------- */
+const st=document.createElement('style');
+st.textContent=`
+body.support-chat #dm-mic-btn{display:none!important}
+body.support-chat #dm-send-btn{display:flex!important}
+body.support-chat #dm-composer button[aria-label="Фото"]{display:none!important}
+body.support-chat #dm-preview{display:none!important}
+.tk{display:inline-block;vertical-align:-1px;margin-left:3px;color:#cbd5e1}
+.tk.rd{color:#38bdf8}
+#inbox-list .tk{color:#9ca3af}#inbox-list .tk.rd{color:#0ea5e9}
+.sup-tools{display:none}
+body.support-mode .sup-tools{display:block;margin-bottom:10px}
+.sup-tr{background:linear-gradient(135deg,#f59e0b,#b45309);color:#111;border-radius:16px;padding:10px 12px;margin-bottom:8px;box-shadow:0 4px 14px rgba(245,158,11,.35)}
+.sup-tr-h{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:14px}
+.sup-auto-l{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800}
+.sup-langs{display:flex;gap:6px;margin-top:8px}
+.sup-langs button{flex:1;padding:7px 0;border-radius:10px;font-weight:900;font-size:12px;background:rgba(0,0,0,.22);color:#fff}
+.sup-langs button.on{background:#111827;color:#fbbf24}
+.sup-tabs{display:flex;gap:6px}
+.sup-tabs button{flex:1;padding:10px 6px;border-radius:12px;font-weight:800;font-size:13px;background:#1f2937;color:#d1d5db;border:1px solid #374151;position:relative}
+.sup-tabs button.on{background:#92400e;color:#fff;border-color:#f59e0b}
+.sup-badge{display:inline-block;margin-left:5px;background:#dc2626;color:#fff;font-size:10px;border-radius:99px;padding:0 6px;min-width:16px}
+.tr-wrap{margin-top:4px}
+.tr-btn{font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(245,158,11,.2);color:#b45309;border:1px solid rgba(245,158,11,.5)}
+body.support-mode .tr-btn{color:#fbbf24}
+.tr-out{display:none;margin-top:3px;padding:4px 7px;border-radius:8px;background:rgba(245,158,11,.15);font-size:12px;font-style:italic;border-left:3px solid #f59e0b;-webkit-user-select:text;user-select:text}
+body.support-mode #tab-feed button[aria-label="Артқа"]{display:none!important}
+body.support-mode #tab-feed h2{color:#fbbf24}
+body.support-mode #feed-list>div{background:#111827!important;border-color:#1f2937!important;color:#e5e7eb}
+body.support-mode #feed-composer{background:#111827!important;border-color:#1f2937!important}
+body.support-mode #feed-composer textarea{background:#1f2937!important;color:#f3f4f6!important;border-color:#374151!important}`;
+document.head.appendChild(st);
+
+/* ---------- 1) қолдау чаты: тек мәтін ---------- */
+let dmWithId=null;
+const _od=window.openDM;
+window.openDM=function(id){dmWithId=id;return _od.apply(this,arguments);};
+const isSupChat=()=>!$('tab-dm').classList.contains('hidden')&&(sup()||(SUP()&&dmWithId===SUP()));
+setInterval(()=>document.body.classList.toggle('support-chat',isSupChat()),150);
+const _pp=window.dmPickPhoto;
+window.dmPickPhoto=function(ev){if(isSupChat()){try{ev.target.value='';}catch(e){}return;}return _pp.apply(this,arguments);};
+const _sd=window.sendDM;
+window.sendDM=function(){if(isSupChat()&&window.dmClearPhoto)window.dmClearPhoto();return _sd.apply(this,arguments);};
+
+/* ---------- 2) птичкалар: оқылмаған = 1 сұр, оқылған = 2 көк (жанасып тұрады) ---------- */
+const tick=rd=>rd
+ ?'<svg class="tk rd" viewBox="0 0 18 12" width="16" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6.5 5 10 11.5 2"/><path d="M6.5 6.5 10 10 16.5 2"/></svg>'
+ :'<svg class="tk" viewBox="0 0 13 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6.5 5 10 11.5 2"/></svg>';
+function ticksDM(){document.querySelectorAll('#dm-list .dm-msg').forEach(b=>{const t=b.lastElementChild;if(!t||t.dataset.tk)return;
+ const m=t.textContent.match(/^(.*?)\s*(✓✓|✓)\s*$/);if(!m)return;
+ t.dataset.tk='1';t.style.opacity='1';t.innerHTML='<span style="opacity:.7">'+esc(m[1])+'</span>'+tick(m[2]==='✓✓');});}
+function ticksInbox(){document.querySelectorAll('#inbox-list span[style*="color:#92400e"]').forEach(s=>{
+ const m=s.textContent.match(/^\s*(✓✓|✓)\s*$/);if(m)s.innerHTML=tick(m[1]==='✓✓');});}
+
+/* ---------- 3) қолдау бетінде: аударма + Хаттар / Әлемдік чат ---------- */
+const det=t=>/[әіңғүұқөһӘІҢҒҮҰҚӨҺ]/.test(t)?'kk':/[\u0400-\u04FF]/.test(t)?'ru':'en';
+let tl=localStorage.getItem('otanic_sup_lang')||(typeof currentLang!=='undefined'?currentLang:'kk');
+let auto=localStorage.getItem('otanic_sup_auto')==='1';
+const cache=new Map(),shown=new Set();
+const decode=t=>{const a=document.createElement('textarea');a.innerHTML=t;return a.value;};
+const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h.toString(36);};
+async function one(q,from,to){
+ const get=u=>{const c=new AbortController();setTimeout(()=>c.abort(),9000);return fetch(u,{signal:c.signal});};
+ try{const j=await(await get('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+from+'|'+to)).json();
+  const t=j&&j.responseData&&j.responseData.translatedText;
+  if(+j.responseStatus===200&&t&&!/MYMEMORY WARNING|QUERY LENGTH|INVALID|NO QUERY/i.test(t))return decode(t);}catch(e){}
+ try{const j=await(await get('https://lingva.ml/api/v1/'+from+'/'+to+'/'+encodeURIComponent(q))).json();if(j&&j.translation)return j.translation;}catch(e){}
+ return null;}
+async function xl(text,to){
+ const from=det(text);if(from===to)return{same:true};
+ const parts=[];let cur='';
+ (text.match(/[^.!?\n]+[.!?]*\s*/g)||[text]).forEach(s=>{if((cur+s).length>380&&cur){parts.push(cur);cur='';}cur+=s;});
+ if(cur)parts.push(cur);
+ const out=[];for(const p of parts){const t=await one(p.trim(),from,to);if(t==null)return{};out.push(t);}
+ return{text:out.join(' ').replace(/\s+/g,' ').trim()};}
+async function run(w){
+ const key=w.dataset.k,text=w._text,out=w.querySelector('.tr-out'),ck=key+'|'+tl;
+ shown.add(key);out.style.display='block';
+ if(cache.has(ck)){out.textContent=cache.get(ck);return;}
+ out.textContent=trStr('Аударылуда...',currentLang);
+ const r=await xl(text,tl);
+ let msg;
+ if(r.same)msg=trStr('Хабарлама таңдалған тілде',currentLang);
+ else if(r.text)msg=r.text;
+ else{if(w.isConnected)out.textContent=trStr('Аударылмады',currentLang);return;}
+ cache.set(ck,msg);
+ if(w.isConnected)out.textContent=msg;else{processDM();processFeed();}}
+function mk(host,key,text,ref){
+ if(host.querySelector(':scope>.tr-wrap'))return;
+ const w=document.createElement('div');w.className='tr-wrap';w.dataset.k=key;w._text=text;
+ w.innerHTML='<button type="button" class="tr-btn">🌐 Аудару</button><div class="tr-out"></div>';
+ if(ref)host.insertBefore(w,ref);else host.appendChild(w);
+ if(shown.has(key)||auto)run(w);}
+function processDM(){if(!sup())return;
+ document.querySelectorAll('#dm-list .dm-msg[style*="background:#fff"]').forEach(b=>{
+  if(b.querySelector('i'))return;
+  const c=b.cloneNode(true);c.querySelectorAll('.tr-wrap,img,.vp').forEach(x=>x.remove());
+  if(c.lastElementChild)c.lastElementChild.remove();
+  const text=c.textContent.trim();if(!text)return;
+  mk(b,'d'+b.dataset.mid,text,b.lastElementChild);});}
+function processFeed(){if(!sup())return;
+ document.querySelectorAll('#feed-list>div').forEach(d=>{
+  const p=d.querySelector('p.break-words');if(!p)return;
+  const text=p.textContent.trim();if(!text)return;
+  mk(p.parentElement,'f'+hash(text),text,p.nextElementSibling);});}
+
+/* render функцияларына қосымша */
+const _rdm=window.renderDM;
+window.renderDM=function(){const r=_rdm.apply(this,arguments);try{ticksDM();processDM();}catch(e){console.error(e);}return r;};
+const _rin=window.renderInbox;
+window.renderInbox=function(){const r=_rin.apply(this,arguments);try{ticksInbox();}catch(e){console.error(e);}return r;};
+const _rfd=window.renderFeed;
+window.renderFeed=function(){const r=_rfd.apply(this,arguments);try{processFeed();}catch(e){console.error(e);}return r;};
+
+/* аударма + таб тақтасы (Хаттар / Әлемдік чат үстінде) */
+const BAR='<div class="sup-tr"><div class="sup-tr-h"><span>🌐 Аударма</span><label class="sup-auto-l"><input type="checkbox" class="sup-auto"><span>Авто</span></label></div>'
+ +'<div class="sup-langs"><button type="button" data-l="kk">KZ</button><button type="button" data-l="ru">RU</button><button type="button" data-l="en">EN</button></div></div>'
+ +'<div class="sup-tabs"><button type="button" data-go="inbox">✉ Хаттар<span class="sup-badge hidden"></span></button><button type="button" data-go="feed">🌍 Әлемдік чат</button></div>';
+['tab-inbox','tab-dm','tab-feed'].forEach(id=>{const el=$(id);const c=el&&el.firstElementChild;if(!c)return;
+ const bar=document.createElement('div');bar.className='sup-tools';bar.innerHTML=BAR;c.insertBefore(bar,c.firstChild);});
+if(typeof currentLang!=='undefined'&&currentLang!=='kk'&&typeof trTree==='function')document.querySelectorAll('.sup-tools').forEach(trTree);
+
+function paint(){
+ document.querySelectorAll('.sup-langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===tl));
+ document.querySelectorAll('.sup-auto').forEach(c=>{c.checked=auto;});
+ const feedOn=!$('tab-feed').classList.contains('hidden');
+ document.querySelectorAll('.sup-tabs button').forEach(b=>b.classList.toggle('on',feedOn?b.dataset.go==='feed':b.dataset.go==='inbox'));
+ const bd=$('dm-badge'),n=bd&&!bd.classList.contains('hidden')?bd.textContent:'';
+ document.querySelectorAll('.sup-badge').forEach(s=>{s.textContent=n;s.classList.toggle('hidden',!n);});}
+setInterval(paint,400);paint();
+
+document.addEventListener('click',e=>{
+ const lb=e.target.closest('.sup-langs button');
+ if(lb){tl=lb.dataset.l;try{localStorage.setItem('otanic_sup_lang',tl);}catch(x){}paint();
+  document.querySelectorAll('.tr-wrap').forEach(w=>{if(shown.has(w.dataset.k))run(w);});return;}
+ const go=e.target.closest('.sup-tabs button');
+ if(go){if(go.dataset.go==='feed')switchTab('feed');else if(window.openInbox)window.openInbox();return;}
+ const tb=e.target.closest('.tr-btn');
+ if(tb){const w=tb.closest('.tr-wrap'),k=w.dataset.k;
+  if(shown.has(k)){shown.delete(k);w.querySelector('.tr-out').style.display='none';}else run(w);}
+});
+document.addEventListener('change',e=>{
+ if(!e.target.classList||!e.target.classList.contains('sup-auto'))return;
+ auto=e.target.checked;try{localStorage.setItem('otanic_sup_auto',auto?'1':'0');}catch(x){}paint();
+ if(auto)document.querySelectorAll('.tr-wrap').forEach(run);});
 })();
 </script>
 </body>
