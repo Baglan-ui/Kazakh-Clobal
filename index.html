@@ -2810,5 +2810,21 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
  if(window.sb)window.sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')setTimeout(restore,800);});
 })();
 </script>
+<script>
+/* ===== v15: «Қолдау қызметі» нақты хабарламаға байланды ===== */
+(function(){
+ /* ҚОЛДАУ ҚЫЗМЕТІНІҢ АККАУНТЫ: өз аккаунтыңыздың User UID-ын осы тырнақшаның ішіне қойыңыз
+    (Supabase → Authentication → Users → өз email-іңіздің жанындағы «User UID»). */
+ const SUPPORT_UID='a0e0f096-a1b9-4366-a1e5-c321c68644a5';
+ const _o=openSupportModal;
+ openSupportModal=function(){
+  if(!SUPPORT_UID){_o.apply(this,arguments);return;}
+  if(!currentUser){alert('Қолдау қызметіне жазу үшін алдымен жүйеге кіріңіз');return;}
+  const me=currentUser.authId||currentUser.salt;
+  if(me===SUPPORT_UID){if(window.openInbox)window.openInbox();return;}
+  if(window.openDM)window.openDM(SUPPORT_UID);
+ };
+})();
+</script>
 </body>
 </html>
