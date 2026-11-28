@@ -4651,6 +4651,7 @@ var BANKX={halyk:{name:'',value:''},freedom:{name:'',value:''}},PEND=[],pendSeen
   }catch(e){}
  }
  window.kgTariff=function(){return active(MINE)?MINE:null;};
+ window.kgTariffReady=async function(){try{await loadMine();}catch(e){}return window.kgTariff();};
 
  /* ---------- қарапайым қолданушы: тарифтер терезесін толықтыру ---------- */
  function paint(){
@@ -5326,6 +5327,50 @@ var BANKX={halyk:{name:'',value:''},freedom:{name:'',value:''}},PEND=[],pendSeen
 
  navLabel();feedUi();renderProducts();
  setInterval(function(){try{feedUi();navLabel();}catch(e){}},1500);
+})();
+</script>
+<script id="kg-limit">
+/* ===== v25: тарифсіз сатушы тек 1 өнім және ең көбі 5 дана сала алады. Тариф белсенді болса — шектеу жоқ ===== */
+(function(){
+ var MAXP=1,MAXS=5;
+ var T=function(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;};
+ var isSup=function(){try{return typeof isSupportMe==='function'&&isSupportMe();}catch(e){return false;}};
+ function deny(){
+  try{closeModal('modal-product-form');}catch(e){}
+  alert(T('Сіздің рұқсатыңыз жоқ: тарифсіз тек '+MAXP+' өнім және ең көбі '+MAXS+' дана салуға болады. Шектеусіз салу үшін тариф алыңыз.','У вас нет разрешения: без тарифа можно выставить только '+MAXP+' товар и не более '+MAXS+' шт. Чтобы без ограничений, оформите тариф.','You do not have permission: without a tariff you can list only '+MAXP+' product and at most '+MAXS+' pieces. Get a tariff to remove the limit.'));
+  try{openTariffsModal();}catch(e){}
+ }
+ async function myCount(){
+  try{
+   var c=window.sb,u=await c.auth.getUser(),id=u&&u.data&&u.data.user?u.data.user.id:null;if(!id)return 0;
+   var r=await c.from('products').select('id',{count:'exact',head:true}).eq('seller_id',id);
+   return (r&&!r.error&&typeof r.count==='number')?r.count:0;
+  }catch(e){return 0;}
+ }
+ /* жаңа өнім қосу формасын тарифсіз 2-ші өнімге ашпау */
+ var _of=openProductForm;
+ openProductForm=function(id){
+  var self=this,args=arguments;
+  if(id||isSup())return _of.apply(self,args);
+  (async function(){
+   var t=null;try{t=window.kgTariffReady?await window.kgTariffReady():null;}catch(e){}
+   if(t||(await myCount())<MAXP)_of.apply(self,args);else deny();
+  })();
+ };
+ window.openProductForm=openProductForm;
+ var _sp=saveProduct;
+ saveProduct=async function(){
+  if(!isSup()){
+   var st=NaN,editing='';try{st=parseInt(pfv('stock'),10);editing=pfv('id');}catch(e){}
+   var t=null;try{t=window.kgTariffReady?await window.kgTariffReady():null;}catch(e){}
+   if(!t){
+    if(!isNaN(st)&&st>MAXS){deny();return;}
+    if(!editing&&(await myCount())>=MAXP){deny();return;}
+   }
+  }
+  return _sp.apply(this,arguments);
+ };
+ window.saveProduct=saveProduct;
 })();
 </script>
 </body>
