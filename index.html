@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kk">
+<html data-kg-site="main" lang="kk">
 <head>
     <meta charset="UTF-8">
 <script>(function(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){var m={};var st={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v);if(window.__userSync)window.__userSync(k,String(v));},removeItem:function(k){delete m[k]},clear:function(){m={}}};try{Object.defineProperty(window,'localStorage',{value:st,configurable:true});}catch(_){}}})();</script>
@@ -5899,6 +5899,49 @@ body.dark .sx-img{background:#111827}
  var _prev=renderProducts;
  renderProducts=function(){var r=_prev.apply(this,arguments);try{rebuild();}catch(e){console.error('kgc',e);}return r;};
  try{renderProducts();}catch(e){}
+})();
+</script>
+
+<script>
+/* v25: екі сайт — негізгі (main) және қолдау (support). Екеуі бір Supabase базасын пайдаланады, сондықтан қолдау сайтында жасалған
+   тарифтер, серіктестер, промокод, баннер, өнім, чат т.б. негізгі сайтта өздігінен көрінеді. */
+(function(){
+ var SITE=document.documentElement.getAttribute('data-kg-site')||'main';
+ var MAIN_URL='OTANIC_GLOBAL_.html',SUP_URL='OTANIC_SUPPORT.html';
+ var $=function(id){return document.getElementById(id);};
+ var LG=function(){return (typeof currentLang!=='undefined')?currentLang:'kk';};
+ var T=function(k,r,e){var l=LG();return l==='ru'?r:l==='en'?e:k;};
+ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+ function isSupAcc(){try{return !!(window.SUPPORT_UID&&typeof currentUser!=='undefined'&&currentUser&&(currentUser.authId||currentUser.salt)===window.SUPPORT_UID);}catch(e){return false;}}
+ function notice(kind){
+  var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:10100;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+  var main=kind==='support-on-main';
+  var msg=main?T('Қолдау аккаунты тек қолдау сайтында жұмыс істейді.','Аккаунт поддержки работает только на сайте поддержки.','The support account works only on the support site.')
+              :T('Бұл сайт тек қолдау қызметіне арналған. Негізгі сайтқа өтіңіз.','Этот сайт только для службы поддержки. Перейдите на основной сайт.','This site is for the support team only. Please use the main site.');
+  var url=main?SUP_URL:MAIN_URL,lbl=main?T('Қолдау сайтына өту','Перейти на сайт поддержки','Go to the support site'):T('Негізгі сайтқа өту','Перейти на основной сайт','Go to the main site');
+  o.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px;max-width:22rem;width:100%;text-align:center;color:#111827;box-shadow:0 20px 50px rgba(0,0,0,.4)"><p style="font-size:14px;font-weight:700;margin-bottom:14px">'+esc(msg)+'</p><a href="'+esc(url)+'" style="display:block;background:#f97316;color:#fff;font-weight:800;font-size:13px;padding:11px;border-radius:12px;text-decoration:none;margin-bottom:8px">'+esc(lbl)+'</a><button type="button" style="font-size:12px;color:#6b7280;padding:6px" id="kg25-x">'+esc(T('Жабу','Закрыть','Close'))+'</button></div>';
+  document.body.appendChild(o);$('kg25-x').onclick=function(){o.remove();};
+ }
+ function kick(kind){
+  try{sessionStorage.setItem('kg25_block',kind);}catch(e){}
+  if(typeof window.handleLogout==='function')window.handleLogout();else{try{localStorage.removeItem('otanic_user');}catch(e){}location.reload();}
+ }
+ try{var b=sessionStorage.getItem('kg25_block');if(b){sessionStorage.removeItem('kg25_block');setTimeout(function(){notice(b);},300);}}catch(e){}
+
+ if(SITE==='support'){
+  document.title='Kazakh Global — Қолдау';
+  var st=document.createElement('style');
+  st.textContent='#btn-mode-register,#auth-support-btn{display:none!important}#btn-mode-login{flex:1}';
+  document.head.appendChild(st);
+  setInterval(function(){
+   var lbl=$('lbl-auth-subtitle');if(lbl){var t=T('Қолдау қызметінің кіру беті','Вход для службы поддержки','Support team sign-in');if(lbl.textContent!==t)lbl.textContent=t;}
+   if(typeof currentUser!=='undefined'&&currentUser&&window.SUPPORT_UID&&!isSupAcc())kick('not-support');
+  },400);
+ }else{
+  setInterval(function(){
+   if(isSupAcc())kick('support-on-main');
+  },400);
+ }
 })();
 </script>
 
