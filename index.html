@@ -26,10 +26,7 @@
         .star-rating i { cursor: pointer; transition: color 0.15s ease; }
     </style>
 <style>
-body.dark .bg-white,body.dark .bg-gray-50,body.dark .bg-gray-100{background:#1f2937!important;color:#f3f4f6!important}
-body.dark .border,body.dark .border-t,body.dark .border-b{border-color:#374151!important}
-body.dark input,body.dark select,body.dark textarea{background:#111827!important;color:#f3f4f6!important}
-body.dark .text-gray-800,body.dark .text-gray-700,body.dark .text-gray-600{color:#e5e7eb!important}
+body.dark .bg-white,body.dark .bg-gray-50,body.dark .bg-gray-100{color:#1f2937}
 </style><style>.hidden{display:none!important}
 button{-webkit-tap-highlight-color:transparent}
 button:active:not(:disabled){transform:scale(.96)}
@@ -41,7 +38,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .nav-btn.active::before{content:'';position:absolute;top:-9px;left:28%;right:28%;height:3px;background:#f59e0b;border-radius:0 0 4px 4px}
 .nav-btn.active i{transform:translateY(-2px) scale(1.15)}
 .nav-btn.active span{font-weight:800}
-body.dark .nav-btn.active{background:#451a03;color:#fbbf24!important}
 .tap{animation:tap .45s ease-out}
 @keyframes tap{0%{box-shadow:0 0 0 0 rgba(245,158,11,.65)}100%{box-shadow:0 0 0 14px rgba(245,158,11,0)}}
 #user-profile .sel>div{background:#f97316!important;color:#fff!important;border-color:#f59e0b!important;box-shadow:0 0 0 3px #fde68a}
@@ -189,8 +185,6 @@ header.sticky{padding-top:env(safe-area-inset-top,0px)}
   body.chat-split #tab-inbox>div.max-w-2xl{max-width:none;margin:0;padding:12px}
   body.chat-split #inbox-list{border-radius:14px}
   #inbox-list>.chat-active{background:#fef3c7!important}
-  body.dark.chat-split #tab-inbox{background:#111827;border-color:#374151}
-  body.dark #inbox-list>.chat-active{background:#451a03!important}
   /* оң жақ панель: ашылған чат, оң шетке дейін */
   body.chat-split #tab-dm{margin-left:360px;min-height:calc(100vh - var(--hh,64px))}
   body.chat-split #tab-dm>div.max-w-2xl{max-width:none;margin:0;padding:0 24px 110px!important}
@@ -202,7 +196,6 @@ header.sticky{padding-top:env(safe-area-inset-top,0px)}
   body.chat-split.chat-empty #chat-placeholder{display:flex;position:fixed;top:var(--hh,64px);bottom:0;left:456px;right:0;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f97316;text-align:center;padding:24px}
   body.chat-split.chat-empty #chat-placeholder i{font-size:72px;opacity:.35}
   body.chat-split.chat-empty #chat-placeholder p{font-size:1rem;font-weight:700;max-width:22rem}
-  body.dark.chat-split.chat-empty #chat-placeholder{color:#fbbf24}
 }
 /* --- ҚОЛДАУ ҚЫЗМЕТІ акаунты: навигация батырмалары + кіші аударма --- */
 .sup-nav{display:none!important}
@@ -251,11 +244,32 @@ body.dark #profile-flag-bg{--tint:rgba(255,255,255,.30)}
 #profile-glass #profile-top-box{position:relative;z-index:1;padding-top:38px!important;padding-bottom:26px!important}
 #republic-list button.sel{border-color:#f97316;background:#fff7ed}
 </style>
-<link rel="manifest" href="/Kazakh-Clobal/manifest.json">
+<style id="kg-profile-style">
+/* профиль: телефонда бір баған, ПК-да екі баған */
+#user-profile{max-width:30rem}
+.kg-pcol>.bg-white,#profile-glass{border-radius:20px}
+.kg-pcol>.bg-white{border:1px solid #ececf0;box-shadow:0 1px 2px rgba(17,24,39,.04),0 6px 18px rgba(17,24,39,.05)}
+#profile-glass{clip-path:inset(0 round 20px);transform:translateZ(0)}
+#profile-top-box>.relative{width:96px;height:96px}
+#profile-avatar-container{width:96px!important;height:96px!important;border:3px solid rgba(255,255,255,.9)!important;box-shadow:0 6px 20px rgba(0,0,0,.35)!important}
+#camera-btn-element{width:30px!important;height:30px!important}
+#profile-name-line{margin-top:12px;color:inherit;line-height:1.25}
+#profile-name-line b{display:block;font-size:16px;font-weight:800;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+#profile-name-line span{display:block;font-size:12px;opacity:.8;margin-top:1px;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+body.dark #profile-name-line b,body.dark #profile-name-line span{text-shadow:0 1px 8px rgba(255,255,255,.6)}
+#profile-name-line:empty{display:none}
+@media(min-width:640px) and (max-width:1023px){#user-profile{max-width:34rem}}
+@media(min-width:1024px){
+ #user-profile{max-width:62rem;display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+ #user-profile>*{margin:0!important}
+ #user-profile>.kg-pcol:first-child{position:sticky;top:12px}
+}
+</style>
+    <link rel="manifest" href="/Kazakh-Clobal/manifest.json">
 <link rel="apple-touch-icon" href="/Kazakh-Clobal/icon-192.png">
 <meta name="theme-color" content="#001329">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kazakh GLOBAL">
+     <meta name="apple-mobile-web-app-title" content="Kazakh GLOBAL">
 </head>
 <script>window.__t0=Date.now();</script><body id="body-root" class="bg-gray-100 text-gray-800 font-sans pb-28 min-h-screen transition-colors duration-200">
 <div id="kg-splash">
@@ -838,6 +852,7 @@ body.dark #profile-flag-bg{--tint:rgba(255,255,255,.30)}
         <div id="tab-profile" class="tab-content hidden">
             <div id="user-profile" class="max-w-md mx-auto space-y-4">
                 
+                <div class="kg-pcol space-y-4">
                 <div id="profile-glass">
                 <div id="profile-flag-bg" aria-hidden="true"></div>
                 <!-- Баптаулар фоны -->
@@ -851,6 +866,7 @@ body.dark #profile-flag-bg{--tint:rgba(255,255,255,.30)}
                         <input type="file" id="avatar-file-input" accept="image/*" class="hidden" onchange="uploadAvatar(event)">
                     </div>
 
+                    <div id="profile-name-line"></div>
                     <div id="profile-role-badge" class="inline-block text-green-400 font-bold text-xs mt-3 bg-green-950/60 px-3 py-1 rounded-full border border-green-800">Сатып алушы</div>
                 </div>
 
@@ -878,6 +894,8 @@ body.dark #profile-flag-bg{--tint:rgba(255,255,255,.30)}
                     </div>
                 </div>
 
+                </div><!-- /kg-pcol left -->
+                <div class="kg-pcol space-y-4">
                 <!-- Хабарламалар және Тілдер -->
                 <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm space-y-3 text-xs">
                     <div class="flex items-center justify-between py-2 border-b">
@@ -944,6 +962,7 @@ body.dark #profile-flag-bg{--tint:rgba(255,255,255,.30)}
                 <div class="bg-white rounded-2xl p-3 border border-gray-200 shadow-sm text-center cursor-pointer hover:bg-red-50 transition" onclick="handleLogout()">
                     <span id="lbl-logout" class="text-red-600 font-bold text-xs">Жүйеден шығу</span>
                 </div>
+                </div><!-- /kg-pcol right -->
             </div>
         </div>
     </main>
@@ -2081,7 +2100,7 @@ const avgRate=p=>{const r=p.reviews||[];return r.length?r.reduce((a,b)=>a+b.star
 const card=(p,fav)=>`<div class="product-card bg-white border rounded-xl overflow-hidden shadow-sm p-3 relative cursor-pointer" onclick="openProductDetail(${p.id})"><div class="imgbox w-full h-32 rounded-lg mb-2" style="--bg:url('${esc(p.img)}')"><img src="${esc(p.img)}" class="w-full h-full object-contain"></div><button onclick="event.stopPropagation();toggleFavorite(${p.id})" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white shadow flex items-center justify-center text-lg ${favorites.includes(p.id)?'text-red-500':'text-gray-300'}"><i class="fa-solid fa-heart"></i></button><h3 class="font-bold text-xs mb-1 line-clamp-1">${esc(pname(p))}</h3><span class="font-black text-orange-500 text-xs">${fmt(p.priceUSD)}</span>${p.stock>0?'<span class="text-[10px] text-gray-500 ml-1">'+p.stock+' шт</span>':''}${p.stock<=0?'<span class="oos">'+trStr('Таусылды',currentLang)+'</span>':''}</div>`;
 renderProducts=function(){const g=document.getElementById('products-grid');if(!g)return;
  const max=parseFloat((document.getElementById('max-price')||{}).value)||Infinity;const so=(document.getElementById('sort-select')||{}).value||'new';
- let f=products.filter(p=>(currentCategory==='all'||p.category===currentCategory)&&p.priceUSD*RATES[currency]<=max&&(`${p.name_kk} ${p.name_ru||''} ${p.name_en||''} ${p.desc_kk}`).toLowerCase().includes(searchQuery));
+ let f=products.filter(p=>!(p.stock!=null&&Number(p.stock)<=0)&&(currentCategory==='all'||p.category===currentCategory)&&p.priceUSD*RATES[currency]<=max&&(`${p.name_kk} ${p.name_ru||''} ${p.name_en||''} ${p.desc_kk}`).toLowerCase().includes(searchQuery));
  if(so==='asc')f.sort((a,b)=>a.priceUSD-b.priceUSD);else if(so==='desc')f.sort((a,b)=>b.priceUSD-a.priceUSD);else if(so==='rate')f.sort((a,b)=>avgRate(b)-avgRate(a));else f.reverse();
  g.innerHTML=f.length?f.map(p=>card(p)).join(''):`<p class="text-gray-500 text-xs col-span-full text-center py-8">${currentLang==='ru'?'Товары не найдены.':currentLang==='en'?'No products found.':'Өнім табылмады.'}</p>`;};
 renderFavorites=function(){const g=document.getElementById('favorites-grid');if(!g)return;const f=products.filter(p=>favorites.includes(p.id));g.innerHTML=f.length?f.map(p=>card(p)).join(''):'<p class="text-gray-500 text-xs col-span-full text-center py-6">—</p>';};
@@ -2817,7 +2836,7 @@ const VP_N=26;
 function vpBars(id){let h=0;const q=String(id);for(let i=0;i<q.length;i++)h=(h*31+q.charCodeAt(i))>>>0;let o='';for(let i=0;i<VP_N;i++){h=(h*1103515245+12345)>>>0;o+='<i style="height:'+(25+(h>>>16)%75)+'%;--i:'+i+'"></i>';}return o;}
 function voiceHTML(v,id){return '<div class="vp" data-vid="'+esc(String(id))+'"><button type="button" class="vp-btn" aria-label="Тыңдау"><span class="vp-ic">▶</span></button><div class="vp-wave">'+vpBars(id)+'</div><span class="vp-t">'+mmss(v.s)+'</span></div>';}
 const _dmStyle=document.createElement('style');
-_dmStyle.textContent='.dm-msg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#dm-list div.text-center>span{background:#f3f4f6!important;color:#6b7280!important}body.dark #dm-list div.text-center>span{background:#374151!important;color:#e5e7eb!important}@keyframes recp{50%{opacity:.25}}.vp{display:flex;align-items:center;gap:8px;width:165px;max-width:100%}.vp-btn{width:30px;height:30px;border-radius:99px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.14);font-size:11px;color:inherit}.vp-wave{flex:1;height:26px;display:flex;align-items:center;gap:2px}.vp-wave i{flex:1;min-width:2px;border-radius:2px;background:currentColor;opacity:.4;transition:opacity .15s}.vp-wave i.on{opacity:1}.vp.playing .vp-wave i{animation:vpw .7s ease-in-out infinite;animation-delay:calc(var(--i)*45ms)}@keyframes vpw{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}.vp-t{font-size:10px;opacity:.75;flex:none;min-width:28px;text-align:right}';
+_dmStyle.textContent='.dm-msg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#dm-list div.text-center>span{background:#f3f4f6!important;color:#6b7280!important}@keyframes recp{50%{opacity:.25}}.vp{display:flex;align-items:center;gap:8px;width:165px;max-width:100%}.vp-btn{width:30px;height:30px;border-radius:99px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.14);font-size:11px;color:inherit}.vp-wave{flex:1;height:26px;display:flex;align-items:center;gap:2px}.vp-wave i{flex:1;min-width:2px;border-radius:2px;background:currentColor;opacity:.4;transition:opacity .15s}.vp-wave i.on{opacity:1}.vp.playing .vp-wave i{animation:vpw .7s ease-in-out infinite;animation-delay:calc(var(--i)*45ms)}@keyframes vpw{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}.vp-t{font-size:10px;opacity:.75;flex:none;min-width:28px;text-align:right}';
 document.head.appendChild(_dmStyle);
 Object.assign(DICT,{'Менен өшіру':['Удалить у меня','Delete for me'],'Барлығынан өшіру':['Удалить у всех','Delete for everyone'],'Болдырмау':['Отмена','Cancel'],'Хабарлама өшірілді':['Сообщение удалено','Message deleted'],'Жіберу үшін микрофонды басыңыз':['Нажмите микрофон для отправки','Press the mic to send'],'Босатсаңыз жіберіледі':['Отпустите — отправится','Release to send'],'Жіберу үшін батырманы басыңыз':['Нажмите кнопку отправки','Press the send button']});
 
@@ -3777,9 +3796,6 @@ document.addEventListener('change',e=>{
  body.support-mode .sp-drop{background:#1f2937;color:#fbbf24}
  body.support-mode .sp-logo{background:#1f2937;border-color:#374151}
  body.support-mode .sp-back{display:none}
- body.dark .sp-card{background:#1f2937;border-color:#374151;color:#e5e7eb}
- body.dark .sp-desc{color:#9ca3af}
- body.dark #modal-partners>div,body.dark #modal-tariffs>div{background:#1f2937;color:#e5e7eb}
  #modal-partners>div,#modal-tariffs>div{max-height:85vh;overflow-y:auto}
  `;
  document.head.appendChild(st);
@@ -4674,7 +4690,7 @@ var BANKX={halyk:{name:'',value:''},freedom:{name:'',value:''}},PEND=[],pendSeen
  '.kg-hint2{font-size:12px;color:#6b7280;text-align:center;margin:0 0 10px}'+
  '.kgp-ov{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.7);display:flex;padding:14px;overflow-y:auto}'+
  '.kgp-card{width:100%;max-width:25rem;margin:auto;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;background:#fff;color:#111827}'+
- 'body.dark .kgp-card,body.support-mode .kgp-card{background:#111827;color:#f3f4f6;border:1px solid #f97316}'+
+ 'body.support-mode .kgp-card{background:#111827;color:#f3f4f6;border:1px solid #f97316}'+
  '.kgp-card h3{font-weight:900;font-size:17px}'+
  '.kgp-kaspi{background:linear-gradient(135deg,#f14635 0%,#b91c1c 100%);color:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 20px rgba(185,28,28,.35)}'+
  '.kgp-kaspi .lg{font-weight:900;font-size:18px;letter-spacing:.02em}'+
@@ -4683,7 +4699,7 @@ var BANKX={halyk:{name:'',value:''},freedom:{name:'',value:''}},PEND=[],pendSeen
  '.kgp-cp{flex:none;background:#fff;color:#b91c1c;font-weight:800;font-size:11px;padding:6px 10px;border-radius:99px}'+
  '.kgp-steps{font-size:12px;line-height:1.55;opacity:.9}'+
  '.kgp-card input,.kgp-card select{width:100%;border:1px solid #d1d5db;border-radius:12px;padding:10px 12px;font-size:14px;background:#fff;color:#111827}'+
- 'body.dark .kgp-card input,body.dark .kgp-card select,body.support-mode .kgp-card input,body.support-mode .kgp-card select{background:#1f2937;color:#f3f4f6;border-color:#374151}'+
+ 'body.support-mode .kgp-card input,body.support-mode .kgp-card select{background:#1f2937;color:#f3f4f6;border-color:#374151}'+
  '.kgp-b{padding:12px 0;border-radius:12px;font-weight:800;font-size:14px;width:100%}'+
  '.kgp-b.ok{background:#16a34a;color:#fff}.kgp-b.am{background:#f97316;color:#fff}.kgp-b.no{background:#e5e7eb;color:#374151}.kgp-b.rd{background:#dc2626;color:#fff}.kgp-b:disabled{opacity:.6}'+
  '.kgp-warn{background:#fef3c7;color:#f97316;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700}'+
@@ -5426,7 +5442,7 @@ window.recordOrderRemote=async function(its,loc){
   if(error)throw error;note('Тапсырыс қабылданды, сатушы растауын күтіңіз');notifySellers(ids);}
  catch(e){const m=String((e&&e.message)||'');
   if(e&&(e.code==='PGRST202'||e.code==='42883'||/place_order_v2|schema cache/i.test(m))){console.warn('place_order_v2 жоқ, ескі place_order қолданылды');return _ro&&_ro(its,loc);}
-  alert(/out_of_stock/.test(m)?'Қоймада жоқ':/own_product/.test(m)?'Өз өніміңізді сатып ала алмайсыз':'Тапсырыс сақталмады');}
+  console.error('place_order_v2',e);alert(/out_of_stock/.test(m)?'Қоймада жоқ':/own_product/.test(m)?'Өз өніміңізді сатып ала алмайсыз':'Тапсырыс сақталмады: '+(m||'белгісіз қате')+'\n(kazakh_global_orders.sql файлын Supabase SQL Editor-де іске қосыңыз)');}
  try{await window.loadProducts();}catch(e){}loadMine();};
 
 /* ---- 4. сатушы кабинеті: растау / растамау, доход ---- */
@@ -5651,10 +5667,6 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
 .sx-bank .fa-chevron-right{color:#9ca3af;font-size:12px}
 .sx-edit{width:100%;margin-top:12px;padding:12px;border-radius:14px;background:#f97316;color:#fff;font-weight:800;box-shadow:0 6px 14px rgba(249,115,22,.35)}
 #inc-pay{display:none}#inc-pay.sx-open{display:block;margin-top:10px}
-body.dark .sx-bg{background:linear-gradient(135deg,#1f2937,#111827)}
-body.dark .sx-head h2,body.dark .sx-ph,body.dark .sx-name,body.dark .sx-price,body.dark .sx-stat b,body.dark .sx-bank b{color:#f3f4f6}
-body.dark .sx-card,body.dark .sx-stat,body.dark .sx-panel,body.dark .sx-bank,body.dark .sx-search,body.dark .sx-sel{background:#1f2937;border-color:#374151;color:#e5e7eb}
-body.dark .sx-img{background:#111827}
 </style>
 <script>
 (function(){
@@ -5892,7 +5904,7 @@ body.dark .sx-img{background:#111827}
   '.kgc-rate{display:flex;align-items:center;gap:4px;font-size:10px}.kgc-rate .st{color:#f59e0b;font-size:9px;letter-spacing:0}.kgc-rate b{color:#111827}.kgc-rate span{color:#9ca3af}',
   '.kgc-cart{width:34px;height:34px;border-radius:11px;background:#2563eb;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 3px 8px rgba(37,99,235,.3)}',
   '.kgc-cart[disabled]{background:#cbd5e1;box-shadow:none}',
-  'body.dark .kgc{background:#111827;border-color:#1f2937}body.dark .kgc-name,body.dark .kgc-price b,body.dark .kgc-rate b{color:#f3f4f6}body.dark .kgc-img{background:#1f2937}'
+  ''
  ].join('\n');
  var st=document.createElement('style');st.id='kg-v24-css';st.textContent=css;document.head.appendChild(st);
 
@@ -5962,7 +5974,7 @@ body.dark .sx-img{background:#111827}
  function rebuild(){
   var g=$('products-grid');if(!g)return;
   var max=parseFloat(($('max-price')||{}).value)||Infinity,so=($('sort-select')||{}).value||'new';
-  var f=products.filter(function(p){return (currentCategory==='all'||p.category===currentCategory)&&p.priceUSD*RATES[currency]<=max&&(p.name_kk+' '+(p.name_ru||'')+' '+(p.name_en||'')+' '+p.desc_kk).toLowerCase().indexOf(searchQuery)>-1;});
+  var f=products.filter(function(p){return !(p.stock!=null&&Number(p.stock)<=0)&&(currentCategory==='all'||p.category===currentCategory)&&p.priceUSD*RATES[currency]<=max&&(p.name_kk+' '+(p.name_ru||'')+' '+(p.name_en||'')+' '+p.desc_kk).toLowerCase().indexOf(searchQuery)>-1;});
   if(so==='asc')f.sort(function(a,b){return a.priceUSD-b.priceUSD;});else if(so==='desc')f.sort(function(a,b){return b.priceUSD-a.priceUSD;});else if(so==='rate')f.sort(function(a,b){return avgRate(b)-avgRate(a);});else f.reverse();
   if(f.length)g.innerHTML=f.map(kgcCard).join('');
  }
@@ -6052,6 +6064,48 @@ body.dark .sx-img{background:#111827}
   persist();closeModal('modal-edit-profile');renderProfile();
   try{const s=await window.sb.auth.getSession(),id=s&&s.data&&s.data.session&&s.data.session.user.id;if(id)await window.sb.from('profiles').update({name:name,surname:surname,nickname:nick||name}).eq('id',id);}catch(e){console.warn(e);}};
  setTimeout(function(){try{kgPaintFlag();}catch(e){}},300);
+})();
+</script>
+<script>
+/* товар галереясы: фотолар жанына қарай жылжиды, астында кішкене нүктелер */
+(function(){
+ const $=id=>document.getElementById(id);
+ const st=document.createElement('style');st.textContent=
+ '#kg-gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:12px;touch-action:pan-x pan-y}'+
+ '#kg-gal::-webkit-scrollbar{display:none}'+
+ '#kg-gal img{flex:0 0 100%;width:100%;max-height:450px;object-fit:contain;scroll-snap-align:center;scroll-snap-stop:always;user-select:none;-webkit-user-drag:none}'+
+ '@media(min-width:768px){#kg-gal img{max-height:560px}}'+
+ '#kg-dots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(0,0,0,.28);z-index:2}'+
+ '#kg-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);cursor:pointer;transition:all .2s}'+
+ '#kg-dots i.on{background:#fff;width:16px;border-radius:4px}'+
+ '.kg-arr{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.2);display:none;align-items:center;justify-content:center;z-index:2;color:#374151}'+
+ '#kg-prev{left:10px}#kg-next{right:10px}'+
+ '@media(hover:hover) and (pointer:fine){#detail-imgbox:hover .kg-arr.show{display:flex}}';
+ document.head.appendChild(st);
+ function build(){
+  const p=currentSelectedProduct,box=$('detail-imgbox'),im=$('detail-product-img');if(!p||!box||!im)return;
+  const imgs=(p.imgs&&p.imgs.length?p.imgs:[p.img]).filter(Boolean),th=$('detail-thumbs');if(th)th.style.display='none';
+  let g=$('kg-gal'),d=$('kg-dots'),pv=$('kg-prev'),nx=$('kg-next');
+  if(!g){g=document.createElement('div');g.id='kg-gal';box.insertBefore(g,im);
+   d=document.createElement('div');d.id='kg-dots';box.appendChild(d);
+   pv=document.createElement('button');pv.type='button';pv.id='kg-prev';pv.className='kg-arr';pv.innerHTML='<i class="fa-solid fa-chevron-left"></i>';
+   nx=document.createElement('button');nx.type='button';nx.id='kg-next';nx.className='kg-arr';nx.innerHTML='<i class="fa-solid fa-chevron-right"></i>';
+   box.appendChild(pv);box.appendChild(nx);
+   const go=k=>{const n=g.children.length,i=Math.max(0,Math.min(n-1,Math.round(g.scrollLeft/g.clientWidth)+k));g.scrollTo({left:i*g.clientWidth,behavior:'smooth'});};
+   pv.onclick=()=>go(-1);nx.onclick=()=>go(1);
+   let raf=0;g.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const i=Math.round(g.scrollLeft/(g.clientWidth||1));
+    [...d.children].forEach((x,k)=>x.classList.toggle('on',k===i));const a=g.children[i];if(a&&a.src&&im.src!==a.src)im.src=a.src;});});}
+  if(imgs.length<2){g.style.display='none';d.style.display='none';pv.classList.remove('show');nx.classList.remove('show');im.style.display='';return;}
+  im.style.display='none';g.style.display='flex';d.style.display='flex';pv.classList.add('show');nx.classList.add('show');
+  g.innerHTML=imgs.map(u=>'<img src="'+esc(u)+'" alt="" draggable="false">').join('');
+  d.innerHTML=imgs.map((u,k)=>'<i class="'+(k?'':'on')+'"></i>').join('');
+  [...d.children].forEach((x,k)=>x.onclick=()=>g.scrollTo({left:k*g.clientWidth,behavior:'smooth'}));
+  g.scrollLeft=0;im.src=imgs[0];}
+ const _opd=openProductDetail;openProductDetail=function(){const r=_opd.apply(this,arguments);try{build();}catch(e){console.error(e);}return r;};
+ /* профиль: аты мен лақап аты */
+ function paintName(){const u=currentUser,el=$('profile-name-line');if(!u||!el)return;const n=((u.name||'')+' '+(u.surname||'')).trim();el.innerHTML=n?'<b>'+esc(n)+'</b>'+(u.nickname&&u.nickname!==u.name?'<span>@'+esc(u.nickname)+'</span>':''):'';}
+ const _rp=renderProfile;renderProfile=function(){const r=_rp.apply(this,arguments);try{paintName();}catch(e){}return r;};
+ setTimeout(function(){try{paintName();}catch(e){}},400);
 })();
 </script>
     <script>
