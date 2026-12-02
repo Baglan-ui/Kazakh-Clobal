@@ -229,6 +229,22 @@ body.support-mode .sup-tabs{display:none!important}
 }
 /* ===== /AUTO-RESPONSIVE ===== */
 </style>
+<style id="kg-glass-style">
+/* профиль: ава + Тапсырыстар / Қолдау қызметі / Мекенжай / Тақырып бір шыны панельде */
+#profile-glass{position:relative;border-radius:24px;padding:6px 6px 10px;border:1px solid rgba(255,255,255,.16);
+ background:rgba(17,24,39,.55);color:#fff;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+ box-shadow:0 10px 30px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.12);transition:background .25s,border-color .25s,color .25s}
+body.dark #profile-glass{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.85);color:#111827;
+ box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.9)}
+#profile-glass #profile-top-box,#profile-glass #profile-actions-box{background:none!important;background-color:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#profile-glass #profile-top-box{padding-bottom:10px!important;color:inherit}
+#profile-glass #profile-actions-box{padding-top:4px!important}
+#profile-glass #lbl-prof-settings{color:#9ca3af!important}
+#profile-glass .text-gray-700{color:#e5e7eb!important}
+body.dark #profile-glass #lbl-prof-settings{color:#4b5563!important}
+body.dark #profile-glass .text-gray-700{color:#1f2937!important}
+body.dark #profile-glass #profile-role-badge{background:rgba(17,24,39,.78)!important}
+</style>
 </head>
 <script>window.__t0=Date.now();</script><body id="body-root" class="bg-gray-100 text-gray-800 font-sans pb-28 min-h-screen transition-colors duration-200">
 <div id="kg-splash">
@@ -748,7 +764,7 @@ body.support-mode .sup-tabs{display:none!important}
             <div class="flex gap-2 mb-3 text-xs">
 <select id="sort-select" onchange="renderProducts()" class="flex-1 border rounded-xl px-2 py-2 bg-white"><option value="new">Жаңалар</option><option value="asc">Баға: өсу</option><option value="desc">Баға: кему</option><option value="rate">Рейтинг</option></select>
 
-<select id="currency-select" onchange="setCurrency(this.value)" class="border rounded-xl px-2 py-2 bg-white"><option>USD</option><option>KZT</option><option>EUR</option><option>RUB</option></select>
+
 <select id="lang-select" onchange="setLang(this.value)" class="border rounded-xl px-2 py-2 bg-white"><option value="kk">KZ</option><option value="ru">RU</option><option value="en">EN</option></select>
 </div>
 <!-- Санаттарды сүзу -->
@@ -811,6 +827,7 @@ body.support-mode .sup-tabs{display:none!important}
         <div id="tab-profile" class="tab-content hidden">
             <div id="user-profile" class="max-w-md mx-auto space-y-4">
                 
+                <div id="profile-glass">
                 <!-- Баптаулар фоны -->
                 <div id="profile-top-box" class="bg-gray-900 text-white rounded-2xl p-5 text-center relative shadow-md transition-colors duration-200">
                     <h2 class="text-xs font-bold tracking-widest uppercase text-gray-400 mb-3" id="lbl-prof-settings">Баптаулар</h2>
@@ -827,7 +844,7 @@ body.support-mode .sup-tabs{display:none!important}
                 </div>
 
                 <!-- Заказы, Поддержка, Адрес, Тема -->
-                <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+                <div id="profile-actions-box" class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
                     <div class="grid grid-cols-4 gap-2 text-center">
                         <button onclick="openOrdersModal()" class="flex flex-col items-center group">
                             <div class="w-12 h-12 rounded-full bg-amber-50 group-hover:bg-amber-100 text-orange-500 border border-amber-200 flex items-center justify-center text-base shadow-sm transition"><i class="fa-solid fa-clock"></i></div>
@@ -847,6 +864,8 @@ body.support-mode .sup-tabs{display:none!important}
                         </button>
                     </div>
                 </div>
+
+                </div><!-- /profile-glass -->
 
                 <!-- Хабарламалар және Тілдер -->
                 <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm space-y-3 text-xs">
@@ -1998,7 +2017,7 @@ body.support-mode .sup-tabs{display:none!important}
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RATES={USD:1,KZT:520,EUR:0.92,RUB:90}; // шамамен, өзіңіз жаңартыңыз
 const SYM={USD:'$',KZT:'₸',EUR:'€',RUB:'₽'};
-let currency=localStorage.getItem('otanic_cur')||'USD';
+let currency=({kk:'KZT',ru:'RUB',en:'USD'})[localStorage.getItem('otanic_lang')||'kk']||'KZT'; /* валюта тілге байланған: kk=₸, ru=₽, en=$ */
 const fmt=u=>{const v=u*RATES[currency];return SYM[currency]+(currency==='USD'||currency==='EUR'?v.toFixed(2).replace(/\.00$/,''):Math.round(v).toLocaleString('ru'));};
 function setCurrency(c){currency=c;localStorage.setItem('otanic_cur',c);renderProducts();renderFavorites();renderCart();if(currentSelectedProduct)document.getElementById('detail-product-price').innerText=fmt(currentSelectedProduct.priceUSD);}
 const isSeller=()=>!!currentUser&&currentUser.role==='Сатушы';
@@ -2089,7 +2108,7 @@ handleLoginSubmit=async function(e){e.preventDefault();const id=document.getElem
  if(ok){currentUser=u;localStorage.setItem('otanic_user',JSON.stringify(u));closeAuthGuard();renderProfile();}else showError(eb,'Нөмір/пошта немесе құпия сөз қате!');};
 saveNewPassword=async function(){const p=document.getElementById('fp-new-pass1').value;if(!isLatinPassword(p)){alert('Кемінде 8 таңба, әріп пен сан керек!');return;}
  const u=registeredUsers.find(x=>x.phone===tempResetIdentifier||x.email===tempResetIdentifier);if(u){u.salt=crypto.randomUUID();u.pwHash=await sha(p,u.salt);delete u.password;localStorage.setItem('otanic_all_users',JSON.stringify(registeredUsers));closeForgotPasswordModal();alert('Құпия сөз өзгертілді!');}};
-document.getElementById('currency-select').value=currency;
+/* валюта селекторы жойылды: валюта тілге байланған */
 if(isDarkMode)document.body.classList.add('dark');
 const _at=applyTheme;applyTheme=function(){_at();document.body.classList.toggle('dark',isDarkMode);};
 renderProducts();updateRoleUI();
@@ -2119,7 +2138,7 @@ new MutationObserver(ms=>{if(applying)return;applying=true;try{ms.forEach(m=>{if
  .observe(document.body,{childList:true,subtree:true,characterData:true});
 const _al=window.alert.bind(window),_cf=window.confirm.bind(window);
 window.alert=m=>_al(trStr(String(m),currentLang));window.confirm=m=>_cf(trStr(String(m),currentLang));
-setLang=function(l){if(!['kk','ru','en'].includes(l))l='kk';currentLang=l;localStorage.setItem('otanic_lang',l);document.documentElement.lang=l;
+setLang=function(l){if(!['kk','ru','en'].includes(l))l='kk';currentLang=l;localStorage.setItem('otanic_lang',l);currency=({kk:'KZT',ru:'RUB',en:'USD'})[l];localStorage.setItem('otanic_cur',currency);document.documentElement.lang=l;
  trTree(document.body);
  ['kk','ru','en'].forEach(c=>{const b=document.getElementById('lang-btn-'+c);if(b)b.className='px-2 py-1 text-[10px] font-bold rounded transition '+(c===l?'bg-orange-500 text-white':'bg-gray-200 text-gray-700');});
  const ls=document.getElementById('lang-select');if(ls)ls.value=l;
@@ -2714,7 +2733,7 @@ async function loadDMs(){
  if(error){console.error('dm',error);return;}
  const before=unreadAll(),count=dms.length;
  await loadHidden();
- dms=(data||[]).filter(r=>!hiddenIds.has(String(r.id))).slice().reverse().map(r=>{const d=typeof r.body==='string'&&r.body.indexOf(DEL_PREFIX)===0,v=d?null:parseVoice(r.body);return {id:r.id,f:r.sender_id,to:r.recipient_id,x:(v||d)?'':r.body,v:v,d:d,t:new Date(r.created_at).getTime(),rd:!!r.read_at,im:d?null:(r.image_url||null)};});
+ dms=(data||[]).filter(r=>!hiddenIds.has(String(r.id))).slice().reverse().map(r=>{const d=typeof r.body==='string'&&r.body.indexOf(DEL_PREFIX)===0,v=d?null:parseVoice(r.body);return {id:r.id,f:r.sender_id,to:r.recipient_id,x:(v||d)?'':String(r.body||'').replace(/^🛒order\|\d+\|/,''),ord:(v||d)?'':((String(r.body||'').match(/^🛒order\|(\d+)\|/)||[])[1]||''),v:v,d:d,t:new Date(r.created_at).getTime(),rd:!!r.read_at,im:d?null:(r.image_url||null)};});
  await ensureProfiles(dms.map(x=>x.f===uid?x.to:x.f));
  if(dmLoaded&&unreadAll()>before&&typeof notifOn!=='undefined'&&notifOn)note(trStr('Жаңа хабарлама',currentLang));
  dmLoaded=true;dmBadge();
@@ -2734,7 +2753,7 @@ window.renderDM=function(sc){const l=$('dm-list'),u=userById(dmWith);if(!l||!u||
  const list=dms.filter(x=>(x.f===uid&&x.to===dmWith)||(x.f===dmWith&&x.to===uid));let last='';
  const av=id=>'<span class="shrink-0">'+avh(userById(id)||{name:'?'},'w-7 h-7')+'</span>';
  l.innerHTML=list.length?list.map(x=>{const d=dayLbl(x.t),sep=d!==last?(last=d,`<div class="text-center my-2"><span class="text-[10px] px-2.5 py-0.5 rounded-full shadow-sm" style="background:rgba(255,255,255,.85);color:#f97316">${esc(d)}</span></div>`):'';const mine=x.f===uid;
-  return sep+`<div class="flex items-end gap-1.5 ${mine?'justify-end':'justify-start'}">${mine?'':av(x.f)}<div data-mid="${esc(String(x.id))}" class="dm-msg max-w-[72%] px-3 py-1.5 text-[13px] break-words rounded-2xl shadow-sm" style="${mine?'background:#f97316;color:#fff;border-bottom-right-radius:4px':'background:#fff;color:#1f2937;border:1px solid #fde68a;border-bottom-left-radius:4px'}">${x.im?'<img src="'+esc(x.im)+'" class="rounded-lg mb-1 max-h-60 w-full object-cover cursor-pointer" onclick="window.open(this.src)" alt="">':''}${x.d?'<i style="opacity:.75">🚫 Хабарлама өшірілді</i>':''}${x.v?voiceHTML(x.v,x.id):''}${x.x?nl(x.x):''}<div class="text-[9px] text-right mt-0.5" style="opacity:.7">${hm(x.t)}${mine?(x.rd?' ✓✓':' ✓'):''}</div></div>${mine?av(x.f):''}</div>`;}).join(''):'<p class="text-center text-xs py-10" style="color:#f97316">Хабарлама жазып, әңгіме бастаңыз</p>';
+  return sep+`<div class="flex items-end gap-1.5 ${mine?'justify-end':'justify-start'}">${mine?'':av(x.f)}<div data-mid="${esc(String(x.id))}" data-ord="${esc(x.ord||'')}" class="dm-msg max-w-[72%] px-3 py-1.5 text-[13px] break-words rounded-2xl shadow-sm" style="${mine?'background:#f97316;color:#fff;border-bottom-right-radius:4px':'background:#fff;color:#1f2937;border:1px solid #fde68a;border-bottom-left-radius:4px'}">${x.im?'<img src="'+esc(x.im)+'" class="rounded-lg mb-1 max-h-60 w-full object-cover cursor-pointer" onclick="window.open(this.src)" alt="">':''}${x.d?'<i style="opacity:.75">🚫 Хабарлама өшірілді</i>':''}${x.v?voiceHTML(x.v,x.id):''}${x.x?nl(x.x):''}<div class="text-[9px] text-right mt-0.5" style="opacity:.7">${hm(x.t)}${mine?(x.rd?' ✓✓':' ✓'):''}</div></div>${mine?av(x.f):''}</div>`;}).join(''):'<p class="text-center text-xs py-10" style="color:#f97316">Хабарлама жазып, әңгіме бастаңыз</p>';
  if(dms.some(x=>x.f===dmWith&&x.to===uid&&!x.rd)){dms.forEach(x=>{if(x.f===dmWith&&x.to===uid)x.rd=true;});sb.rpc('mark_dm_read',{other:dmWith}).then(()=>{});dmBadge();}
  if(sc)requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}));};
 window.openInbox=async function(){if(!currentUser||!uid)return;await loadDMs();switchTab('inbox');};
@@ -5399,7 +5418,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.kg-dec');
  document.querySelectorAll('.kg-dec').forEach(x=>x.disabled=true);
  const {error}=await sb.rpc('seller_decide_order',{p_order_id:Number(b.dataset.o),p_accept:acc});
  if(error){console.error(error);alert(/out_of_stock/.test(error.message)?'Қоймада жоқ':'Қате: '+error.message);}
- else note(acc?'Тапсырыс қабылданды, қор азайды':'Тапсырыс қабылданбады');
+ else{note(acc?'Тапсырыс қабылданды, қор азайды':'Тапсырыс қабылданбады');
+  try{const o=b.dataset.o,row=mine.find(x=>String(x.order_id)===o),to=b.dataset.b||(row&&row.buyer_id),sid=await uidP();ordSt[o]=acc?'confirmed':'rejected';
+   if(to&&sid)await sb.from('direct_messages').insert({sender_id:sid,recipient_id:to,body:acc?'✅ '+T('Тапсырысыңыз расталды: сатушы ақшаның түскенін растады.','Заказ подтверждён: продавец подтвердил получение денег.','Order confirmed: the seller confirmed the payment.'):'❌ '+T('Тапсырыс расталмады: ақша түскен жоқ. Сатушымен сөйлесіңіз.','Заказ не подтверждён: деньги не поступили. Напишите продавцу.','Order not confirmed: the money has not arrived. Please message the seller.')});}catch(_){}
+  try{pendingCards();}catch(_){}}
  try{await window.loadProducts();}catch(_){}loadMine();});
 const _rs=renderSeller;renderSeller=function(){_rs.apply(this,arguments);payForm();paintSeller();};
 
@@ -5418,11 +5440,11 @@ const nm=id=>{const p=pr[id];return p?(((p.name||'')+' '+(p.surname||'')).trim()
 const rl=id=>pr[id]&&pr[id].role==='seller'?T('Сатушы','Продавец','Seller'):pr[id]&&pr[id].role==='courier'?T('Доставщик','Доставщик','Courier'):T('Сатып алушы','Покупатель','Buyer');
 const rc=id=>pr[id]&&pr[id].role==='seller'?'#fbbf24':pr[id]&&pr[id].role==='courier'?'#86efac':'#93c5fd';
 const ar={};
-const pv=m=>{const b=m.body||'';return b.indexOf('🎤voice|')===0?'🎤':b.indexOf('🚫deleted|')===0?'🚫':b.replace(/\n/g,' ');};
+const pv=m=>{const b=m.body||'';return b.indexOf('🎤voice|')===0?'🎤':b.indexOf('🚫deleted|')===0?'🚫':b.replace(/^🛒order\|\d+\|/,'').replace(/\n/g,' ');};
 const txt=m=>{const b=m.body||'';
  if(b.indexOf('🎤voice|')===0){const p=b.split('|'),u=p.slice(2).join('|');return '🎤 '+esc(p[1])+'s<br><audio controls preload="none" src="'+esc(u)+'" style="max-width:100%;height:34px"></audio>';}
  if(b.indexOf('🚫deleted|')===0){const o=ar[m.id];return '<i style="color:#f87171">🚫 '+T('өшірілген хабарлама','удалённое сообщение','deleted message')+'</i>'+(o?'<br>'+(o.image_url?'<img src="'+esc(o.image_url)+'" style="max-height:160px;border-radius:8px;margin:4px 0" alt=""><br>':'')+txt({body:o.body}):'');}
- return esc(b).replace(/\n/g,'<br>');};
+ return esc(b.replace(/^🛒order\|\d+\|/,'')).replace(/\n/g,'<br>');};
 async function loadConv(){
  const {data,error}=await sb.from('direct_messages').select('id,sender_id,recipient_id,body,created_at,image_url').order('created_at',{ascending:false}).limit(3000);
  if(error){console.error(error);pg.innerHTML='<div class="sp-empty">'+esc(error.message)+'<br>SQL: dm_support_read</div>';return;}
@@ -5484,14 +5506,30 @@ async function showBank(){
 function qty(){const c=currentSelectedProduct,e=$('kg-qty');if(!c||!e)return 1;return Math.max(1,Math.min(parseInt(e.value)||1,c.stock||1));}
 async function notifySellers(ids){try{const b=await uidP(),by={};
  ids.forEach(id=>{const p=customProducts.find(x=>x.id===id);if(!p||!p.sellerUid)return;const s=(by[p.sellerUid]=by[p.sellerUid]||{});const e=(s[id]=s[id]||{n:p.name_kk,c:0,p:Number(p.price_kzt!=null?p.price_kzt:p.priceUSD*RATES.KZT)});e.c++;});
- for(const u of Object.keys(by)){const l=Object.values(by[u]),tot=l.reduce((a,e)=>a+e.c*e.p,0);
-  await sb.from('direct_messages').insert({sender_id:b,recipient_id:u,body:'🛒 '+T('Жаңа тапсырыс','Новый заказ','New order')+':\n'+l.map(e=>e.n+' × '+e.c+' '+T('шт','шт.','pcs')).join('\n')+'\n'+T('Сома','Сумма','Total')+': '+Math.round(tot).toLocaleString('ru-RU')+' ₸ ('+BK[window.__bank||'kaspi']+')\n'+T('Аударым түссе, төменде «Растау» басыңыз.','Если деньги пришли, нажмите «Подтвердить» ниже.','If the money arrived, tap Confirm below.')});}
+ /* әр сатушыға тиесілі соңғы тапсырыс нөмірі: хабарлама ішіндегі «Растау» батырмасы осыған байланады */
+ const last={};try{const r=await sb.from('order_items').select('order_id,seller_id').eq('buyer_id',b).order('id',{ascending:false}).limit(80);(r.data||[]).forEach(x=>{const n=Number(x.order_id);if(!last[x.seller_id]||n>last[x.seller_id])last[x.seller_id]=n;});}catch(e){}
+ for(const u of Object.keys(by)){const l=Object.values(by[u]),tot=l.reduce((a,e)=>a+e.c*e.p,0),mk=last[u]?'🛒order|'+last[u]+'|':'';
+  await sb.from('direct_messages').insert({sender_id:b,recipient_id:u,body:mk+'🛒 '+T('Жаңа тапсырыс','Новый заказ','New order')+':\n'+l.map(e=>e.n+' × '+e.c+' '+T('шт','шт.','pcs')).join('\n')+'\n'+T('Сома','Сумма','Total')+': '+Math.round(tot).toLocaleString('ru-RU')+' ₸ ('+BK[window.__bank||'kaspi']+')\n'+T('Аударым түссе, төмендегі «Растау» батырмасын басыңыз.','Если деньги пришли, нажмите «Подтвердить» ниже.','If the money arrived, tap Confirm below.')});}
 }catch(e){console.warn(e);}}
 let withId=null;
-function pendingCards(){const l=$('dm-list');if(!l||!withId||!isSeller())return;l.querySelectorAll('.kg-dm-ord').forEach(x=>x.remove());
- const g={};mine.filter(x=>x.status==='pending'&&x.buyer_id===withId).forEach(x=>(g[x.order_id]=g[x.order_id]||[]).push(x));
+const ordSt={};let ordBusy=0;
+function pendingCards(){const l=$('dm-list');if(!l)return;l.querySelectorAll('.kg-dm-ord,.kg-ord-act').forEach(x=>x.remove());
+ const seen={};
+ /* 1) хабарламаның өзіндегі тапсырыс картасы: екі жаққа да көрінеді, батырма тек сатушыға */
+ [...l.querySelectorAll('.dm-msg[data-ord]')].filter(x=>x.dataset.ord).forEach(b=>{const o=b.dataset.ord;seen[o]=1;
+  const st=ordSt[o],inc=!!(b.parentElement&&b.parentElement.classList.contains('justify-start')),a=document.createElement('div');a.className='kg-ord-act';a.style.cssText='margin-top:6px;font-size:12px';
+  if(st==='pending'&&inc&&isSeller())a.innerHTML='<div class="flex gap-2"><button type="button" class="kg-dec flex-1 py-2 rounded-xl bg-green-600 text-white font-bold" data-o="'+o+'" data-a="1" data-b="'+esc(withId||'')+'">✅ '+T('Растау','Подтвердить','Confirm')+'</button><button type="button" class="kg-dec flex-1 py-2 rounded-xl bg-red-100 text-red-700 font-bold" data-o="'+o+'" data-a="0" data-b="'+esc(withId||'')+'">❌ '+T('Растамау','Отклонить','Reject')+'</button></div>';
+  else if(st){const m=LB[st];if(m)a.innerHTML='<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:#fff;font-weight:800;color:'+m[1]+'">'+m[0]+'</span>';}
+  if(a.innerHTML)b.insertBefore(a,b.lastElementChild);});
+ const need=Object.keys(seen);
+ if(need.length&&Date.now()-ordBusy>2500){ordBusy=Date.now();
+  sb.from('order_items').select('order_id,status').in('order_id',need.map(Number)).then(r=>{if(r.error||!r.data)return;const g={};let ch=false;r.data.forEach(x=>{(g[x.order_id]=g[x.order_id]||[]).push(x.status||'confirmed');});
+   Object.keys(g).forEach(o=>{const v=g[o],s2=v.indexOf('pending')>-1?'pending':(v.indexOf('confirmed')>-1?'confirmed':'rejected');if(ordSt[o]!==s2){ordSt[o]=s2;ch=true;}});if(ch)pendingCards();});}
+ /* 2) қор: хабарламасы жоқ (ескі) күтіп тұрған тапсырыстар төменде карточка болып шығады */
+ if(!withId||!isSeller())return;
+ const g={};mine.filter(x=>x.status==='pending'&&x.buyer_id===withId&&!seen[x.order_id]).forEach(x=>(g[x.order_id]=g[x.order_id]||[]).push(x));
  Object.keys(g).forEach(o=>{const r=g[o],d=document.createElement('div');d.className='kg-dm-ord';d.style.cssText='background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;padding:10px;margin:10px 0;font-size:12px;color:#f97316';
-  d.innerHTML='<b>🛒 '+T('Төлем растау керек','Нужно подтвердить оплату','Payment to confirm')+'</b><br>'+r.map(i=>esc(i.name_kk)+' — '+fmt(Number(i.price_usd))).join('<br>')+'<div class="flex gap-2 mt-2"><button type="button" class="kg-dec flex-1 py-2 rounded-xl bg-green-600 text-white font-bold" data-o="'+o+'" data-a="1">✅ '+T('Растау','Подтвердить','Confirm')+'</button><button type="button" class="kg-dec flex-1 py-2 rounded-xl bg-red-100 text-red-700 font-bold" data-o="'+o+'" data-a="0">❌ '+T('Растамау','Отклонить','Reject')+'</button></div>';l.appendChild(d);});}
+  d.innerHTML='<b>🛒 '+T('Төлем растау керек','Нужно подтвердить оплату','Payment to confirm')+'</b><br>'+r.map(i=>esc(i.name_kk)+' — '+fmt(Number(i.price_usd))).join('<br>')+'<div class="flex gap-2 mt-2"><button type="button" class="kg-dec flex-1 py-2 rounded-xl bg-green-600 text-white font-bold" data-o="'+o+'" data-a="1" data-b="'+esc(withId)+'">✅ '+T('Растау','Подтвердить','Confirm')+'</button><button type="button" class="kg-dec flex-1 py-2 rounded-xl bg-red-100 text-red-700 font-bold" data-o="'+o+'" data-a="0" data-b="'+esc(withId)+'">❌ '+T('Растамау','Отклонить','Reject')+'</button></div>';l.appendChild(d);});}
 const _od=window.openDM;window.openDM=function(id){withId=id;if(isSeller())loadMine().then(pendingCards);return _od.apply(this,arguments);};
 const _rd=window.renderDM;window.renderDM=function(){const r=_rd.apply(this,arguments);try{pendingCards();}catch(e){}return r;};
 /* навигация: сатушыда Себет пен Таңдаулы орнына «Доходы» */
