@@ -230,20 +230,17 @@ body.support-mode .sup-tabs{display:none!important}
 /* ===== /AUTO-RESPONSIVE ===== */
 </style>
 <style id="kg-glass-style">
-/* профиль: ава + Тапсырыстар / Қолдау қызметі / Мекенжай / Тақырып бір шыны панельде */
-#profile-glass{position:relative;border-radius:24px;padding:6px 6px 10px;border:1px solid rgba(255,255,255,.16);
+/* профиль: ава тұратын қара мөлдір (тақырып ауысқанда ақ мөлдір) шыны фон */
+#profile-glass{position:relative;border-radius:24px;padding:6px;border:1px solid rgba(255,255,255,.16);
  background:rgba(17,24,39,.55);color:#fff;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
  box-shadow:0 10px 30px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.12);transition:background .25s,border-color .25s,color .25s}
 body.dark #profile-glass{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.85);color:#111827;
  box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.9)}
-#profile-glass #profile-top-box,#profile-glass #profile-actions-box{background:none!important;background-color:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
-#profile-glass #profile-top-box{padding-bottom:10px!important;color:inherit}
-#profile-glass #profile-actions-box{padding-top:4px!important}
-#profile-glass #lbl-prof-settings{color:#9ca3af!important}
-#profile-glass .text-gray-700{color:#e5e7eb!important}
-body.dark #profile-glass #lbl-prof-settings{color:#4b5563!important}
-body.dark #profile-glass .text-gray-700{color:#1f2937!important}
+#profile-glass #profile-top-box{background:none!important;background-color:transparent!important;border:0!important;box-shadow:none!important;color:inherit}
 body.dark #profile-glass #profile-role-badge{background:rgba(17,24,39,.78)!important}
+/* Тапсырыстар / Қолдау қызметі / Мекенжай / Тақырып: бөлек ақ карточка */
+#profile-actions-box{background:#fff!important;color:#374151!important;border:1px solid #e5e7eb!important}
+#profile-actions-box .text-gray-700{color:#374151!important}
 </style>
 </head>
 <script>window.__t0=Date.now();</script><body id="body-root" class="bg-gray-100 text-gray-800 font-sans pb-28 min-h-screen transition-colors duration-200">
@@ -830,7 +827,6 @@ body.dark #profile-glass #profile-role-badge{background:rgba(17,24,39,.78)!impor
                 <div id="profile-glass">
                 <!-- Баптаулар фоны -->
                 <div id="profile-top-box" class="bg-gray-900 text-white rounded-2xl p-5 text-center relative shadow-md transition-colors duration-200">
-                    <h2 class="text-xs font-bold tracking-widest uppercase text-gray-400 mb-3" id="lbl-prof-settings">Баптаулар</h2>
                     
                     <div class="relative w-20 h-20 mx-auto">
                         <div id="profile-avatar-container" onclick="openAvatarViewer()" class="w-20 h-20 rounded-full border-2 border-gray-700 shadow-md flex items-center justify-center text-white text-3xl font-black bg-orange-500 overflow-hidden cursor-pointer hover:opacity-95 transition">
@@ -842,6 +838,8 @@ body.dark #profile-glass #profile-role-badge{background:rgba(17,24,39,.78)!impor
 
                     <div id="profile-role-badge" class="inline-block text-green-400 font-bold text-xs mt-3 bg-green-950/60 px-3 py-1 rounded-full border border-green-800">Сатып алушы</div>
                 </div>
+
+                </div><!-- /profile-glass -->
 
                 <!-- Заказы, Поддержка, Адрес, Тема -->
                 <div id="profile-actions-box" class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
@@ -864,8 +862,6 @@ body.dark #profile-glass #profile-role-badge{background:rgba(17,24,39,.78)!impor
                         </button>
                     </div>
                 </div>
-
-                </div><!-- /profile-glass -->
 
                 <!-- Хабарламалар және Тілдер -->
                 <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm space-y-3 text-xs">
