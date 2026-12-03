@@ -357,6 +357,89 @@ body.dark #profile-name-line b,body.dark #profile-name-line span{text-shadow:0 1
  .kgpd-title{font-size:36px}
 }
 </style>
+<style id="kg-dark-style">
+/* ===== Қараңғы тема: тұңғиық көк + алтын (суреттегі стиль). Ақ тема өзгермейді ===== */
+body.dark{--d-bg:#0a1222;--d-card:#101a2e;--d-card2:#0d1626;--d-line:#1e2b45;--d-gold:#e8b04a;--d-gold2:#f2c46d;--d-ink:#e8edf5;--d-mut:#94a3b8;--d-on-gold:#1a1306}
+body.dark,body.dark#body-root{background:var(--d-bg)!important;color:var(--d-ink)}
+body.dark .bg-white,body.dark .bg-gray-50,body.dark .bg-gray-100,body.dark .bg-gray-200{background-color:var(--d-card)!important;color:var(--d-ink)}
+body.dark .bg-gray-50,body.dark .bg-gray-100{background-color:var(--d-card2)!important}
+body.dark .bg-white\/90{background-color:rgba(16,26,46,.9)!important}
+body.dark .text-gray-900,body.dark .text-gray-800,body.dark .text-gray-700,body.dark .text-black{color:var(--d-ink)!important}
+body.dark .text-gray-600{color:#cbd5e1!important}
+body.dark .text-gray-500,body.dark .text-gray-400{color:var(--d-mut)!important}
+body.dark .border,body.dark .border-t,body.dark .border-b,body.dark .border-l,body.dark .border-r,body.dark .border-gray-100,body.dark .border-gray-200,body.dark .border-gray-300,body.dark .divide-y>*{border-color:var(--d-line)!important}
+body.dark .shadow,body.dark .shadow-sm,body.dark .shadow-md,body.dark .shadow-lg,body.dark .shadow-xl{box-shadow:0 6px 20px rgba(0,0,0,.35)!important}
+/* алтын акцент (қызғылт сары орнына) */
+body.dark .text-orange-400,body.dark .text-orange-500,body.dark .text-orange-600,body.dark .text-amber-600{color:var(--d-gold)!important}
+body.dark .bg-orange-500,body.dark .bg-orange-600,body.dark .bg-amber-500{background:linear-gradient(135deg,var(--d-gold2),var(--d-gold))!important;color:var(--d-on-gold)!important;border-color:transparent!important}
+body.dark .bg-orange-500 *,body.dark .bg-orange-600 *{color:inherit}
+body.dark .hover\:bg-orange-600:hover{background:var(--d-gold2)!important}
+body.dark .bg-orange-50,body.dark .bg-amber-50,body.dark .bg-amber-100,body.dark .bg-orange-100,body.dark .bg-yellow-50{background-color:rgba(232,176,74,.10)!important;color:var(--d-ink)!important}
+body.dark .border-orange-200,body.dark .border-orange-300,body.dark .border-amber-200,body.dark .border-amber-300{border-color:rgba(232,176,74,.35)!important}
+body.dark .from-orange-500,body.dark .to-orange-600{--tw-gradient-from:#b8862e;--tw-gradient-to:#e8b04a}
+/* шапка, төменгі меню */
+body.dark header.sticky,body.dark body>nav.fixed,body.dark nav.fixed{background:#0b1426!important;border-color:var(--d-line)!important}
+body.dark .nav-btn{color:var(--d-mut)!important}
+body.dark .nav-btn.active{color:var(--d-gold)!important;background:rgba(232,176,74,.12)}
+body.dark .nav-btn.active::before{background:var(--d-gold)}
+/* енгізу өрістері */
+body.dark input,body.dark select,body.dark textarea{background-color:#0c1628!important;color:var(--d-ink)!important;border-color:var(--d-line)!important}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#64748b}
+body.dark input:focus,body.dark select:focus,body.dark textarea:focus{border-color:var(--d-gold)!important;outline-color:var(--d-gold)}
+/* басты бет карточкалары */
+body.dark .kgc,body.dark .product-card{background:var(--d-card)!important;border-color:var(--d-line)!important;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+body.dark .kgc-name,body.dark .kgc-price b{color:var(--d-ink)!important}
+body.dark .kgc-price small{color:var(--d-mut)!important}
+body.dark .kgc-img{background:#0c1628!important}
+body.dark .kgc-cart{background:linear-gradient(135deg,var(--d-gold2),var(--d-gold))!important;color:var(--d-on-gold)!important;box-shadow:0 3px 10px rgba(232,176,74,.3)!important}
+body.dark .kgc-heart{background:rgba(10,18,34,.8)!important}
+body.dark .imgbox{background:#0c1628}
+/* профиль карточкалары */
+body.dark #profile-actions-box{background:var(--d-card)!important;color:var(--d-ink)!important;border-color:var(--d-line)!important}
+body.dark #profile-actions-box .text-gray-700{color:var(--d-ink)!important}
+body.dark .kg-pcol>.bg-white{border-color:var(--d-line)!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
+body.dark #republic-list button.sel{border-color:var(--d-gold);background:rgba(232,176,74,.12)}
+/* өнім беті */
+body.dark #modal-product-detail{background:var(--d-bg);color:var(--d-ink)}
+body.dark .kgpd-head{background:rgba(11,20,38,.96);border-color:var(--d-line)}
+body.dark .kgpd-hn{background:linear-gradient(135deg,var(--d-gold2),var(--d-gold));-webkit-background-clip:text;background-clip:text}
+body.dark .kgpd-cartbtn{background:rgba(232,176,74,.1);border-color:rgba(232,176,74,.4);color:var(--d-gold)}
+body.dark .kgpd-cartbtn span{background:var(--d-gold);color:var(--d-on-gold)}
+body.dark .kgpd-crumb,body.dark .kgpd-crumb a{color:var(--d-mut)}
+body.dark .kgpd-crumb b,body.dark .kgpd-eyebrow,body.dark .kgpd-tab.on{color:var(--d-gold)}
+body.dark .kgpd-tab.on::after{background:var(--d-gold)}
+body.dark .kgpd-tab{color:var(--d-mut)}
+body.dark .kgpd-tab.on{color:var(--d-gold)}
+body.dark #modal-product-detail #detail-imgbox{border-color:var(--d-line);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+body.dark .kgpd-title,body.dark .kgpd-panel h2,body.dark .kgpd-relsec h2,body.dark .kgpd-sinfo b,body.dark .kgpd-trust b,body.dark .kgpd-rc .tx b,body.dark .kgpd-rating b{color:var(--d-ink)}
+body.dark .kgpd-rating,body.dark .kgpd-short,body.dark .kgpd-panel,body.dark .kgpd-trust div,body.dark .kgpd-sinfo small{color:#a9b6c9}
+body.dark .kgpd-price-row{background:linear-gradient(135deg,#121d33,#16223a);border-color:rgba(232,176,74,.3)}
+body.dark .kgpd-price,body.dark .kgpd-rc .tx strong{color:var(--d-gold)}
+body.dark #modal-product-detail .kgpd-stock{color:var(--d-gold)!important;background:rgba(232,176,74,.08);border-color:rgba(232,176,74,.35)}
+body.dark #modal-product-detail .kgpd-stock::before{background:var(--d-gold)}
+body.dark #modal-product-detail .kgpd-stock.out{color:#f87171!important;background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.35)}
+body.dark #modal-product-detail .kgpd-stock.out::before{background:#f87171}
+body.dark .kgpd-trust div,body.dark .kgpd-seller,body.dark .kgpd-rc{background:var(--d-card);border-color:var(--d-line);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+body.dark .kgpd-trust i{color:var(--d-gold)}
+body.dark .kgpd-av,body.dark .kgpd-mark{background:linear-gradient(135deg,var(--d-gold2),var(--d-gold));color:var(--d-on-gold);box-shadow:none}
+body.dark .kgpd-slink,body.dark .kgpd-addrev{background:rgba(232,176,74,.1);border-color:rgba(232,176,74,.4);color:var(--d-gold)}
+body.dark .kgpd-tabs{border-color:var(--d-line)}
+body.dark .kgpd-rc .im{background:#0c1628}
+body.dark .kgpd-revlist>div{background:var(--d-card)!important;border-color:var(--d-line)!important;color:var(--d-ink)}
+body.dark #kgpd-bar .kgpd-b-cart{background:var(--d-card);color:var(--d-gold);border-color:var(--d-gold);box-shadow:0 10px 24px rgba(0,0,0,.5)}
+body.dark #kgpd-bar .kgpd-b-buy{background:linear-gradient(135deg,var(--d-gold2),var(--d-gold));color:var(--d-on-gold);box-shadow:0 10px 24px rgba(232,176,74,.35)}
+
+/* ===== Профиль: ава мен фон кішірейтілді ===== */
+#profile-top-box>.relative{width:72px!important;height:72px!important}
+#profile-avatar-container{width:72px!important;height:72px!important;font-size:26px!important;border-width:2px!important}
+#camera-btn-element{width:24px!important;height:24px!important;font-size:10px!important}
+#profile-glass{padding:4px!important;border-radius:18px!important;clip-path:inset(0 round 18px)}
+#profile-glass #profile-top-box{padding-top:18px!important;padding-bottom:14px!important}
+#profile-flag-bg{inset:-10px!important}
+#profile-name-line{margin-top:8px!important}
+#profile-name-line b{font-size:15px!important}
+#profile-name-line span{font-size:11px!important}
+</style>
 </head>
 <script>window.__t0=Date.now();</script><body id="body-root" class="bg-gray-100 text-gray-800 font-sans pb-28 min-h-screen transition-colors duration-200">
 <div id="kg-splash">
