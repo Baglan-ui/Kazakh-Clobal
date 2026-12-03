@@ -891,6 +891,7 @@ body.dark #kgpd-bar .kgpd-b-buy{background:linear-gradient(135deg,var(--d-gold2)
                 <button type="submit" id="btn-s-submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-xs shadow">Растау</button>
                 <button type="button" onclick="switchAuthView('role-select')" id="lbl-s-back" class="w-full text-center text-xs text-gray-500 font-bold hover:underline">Артқа қайту</button>
             </form>
+            <div id="kg-copyright-auth" class="text-center text-[11px] text-gray-400 font-semibold pt-1 select-none">© Амалханұлы Бағлан</div>
         </div>
     </div>
 
@@ -1139,7 +1140,7 @@ body.dark #kgpd-bar .kgpd-b-buy{background:linear-gradient(135deg,var(--d-gold2)
                             <span id="lbl-btn-partners">Серіктестер</span>
                             <i class="fa-solid fa-chevron-right text-gray-400"></i>
                         </button>
-                        <button onclick="openTariffsModal()" class="w-full flex items-center justify-between p-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl font-bold text-gray-700 transition border">
+                        <button id="btn-tariffs-profile" onclick="openTariffsModal()" class="hidden w-full flex items-center justify-between p-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl font-bold text-gray-700 transition border">
                             <span id="lbl-btn-tariffs">Тарифтер</span>
                             <i class="fa-solid fa-chevron-right text-gray-400"></i>
                         </button>
@@ -2771,8 +2772,9 @@ const aliasEmail=id=>{const s=String(id||'').trim().toLowerCase();return /^[^\s@
 function buildUser(au){const m=au.user_metadata||{};let prev=null;try{prev=JSON.parse(localStorage.getItem('otanic_user'));}catch(e){}
  const u={role:m.role==='seller'?'Сатушы':m.role==='courier'?'Доставщик':'Сатып алушы',name:m.name||'',surname:m.surname||'',nickname:m.nickname||m.name||'',phone:m.phone||'',email:m.app_email||au.email,gender:m.gender||'',address:m.address||'',avatar:null,salt:au.id,authId:au.id};
  let sa=null;try{sa=localStorage.getItem('otanic_avatar_'+au.id);}catch(e){}
- u.avatar=sa||null;
- const rr=(prev&&prev.salt===au.id)?Object.assign(u,prev,{avatar:prev.avatar||sa||null}):u;if(m.birth){rr.birth=m.birth;rr.birthLocked=true;}return rr;}
+ let pend=false;try{pend=(Date.now()-Number(localStorage.getItem('otanic_avatar_pending_'+au.id)||0))<600000;}catch(e){}
+ const srvAv=pend?null:(m.avatar_url||null);u.avatar=srvAv||sa||null;
+ const rr=(prev&&prev.salt===au.id)?Object.assign(u,prev,{avatar:srvAv||prev.avatar||sa||null}):u;if(m.birth){rr.birth=m.birth;rr.birthLocked=true;}return rr;}
 function applySession(sess){if(!sess||!sess.user)return false;
  currentUser=buildUser(sess.user);
  try{localStorage.setItem('otanic_user',JSON.stringify(currentUser));}catch(e){}
@@ -2799,24 +2801,16 @@ const KICK_MSG='Аккаунтқа басқа құрылғыдан кірілд�
 const minAge=role=>role==='seller'?17:16;
 const ageMsg=role=>role==='seller'?'Сатушы болу үшін кемінде 17 жаста болуыңыз керек':'Сайтқа кіру үшін кемінде 16 жаста болуыңыз керек';
 const tooYoung=m=>{const bi=m.birth||kgBirthFromIin(m.iin);if(!bi)return false;const a=kgAge(bi);return a!==null&&a<minAge(m.role);};
-async function claimDevice(){
- try{const {error}=await sb.auth.updateUser({data:{dev_id:myDev,dev_seen:Date.now()}});if(error)throw error;
-  const r=await sb.auth.getUser();const m=(r.data&&r.data.user&&r.data.user.user_metadata)||{};return m.dev_id===myDev;}
- catch(e){console.warn(e);return true;}}
-/* '' = кіруге болады, әйтпесе қате мәтіні */
+/* бір құрылғы шектеуі алынды: аккаунтқа кез келген құрылғыдан, бірнеше құрылғыдан бір мезгілде кіруге болады */
 async function gateUser(user){const m=(user&&user.user_metadata)||{};
  if(tooYoung(m))return ageMsg(m.role);
- if(m.dev_id===myDev)return '';
- if(m.dev_id&&Date.now()-(+m.dev_seen||0)<STALE_MS)return BUSY_MSG;
- return (await claimDevice())?'':BUSY_MSG;}
+ return '';}
 async function kick(msg){stopHB();try{sessionStorage.setItem('kg_notice',msg);}catch(e){}
  currentUser=null;try{localStorage.removeItem('otanic_user');}catch(e){}
  try{await sb.auth.signOut({scope:'local'});}catch(e){}location.reload();}
 async function beat(){if(!currentUser)return;
  try{const r=await sb.auth.getUser();const u=r.data&&r.data.user;if(r.error||!u)return;const m=u.user_metadata||{};
-  if(m.dev_id&&m.dev_id!==myDev){kick(KICK_MSG);return;}
-  if(tooYoung(m)){kick(ageMsg(m.role));return;}
-  await sb.auth.updateUser({data:{dev_id:myDev,dev_seen:Date.now()}});}catch(e){}}
+  if(tooYoung(m)){kick(ageMsg(m.role));return;}}catch(e){}}
 function stopHB(){if(hbTimer){clearInterval(hbTimer);hbTimer=null;}}
 function startHB(){stopHB();hbTimer=setInterval(beat,HB_MS);}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)beat();});
@@ -2843,7 +2837,7 @@ window.handleLoginSubmit=async function(e){e.preventDefault();const eb=$('login-
   applySession(data.session);startHB();switchTab('home');
  }catch(err){console.error(err);showError(eb,'Қате пайда болды, қайта көріңіз.');}};
 
-window.handleLogout=async function(){try{stopHB();await sb.auth.updateUser({data:{dev_id:null,dev_seen:0}});}catch(e){}try{await sb.auth.signOut();}catch(e){}
+window.handleLogout=async function(){try{stopHB();}catch(e){}try{await sb.auth.signOut();}catch(e){}
  currentUser=null;localStorage.removeItem('otanic_user');location.reload();};
 
 /* password reset: real email link instead of the fake "1234" code */
@@ -2871,7 +2865,7 @@ sb.auth.onAuthStateChange((ev)=>{
   let usr=data.session.user;try{const r=await sb.auth.getUser();if(r.data&&r.data.user)usr=r.data.user;}catch(e){}
   const g=await gateUser(usr);
   if(g){currentUser=null;try{localStorage.removeItem('otanic_user');}catch(e){}try{await sb.auth.signOut({scope:'local'});}catch(e){}openAuthGuard();showError($('login-error-msg'),g);}
-  else{applySession(data.session);startHB();}
+  else{applySession({user:usr});startHB();}
  }
  else{currentUser=null;localStorage.removeItem('otanic_user');openAuthGuard();
   try{const n=sessionStorage.getItem('kg_notice');if(n){sessionStorage.removeItem('kg_notice');showError($('login-error-msg'),n);}}catch(e){}}
@@ -2989,7 +2983,9 @@ async function syncUser(){
   let {data,error}=await sb.from('profiles').select('id,role,name,surname,nickname,avatar_url').eq('id',uid).maybeSingle();
   if(error)throw error;
   if(!data){const m=session.user.user_metadata||{};const ins=await sb.from('profiles').insert({id:uid,role:m.role==='seller'?'seller':m.role==='courier'?'courier':'buyer',name:m.name||null,surname:m.surname||null,nickname:m.nickname||m.name||String(session.user.email||'').split('@')[0]}).select('id,role,name,surname,nickname,avatar_url').maybeSingle();if(ins.error)console.error('profile heal',ins.error);else data=ins.data;}
-  if(data){prof[uid]=data;if(currentUser&&data.avatar_url&&!currentUser.avatar){currentUser.avatar=data.avatar_url;try{localStorage.setItem('otanic_avatar_'+uid,data.avatar_url);}catch(e){}}
+  if(data){prof[uid]=data;if(currentUser){let pend=false,mu=null;try{pend=(Date.now()-Number(localStorage.getItem('otanic_avatar_pending_'+uid)||0))<600000;}catch(e){}try{const gu=await sb.auth.getUser();mu=gu.data&&gu.data.user&&gu.data.user.user_metadata;}catch(e){}
+   const su=(mu&&mu.avatar_url)||data.avatar_url||'';
+   if(su&&!pend&&currentUser.avatar!==su){currentUser.avatar=su;try{localStorage.setItem('otanic_avatar_'+uid,su);localStorage.setItem('otanic_user',JSON.stringify(currentUser));}catch(e){}}}
    if(currentUser){const r=roleLbl(data.role);
     if(currentUser.role!==r){currentUser.role=r;try{localStorage.setItem('otanic_user',JSON.stringify(currentUser));}catch(e){}}
     updateRoleUI();renderProfile();}}
@@ -3417,14 +3413,23 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
   const seen=[];(products||[]).forEach(p=>{const c=p.category;if(c&&p.sellerId!=='system'&&!STD.includes(c)&&c!=='all'&&!seen.includes(c))seen.push(c);});
   seen.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cat-custom px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition '+(c===currentCategory?'bg-orange-500 text-white shadow':'bg-white text-gray-700 border shadow-sm');b.textContent=c;b.addEventListener('click',()=>filterCategory(c));box.appendChild(b);});}
  const _rp2=renderProducts;renderProducts=function(){buildCats();_rp2.apply(this,arguments);};
- /* аватар серверге */
+ /* аватар серверге: storage + профиль + аккаунт метадеректері (кез келген құрылғыда көрінеді) */
  const _ua=uploadAvatar;
  uploadAvatar=async function(){await _ua.apply(this,arguments);
-  try{const a=currentUser&&currentUser.avatar;if(!a||!String(a).startsWith('data:'))return;const sb=window.sb;const {data:{user}}=await sb.auth.getUser();if(!user)return;
+  const a=currentUser&&currentUser.avatar;if(!a||!String(a).startsWith('data:'))return;
+  const pk='otanic_avatar_pending_'+(currentUser.authId||currentUser.salt);
+  try{localStorage.setItem(pk,String(Date.now()));}catch(e){}
+  try{const sb=window.sb;const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('no user');
    const blob=await (await fetch(a)).blob();const path=user.id+'/avatar-'+Date.now()+'.jpg';
    const up=await sb.storage.from('product-images').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
    const url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
-   const r=await sb.rpc('set_my_avatar',{p_url:url});if(r.error)throw r.error;}catch(e){console.error('avatar',e);}};
+   let saved=false;
+   try{const r=await sb.rpc('set_my_avatar',{p_url:url});if(!r.error)saved=true;else console.error('set_my_avatar',r.error);}catch(e){console.error(e);}
+   if(!saved){try{const r2=await sb.from('profiles').update({avatar_url:url}).eq('id',user.id);if(!r2.error)saved=true;else console.error('profiles',r2.error);}catch(e){console.error(e);}}
+   try{const r3=await sb.auth.updateUser({data:{avatar_url:url}});if(!r3.error)saved=true;else console.error('metadata',r3.error);}catch(e){console.error(e);}
+   if(!saved)throw new Error('avatar not saved');
+   try{localStorage.removeItem(pk);}catch(e){}
+  }catch(e){console.error('avatar',e);try{alert('Аватар серверге сақталмады, басқа құрылғыда көрінбеуі мүмкін. Интернетті тексеріп, қайта жүктеп көріңіз.');}catch(_){}}};
  /* Enter = жіберу (компьютерде) */
  const di=$('dm-input');if(di)di.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();sendDM();}});
 })();
@@ -6468,6 +6473,18 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
  const _p=window.kgPaintFlag;
  window.kgPaintFlag=function(){const r=typeof _p==='function'?_p.apply(this,arguments):undefined;try{sync();}catch(e){}return r;};
  [400,1200,2500].forEach(t=>setTimeout(function(){try{sync();}catch(e){}},t));
+})();
+</script>
+<script>
+/* «Тарифтер» батырмасы тек сатушыға (және қолдау қызметіне) көрінеді, сатып алушыға көрінбейді */
+(function(){
+ const can=()=>{try{return (typeof isSeller==='function'&&isSeller())||(typeof isSupportMe==='function'&&isSupportMe());}catch(e){return false;}};
+ function paint(){const b=document.getElementById('btn-tariffs-profile');if(b)b.classList.toggle('hidden',!can());}
+ if(typeof renderProfile==='function'){const _r=renderProfile;renderProfile=function(){const x=_r.apply(this,arguments);try{paint();}catch(e){}return x;};}
+ const _ot=window.openTariffsModal;
+ if(typeof _ot==='function')window.openTariffsModal=function(){if(!can())return;return _ot.apply(this,arguments);};
+ document.addEventListener('visibilitychange',paint);
+ setInterval(paint,1500);paint();
 })();
 </script>
 <script>
