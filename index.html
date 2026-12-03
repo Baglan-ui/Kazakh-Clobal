@@ -440,6 +440,20 @@ body.dark #kgpd-bar .kgpd-b-buy{background:linear-gradient(135deg,var(--d-gold2)
 #profile-name-line b{font-size:15px!important}
 #profile-name-line span{font-size:11px!important}
 </style>
+<style id="kg-flag2-style">
+/* ===== Профиль: аты жасырылды, жалауша шеті бойынша алтын жылтыр, ҚР жалауына алтын ою ===== */
+#profile-name-line{display:none!important}
+@property --kg-ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes kgSpin{to{--kg-ang:360deg}}
+#profile-glass.has-flag::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:2.5px;pointer-events:none;z-index:3;
+ background:conic-gradient(from var(--kg-ang),rgba(232,176,74,.28) 0deg,rgba(232,176,74,.28) 240deg,#f2c46d 285deg,#fff6cf 322deg,#f2c46d 346deg,rgba(232,176,74,.28) 360deg);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+ animation:kgSpin 3.4s linear infinite}
+#kg-kz-orn{display:none;position:absolute;left:0;top:0;bottom:0;width:30px;z-index:2;pointer-events:none;border-right:1px solid rgba(242,196,109,.55);
+ background:linear-gradient(90deg,rgba(0,45,80,.5),rgba(0,45,80,0)),url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2730%27 height=%2752%27 viewBox=%270 0 30 52%27%3E%3Cg fill=%27none%27 stroke=%27%23f2c46d%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M15 3C25 3 27 14 20.5 16C16.5 17.2 15.5 13 18.5 12.5%27/%3E%3Cpath d=%27M15 3C5 3 3 14 9.5 16C13.5 17.2 14.5 13 11.5 12.5%27/%3E%3Cpath d=%27M15 49C25 49 27 38 20.5 36C16.5 34.8 15.5 39 18.5 39.5%27/%3E%3Cpath d=%27M15 49C5 49 3 38 9.5 36C13.5 34.8 14.5 39 11.5 39.5%27/%3E%3C/g%3E%3Cpath d=%27M15 20L20 26L15 32L10 26Z%27 fill=%27%23f2c46d%27/%3E%3Ccircle cx=%2715%27 cy=%2726%27 r=%271.8%27 fill=%27%230a1222%27/%3E%3C/svg%3E") repeat-y center top/30px 52px}
+#profile-glass.kz-orn #kg-kz-orn{display:block}
+</style>
 </head>
 <script>window.__t0=Date.now();</script><body id="body-root" class="bg-gray-100 text-gray-800 font-sans pb-28 min-h-screen transition-colors duration-200">
 <div id="kg-splash">
@@ -6371,6 +6385,22 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
  const _o=openProductDetail;openProductDetail=function(){const r=_o.apply(this,arguments);try{enhance();}catch(e){console.error(e);}return r;};
  const _c=closeProductDetail;closeProductDetail=function(){lastId=null;return _c.apply(this,arguments);};
  const _r=renderProductReviews;renderProductReviews=function(){const r=_r.apply(this,arguments);try{updRevTab();}catch(e){}return r;};
+})();
+</script>
+<script>
+/* профиль: жалауша шеті мен ҚР алтын орнегі */
+(function(){
+ const $=id=>document.getElementById(id);
+ function sync(){
+  const g=$('profile-glass');if(!g)return;
+  const c=typeof currentUser!=='undefined'&&currentUser&&currentUser.republic;
+  g.classList.toggle('has-flag',!!c);
+  g.classList.toggle('kz-orn',c==='KZ');
+  if(!$('kg-kz-orn')){const o=document.createElement('div');o.id='kg-kz-orn';g.appendChild(o);}
+ }
+ const _p=window.kgPaintFlag;
+ window.kgPaintFlag=function(){const r=typeof _p==='function'?_p.apply(this,arguments):undefined;try{sync();}catch(e){}return r;};
+ [400,1200,2500].forEach(t=>setTimeout(function(){try{sync();}catch(e){}},t));
 })();
 </script>
 <script>
