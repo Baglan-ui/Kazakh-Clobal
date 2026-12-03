@@ -265,22 +265,96 @@ body.dark #profile-name-line b,body.dark #profile-name-line span{text-shadow:0 1
  #user-profile>.kg-pcol:first-child{position:sticky;top:12px}
 }
 </style>
-<style id="kg-detail-style">
-/* өнім беті: «Артқа» батырмасы төменірек және үлкен, үнемі көрініп тұрады */
-#modal-product-detail>div:first-child{padding-top:0!important}
-#modal-product-detail>div:first-child>div:first-child{position:sticky;top:0;z-index:6;background:#fff;
- padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:10px;margin-left:-1rem;margin-right:-1rem;padding-left:1rem;padding-right:1rem;
- align-items:center;box-shadow:0 1px 0 #e5e7eb}
-#modal-product-detail>div:first-child>div:first-child>button{min-height:46px;min-width:84px;padding:0 14px 0 6px;font-size:15px;font-weight:800;color:#374151}
-#modal-product-detail>div:first-child>div:first-child>button i{font-size:18px;margin-right:6px}
-#modal-product-detail{will-change:transform;overscroll-behavior:contain}
-@media(min-width:1024px){#modal-product-detail>div:first-child>div:first-child{margin-left:0;margin-right:0;padding-left:0;padding-right:0}}
-</style>
     <link rel="manifest" href="/Kazakh-Clobal/manifest.json">
 <link rel="apple-touch-icon" href="/Kazakh-Clobal/icon-192.png">
 <meta name="theme-color" content="#001329">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kazakh GLOBAL">
+     <meta name="apple-mobile-web-app-title" content="Kazakh GLOBAL">
+<style id="kgpd-css">
+/* ===== Өнім беті v2: Otanic түстері (қызғылт сары / янтарь), қозғалмайтын батырмалар ===== */
+#modal-product-detail{background:#fffdf9;color:#1f2937;overflow:hidden}
+#modal-product-detail:not(.hidden){display:block}
+#modal-product-detail *{box-sizing:border-box}
+.kgpd-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+.kgpd-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid #fde7c7;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+.kgpd-back{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13px;color:#4b5563;padding:8px 6px;min-width:76px}
+.kgpd-brand{display:flex;align-items:center;gap:8px;font-size:15px;color:#c2410c}
+.kgpd-mark{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#f97316,#f59e0b);color:#fff;display:grid;place-items:center;font-size:13px;box-shadow:0 4px 10px rgba(249,115,22,.3)}
+.kgpd-cartbtn{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #fed7aa;background:#fff7ed;color:#ea580c;font-size:16px;display:grid;place-items:center;margin-left:auto;margin-right:0}
+.kgpd-cartbtn span{position:absolute;right:-4px;top:-5px;background:#ea580c;color:#fff;border-radius:99px;font-size:10px;font-weight:800;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center}
+.kgpd-main{max-width:1100px;margin:0 auto;padding:14px 16px 30px}
+.kgpd-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;color:#9ca3af;margin:2px 0 14px}
+.kgpd-crumb a{color:#9ca3af;text-decoration:none}
+.kgpd-crumb b{color:#c2410c;font-weight:700;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kgpd-grid{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
+.kgpd-gal{min-width:0}
+#modal-product-detail #detail-imgbox{border-radius:22px;border:1px solid #fde7c7;padding:0;box-shadow:0 12px 30px rgba(194,65,12,.10);min-height:260px;display:flex;align-items:center;justify-content:center}
+#modal-product-detail #detail-imgbox>img#detail-product-img{max-height:460px;width:100%;object-fit:contain}
+#modal-product-detail #kg-gal{width:100%;border-radius:0}
+.kgpd-info{min-width:0}
+.kgpd-eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#ea580c}
+.kgpd-title{font-size:clamp(22px,5.4vw,34px);line-height:1.18;font-weight:900;color:#111827;margin:8px 0 10px;word-break:break-word}
+.kgpd-rating{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:14px;cursor:pointer;color:#6b7280}
+.kgpd-rating b{color:#374151;font-weight:700}
+.kgpd-stars{font-size:15px;letter-spacing:1px;white-space:nowrap}
+.kgpd-price-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;background:linear-gradient(135deg,#fff7ed,#fffbeb);border:1px solid #fed7aa;border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.kgpd-price{font-size:30px;font-weight:900;color:#ea580c;letter-spacing:-.5px}
+#modal-product-detail .kgpd-stock{display:inline-flex;align-items:center;gap:7px;font-size:12px!important;font-weight:800;margin:0!important;color:#c2410c!important;background:#fff;border:1px solid #fed7aa;border-radius:99px;padding:5px 11px}
+#modal-product-detail .kgpd-stock:empty{display:none}
+#modal-product-detail .kgpd-stock::before{content:'';width:7px;height:7px;border-radius:50%;background:#f97316}
+#modal-product-detail .kgpd-stock.low{color:#b45309!important;background:#fffbeb;border-color:#fcd34d}
+#modal-product-detail .kgpd-stock.low::before{background:#f59e0b}
+#modal-product-detail .kgpd-stock.out{color:#dc2626!important;background:#fef2f2;border-color:#fecaca}
+#modal-product-detail .kgpd-stock.out::before{background:#dc2626}
+.kgpd-short{font-size:13px;line-height:1.65;color:#4b5563;margin:0 0 14px}
+.kgpd-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.kgpd-trust div{background:#fff;border:1px solid #fde7c7;border-radius:14px;padding:10px 8px;font-size:10px;line-height:1.35;color:#6b7280;display:flex;flex-direction:column;gap:2px}
+.kgpd-trust i{color:#f97316;font-size:17px;margin-bottom:3px}
+.kgpd-trust b{color:#1f2937;font-size:11px}
+.kgpd-seller{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #fde7c7;border-radius:18px;padding:12px;box-shadow:0 6px 18px rgba(194,65,12,.06)}
+.kgpd-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f97316,#f59e0b);color:#fff;font-weight:900;font-size:18px;display:grid;place-items:center;flex:none}
+.kgpd-sinfo{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.kgpd-sinfo b{font-size:14px;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kgpd-sinfo small{font-size:11px;color:#9ca3af}
+.kgpd-slink{flex:none;background:#fff7ed;border:1px solid #fdba74;color:#c2410c;font-weight:800;font-size:12px;border-radius:12px;padding:9px 12px;white-space:nowrap}
+.kgpd-tabsec{margin-top:26px}
+.kgpd-tabs{display:flex;gap:22px;border-bottom:1px solid #fde7c7;overflow-x:auto;scrollbar-width:none}
+.kgpd-tabs::-webkit-scrollbar{display:none}
+.kgpd-tab{position:relative;flex:none;padding:12px 0;font-size:13px;font-weight:700;color:#9ca3af;white-space:nowrap}
+.kgpd-tab.on{color:#ea580c}
+.kgpd-tab.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:#f97316}
+.kgpd-panel{padding:18px 0 4px;font-size:13px;line-height:1.75;color:#4b5563}
+.kgpd-panel h2{font-size:17px;font-weight:900;color:#111827;margin:0 0 10px}
+.kgpd-panel p{margin:0 0 10px;white-space:pre-line}
+.kgpd-revhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.kgpd-revhead h2{margin:0}
+.kgpd-addrev{font-size:12px;font-weight:800;color:#c2410c;background:#fef3c7;border-radius:12px;padding:9px 13px}
+.kgpd-revlist>div{background:#fffbeb!important;border:1px solid #fde7c7!important;border-radius:14px!important;padding:12px!important;margin-bottom:8px;font-size:12px!important}
+.kgpd-relsec{margin-top:30px}
+.kgpd-relsec h2{font-size:19px;font-weight:900;color:#111827;margin:0 0 14px}
+.kgpd-rgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.kgpd-rc{background:#fff;border:1px solid #fde7c7;border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 4px 14px rgba(194,65,12,.06);text-align:left}
+.kgpd-rc .im{height:120px;background:#fff7ed;display:flex;align-items:center;justify-content:center}
+.kgpd-rc img{width:100%;height:100%;object-fit:contain}
+.kgpd-rc .tx{padding:10px}
+.kgpd-rc .tx b{display:block;font-size:12px;color:#1f2937;line-height:1.3;max-height:2.6em;overflow:hidden}
+.kgpd-rc .tx strong{display:block;margin-top:5px;font-size:13px;font-weight:900;color:#ea580c}
+/* ---- қозғалмайтын батырмалар (сәл жоғары көтерілген, Android-та басылуы үшін) ---- */
+#kgpd-bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);z-index:30;display:flex;justify-content:center;padding:0 14px;pointer-events:none}
+#kgpd-bar .kgpd-bar-in{width:100%;max-width:520px;display:flex;gap:10px;pointer-events:none}
+#kgpd-bar button{pointer-events:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none;flex:1;min-height:54px;border-radius:18px;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap}
+#kgpd-bar .kgpd-b-cart{background:#fff;color:#c2410c;border:2px solid #fb923c;box-shadow:0 10px 24px rgba(249,115,22,.28)}
+#kgpd-bar .kgpd-b-buy{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;border:0;box-shadow:0 10px 24px rgba(234,88,12,.42)}
+@media(min-width:850px){
+ .kgpd-main{padding:22px 28px 40px}
+ .kgpd-grid{grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);gap:44px}
+ .kgpd-gal{position:sticky;top:84px}
+ #modal-product-detail #detail-imgbox>img#detail-product-img{max-height:560px}
+ .kgpd-rgrid{grid-template-columns:repeat(4,1fr)}
+ .kgpd-rc .im{height:150px}
+ .kgpd-title{font-size:36px}
+}
+</style>
 </head>
 <script>window.__t0=Date.now();</script><body id="body-root" class="bg-gray-100 text-gray-800 font-sans pb-28 min-h-screen transition-colors duration-200">
 <div id="kg-splash">
@@ -978,64 +1052,90 @@ body.dark #profile-name-line b,body.dark #profile-name-line span{text-shadow:0 1
         </div>
     </main>
 
-    <!-- PRODUCT DETAIL VIEW MODAL -->
-    <div id="modal-product-detail" class="fixed inset-0 bg-white z-50 hidden overflow-y-auto pb-32">
-        <div class="max-w-2xl mx-auto p-4 space-y-4">
-            <div class="flex justify-between items-center border-b pb-3">
-                <button onclick="closeProductDetail()" class="text-gray-600 hover:text-black font-bold text-sm flex items-center space-x-1"><i class="fa-solid fa-arrow-left"></i> <span>Артқа</span></button>
-                <h2 id="detail-product-title" class="font-bold text-sm text-orange-600">Товар атауы</h2>
-                <div></div>
-            </div>
+    <!-- PRODUCT DETAIL VIEW MODAL (v2: Otanic түстері, қозғалмайтын төменгі батырмалар) -->
+    <div id="modal-product-detail" class="fixed inset-0 z-50 hidden">
+        <div id="kgpd-scroll" class="kgpd-scroll">
+            <header class="kgpd-head">
+                <button type="button" class="kgpd-back" onclick="closeProductDetail()"><i class="fa-solid fa-arrow-left"></i><span id="kgpd-back-t">Артқа</span></button>
+                <div class="kgpd-brand"><span class="kgpd-mark"><i class="fa-solid fa-star-of-life"></i></span><b>Kazakh Global</b></div>
+                <button type="button" class="kgpd-cartbtn" aria-label="Себет" onclick="kgpdGoCart()"><i class="fa-solid fa-cart-shopping"></i><span id="kgpd-cc" class="hidden">0</span></button>
+            </header>
 
-            <div id="detail-imgbox" class="imgbox relative rounded-2xl p-2 text-center border overflow-hidden">
-                <img id="detail-product-img" src="" class="w-full h-auto max-h-[450px] object-contain rounded-xl mx-auto">
-                <button id="detail-heart-btn" onclick="toggleDetailHeart()" class="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur rounded-full shadow flex items-center justify-center text-gray-400 hover:text-red-500 text-lg transition">
-                    <i class="fa-solid fa-heart"></i>
-                </button>
-            </div>
+            <main class="kgpd-main">
+                <nav class="kgpd-crumb"><a href="javascript:void(0)" onclick="closeProductDetail()" id="kgpd-c1">Басты бет</a><span>/</span><span id="kgpd-c2"></span><span>/</span><b id="kgpd-c3"></b></nav>
 
-            <div class="flex justify-between items-center bg-amber-50 p-3.5 rounded-xl border border-amber-200">
-                <div>
-                    <span class="font-bold text-xs text-gray-500 block mb-0.5">Бағасы:</span>
-                    <span id="detail-product-price" class="text-xl font-black text-orange-600">$0</span>
-                </div>
-                <div class="text-right">
-                    <div id="detail-stars-container" class="text-amber-500 text-sm space-x-0.5"></div>
-                    <span id="detail-rating-text" class="text-[10px] text-gray-500 font-bold block mt-0.5">0.0 (0 пікір)</span>
-                </div>
-            </div>
+                <section class="kgpd-grid">
+                    <div class="kgpd-gal">
+                        <div id="detail-imgbox" class="imgbox relative">
+                            <img id="detail-product-img" src="" alt="" class="w-full h-auto object-contain mx-auto">
+                            <button id="detail-heart-btn" type="button" onclick="toggleDetailHeart()" class="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur rounded-full shadow flex items-center justify-center text-gray-400 hover:text-red-500 text-lg transition">
+                                <i class="fa-solid fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
 
-            <div class="bg-white p-4 rounded-xl border shadow-sm space-y-2">
-                <h3 class="font-bold text-xs uppercase tracking-wider text-gray-400">Товар туралы анықтама</h3>
-                <p id="detail-product-desc" class="text-xs text-gray-700 leading-relaxed"></p>
-            </div>
+                    <div class="kgpd-info">
+                        <div id="kgpd-eyebrow" class="kgpd-eyebrow"></div>
+                        <h1 id="detail-product-title" class="kgpd-title">Товар атауы</h1>
+                        <div class="kgpd-rating" onclick="kgpdTab('rev');kgpdToTabs()">
+                            <span id="detail-stars-container" class="kgpd-stars"></span>
+                            <b id="detail-rating-text">0.0 (0)</b>
+                        </div>
+                        <div class="kgpd-price-row">
+                            <span id="detail-product-price" class="kgpd-price">$0</span>
+                            <span id="detail-stock" class="kgpd-stock"></span>
+                        </div>
+                        <p id="kgpd-short" class="kgpd-short hidden"></p>
+                        <div class="kgpd-trust">
+                            <div><i class="fa-solid fa-truck-fast"></i><b id="kgpd-t1b">Жеткізу</b><span id="kgpd-t1s"></span></div>
+                            <div><i class="fa-regular fa-comments"></i><b id="kgpd-t2b">Чат</b><span id="kgpd-t2s"></span></div>
+                            <div><i class="fa-solid fa-hand-holding-dollar"></i><b id="kgpd-t3b">Төлем</b><span id="kgpd-t3s"></span></div>
+                        </div>
+                        <div class="kgpd-seller" id="kgpd-seller"></div>
+                    </div>
+                </section>
 
-            <div class="bg-white p-4 rounded-xl border shadow-sm space-y-3">
-                <div class="flex justify-between items-center">
-                    <h3 class="font-bold text-xs uppercase tracking-wider text-gray-400">Пікірлер</h3>
-                    <button onclick="openReviewModal()" class="text-[11px] font-bold text-orange-500 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition">+ Пікір қалдыру</button>
-                </div>
-                <div id="product-reviews-list" class="space-y-2"></div>
-            </div>
+                <section class="kgpd-tabsec" id="kgpd-tabsec">
+                    <div class="kgpd-tabs">
+                        <button type="button" class="kgpd-tab on" data-tab="desc" onclick="kgpdTab('desc')" id="kgpd-tab-desc">Сипаттамасы</button>
+                        <button type="button" class="kgpd-tab" data-tab="rev" onclick="kgpdTab('rev')" id="kgpd-tab-rev">Пікірлер</button>
+                        <button type="button" class="kgpd-tab" data-tab="del" onclick="kgpdTab('del')" id="kgpd-tab-del">Жеткізу</button>
+                    </div>
+                    <div class="kgpd-panel" data-panel="desc">
+                        <h2 id="kgpd-h-desc">Өнім туралы</h2>
+                        <p id="detail-product-desc" class="kgpd-desc"></p>
+                    </div>
+                    <div class="kgpd-panel hidden" data-panel="rev">
+                        <div class="kgpd-revhead">
+                            <h2 id="kgpd-h-rev">Пікірлер</h2>
+                            <button type="button" onclick="openReviewModal()" id="kgpd-addrev" class="kgpd-addrev">+ Пікір қалдыру</button>
+                        </div>
+                        <div id="product-reviews-list" class="kgpd-revlist"></div>
+                    </div>
+                    <div class="kgpd-panel hidden" data-panel="del">
+                        <h2 id="kgpd-h-del">Жеткізу және қайтару</h2>
+                        <p id="kgpd-del1"></p>
+                        <p id="kgpd-del2"></p>
+                    </div>
+                </section>
 
-            <div class="bg-white p-4 rounded-xl border shadow-sm space-y-3">
-                <h3 class="font-bold text-xs uppercase tracking-wider text-gray-400">Сатушымен байланыс</h3>
-                <button onclick="openSellerChatModal()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow transition flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-comments"></i>
-                    <span>Сатушы чатын ашу</span>
-                </button>
-            </div>
+                <section class="kgpd-relsec" id="kgpd-relsec">
+                    <h2 id="kgpd-h-rel">Сізге ұнауы мүмкін</h2>
+                    <div id="kgpd-related" class="kgpd-rgrid"></div>
+                </section>
+            </main>
         </div>
 
-        <div class="fixed bottom-0 left-0 right-0 bg-white border-t p-3 max-w-2xl mx-auto flex space-x-2 z-40 shadow-xl">
-            <button onclick="addCurrentToCart()" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow transition flex items-center justify-center space-x-2">
-                <i class="fa-solid fa-cart-shopping"></i>
-                <span>Себетке қосу</span>
-            </button>
-            <button onclick="openCheckoutModal()" class="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl text-xs shadow transition flex items-center justify-center space-x-2">
-                <i class="fa-solid fa-bag-shopping"></i>
-                <span>Сатып алу</span>
-            </button>
+        <!-- Қозғалмайтын батырмалар: контент астынан жылжиды, батырмалар орнында тұрады -->
+        <div id="kgpd-bar">
+            <div class="kgpd-bar-in">
+                <button type="button" class="kgpd-b-cart" onclick="addCurrentToCart()">
+                    <i class="fa-solid fa-cart-shopping"></i><span id="kgpd-cart-t">Себетке қосу</span>
+                </button>
+                <button type="button" class="kgpd-b-buy" onclick="openCheckoutModal()">
+                    <i class="fa-solid fa-bag-shopping"></i><span id="kgpd-buy-t">Сатып алу</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -2323,7 +2423,7 @@ const _od=openProductDetail;openProductDetail=function(id){_od(id);const p=curre
  th.innerHTML=imgs.length>1?imgs.map(s=>`<img src="${esc(s)}" class="thumb" alt="" onclick="document.getElementById('detail-product-img').src=this.src">`).join(''):'';
  let st=document.getElementById('detail-stock');if(!st){st=document.createElement('div');st.id='detail-stock';st.className='text-[11px] font-bold mt-1';document.getElementById('detail-product-price').parentNode.appendChild(st);}
  const out=p.stock<=0;st.textContent=out?trStr('Таусылды',currentLang):(p.stock<=5?({kk:'Қалғаны: ',ru:'Осталось: ',en:'Left: '}[currentLang])+p.stock:'');st.style.color=out?'#dc2626':'#f97316';
- document.querySelectorAll('#modal-product-detail > .fixed button').forEach(b=>{b.disabled=out;b.style.opacity=out?.5:1;});};
+ document.querySelectorAll('#kgpd-bar button').forEach(b=>{b.disabled=out;b.style.opacity=out?.5:1;});};
 const _cpd=closeProductDetail;closeProductDetail=function(){_cpd();currentSelectedProduct=null;};
 const canBuy=p=>{if(!p)return false;if(p.stock<=0||cart.filter(x=>x.id===p.id).length>=p.stock){alert('Қоймада жоқ');return false;}if(isSeller()&&p.sellerId===currentUser.email){alert('Өз өніміңізді сатып ала алмайсыз');return false;}return true;};
 const _ac=addCurrentToCart;addCurrentToCart=function(){if(canBuy(currentSelectedProduct))_ac();};
@@ -2546,10 +2646,10 @@ const digits=x=>String(x||'').replace(/\D/g,'');
 /* phone numbers become a technical email alias; real emails stay as they are */
 const aliasEmail=id=>{const s=String(id||'').trim().toLowerCase();return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)?s:'';};
 function buildUser(au){const m=au.user_metadata||{};let prev=null;try{prev=JSON.parse(localStorage.getItem('otanic_user'));}catch(e){}
- const u={role:m.role==='seller'?'Сатушы':m.role==='courier'?'Доставщик':'Сатып алушы',name:m.name||'',surname:m.surname||'',nickname:m.nickname||m.name||'',phone:m.phone||'',email:m.app_email||au.email,gender:m.gender||'',address:m.address||'',birth:m.birth||'',republic:m.republic||'',avatar:null,salt:au.id,authId:au.id};
+ const u={role:m.role==='seller'?'Сатушы':m.role==='courier'?'Доставщик':'Сатып алушы',name:m.name||'',surname:m.surname||'',nickname:m.nickname||m.name||'',phone:m.phone||'',email:m.app_email||au.email,gender:m.gender||'',address:m.address||'',avatar:null,salt:au.id,authId:au.id};
  let sa=null;try{sa=localStorage.getItem('otanic_avatar_'+au.id);}catch(e){}
  u.avatar=sa||null;
- return (prev&&prev.salt===au.id)?Object.assign(u,prev,{avatar:prev.avatar||sa||null},(m.birth!==undefined?{birth:m.birth}:{}),(m.republic!==undefined?{republic:m.republic}:{})):u;}
+ return (prev&&prev.salt===au.id)?Object.assign(u,prev,{avatar:prev.avatar||sa||null}):u;}
 function applySession(sess){if(!sess||!sess.user)return false;
  currentUser=buildUser(sess.user);
  try{localStorage.setItem('otanic_user',JSON.stringify(currentUser));}catch(e){}
@@ -6047,7 +6147,6 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
  const nm=c=>{try{return new Intl.DisplayNames([L()],{type:'region'}).of(c)||c;}catch(e){return c;}};
  const fl=(c,w)=>'https://flagcdn.com/w'+w+'/'+c.toLowerCase()+'.png';
  const TT=(k,r,e)=>L()==='ru'?r:L()==='en'?e:k;
- function syncMeta(){try{const u=currentUser;if(!u||!window.sb)return;const p=window.sb.auth.updateUser({data:{name:u.name||'',surname:u.surname||'',nickname:u.nickname||'',gender:u.gender||'',birth:u.birth||'',republic:u.republic||''}});if(p&&p.catch)p.catch(function(){});}catch(e){}}
  function persist(){const u=currentUser;if(!u)return;try{localStorage.setItem('otanic_user',JSON.stringify(u));}catch(e){}
   try{const r=registeredUsers.find(x=>x.email&&x.email===u.email);if(r){['name','surname','nickname','gender','birth','republic'].forEach(k=>{if(u[k]!==undefined)r[k]=u[k];});localStorage.setItem('otanic_all_users',JSON.stringify(registeredUsers));}}catch(e){}}
  window.kgPaintFlag=function(){const u=currentUser,c=u&&u.republic,bg=$('profile-flag-bg'),im=$('republic-btn-flag');
@@ -6058,7 +6157,7 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
   const kz=rows.filter(x=>x.c==='KZ'),rest=rows.filter(x=>x.c!=='KZ').sort((a,b)=>a.n.localeCompare(b.n,L()));
   l.innerHTML=kz.concat(rest).map(x=>'<button type="button" onclick="kgSelectRepublic(\''+x.c+'\')" class="w-full flex items-center gap-3 p-2 rounded-xl border bg-gray-50 text-left font-bold text-gray-700'+(x.c===cur?' sel':'')+'"><img src="'+fl(x.c,40)+'" alt="" loading="lazy" style="width:28px;height:20px;object-fit:cover;border-radius:3px;flex:none"><span>'+x.n.replace(/[&<>]/g,'')+'</span></button>').join('')||'<p class="text-gray-400 text-center py-4">—</p>';};
  window.openRepublicModal=function(){if(!currentUser)return;if($('republic-search'))$('republic-search').value='';kgPaintRepublic();$('modal-republic').classList.remove('hidden');};
- window.kgSelectRepublic=function(c){if(!currentUser)return;if(c)currentUser.republic=c;else delete currentUser.republic;persist();syncMeta();kgPaintFlag();closeModal('modal-republic');};
+ window.kgSelectRepublic=function(c){if(!currentUser)return;if(c)currentUser.republic=c;else delete currentUser.republic;persist();kgPaintFlag();closeModal('modal-republic');};
  const _rp=renderProfile;renderProfile=function(){const r=_rp.apply(this,arguments);try{kgPaintFlag();}catch(e){}return r;};
  const _sl=setLang;setLang=function(){const r=_sl.apply(this,arguments);try{kgPaintRepublic();}catch(e){}return r;};
  /* профильді өзгерту: тіркелгендегі деректермен толтырылып тұрады */
@@ -6073,7 +6172,7 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
   if(!name){alert(TT('Атыңызды жазыңыз','Введите имя','Enter your first name'));return;}
   if(birth&&new Date(birth)>new Date()){alert(TT('Туған күні дұрыс емес','Неверная дата рождения','Invalid date of birth'));return;}
   Object.assign(u,{name:name,surname:surname,nickname:nick||name,gender:gender,birth:birth});
-  persist();syncMeta();closeModal('modal-edit-profile');renderProfile();
+  persist();closeModal('modal-edit-profile');renderProfile();
   try{const s=await window.sb.auth.getSession(),id=s&&s.data&&s.data.session&&s.data.session.user.id;if(id)await window.sb.from('profiles').update({name:name,surname:surname,nickname:nick||name}).eq('id',id);}catch(e){console.warn(e);}};
  setTimeout(function(){try{kgPaintFlag();}catch(e){}},300);
 })();
@@ -6120,136 +6219,77 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
  setTimeout(function(){try{paintName();}catch(e){}},400);
 })();
 </script>
-<script id="kg-detail-bday">
-/* ===== өнім бетінен шығу (шетінен жылжыту / жүйелік «артқа») + туған күн құттықтауы ===== */
+    <script>
+/* ===== Өнім беті v2: нақты деректер (өнім, сатушы, пікір, ұқсас өнімдер) ===== */
 (function(){
  const $=id=>document.getElementById(id);
- const m=$('modal-product-detail');
- /* --- жүйелік «артқа» (Android батырмасы, iOS жиектен жылжыту) --- */
- let pushed=false;
- const _o=openProductDetail,_c=closeProductDetail;
- openProductDetail=function(){const was=!m.classList.contains('hidden');const r=_o.apply(this,arguments);
-  if(!was&&!m.classList.contains('hidden')&&!pushed){try{history.pushState({kgpd:1},'');pushed=true;}catch(e){}}return r;};
- closeProductDetail=function(){const r=_c.apply(this,arguments);m.style.transition='';m.style.transform='';
-  if(pushed){pushed=false;try{history.back();}catch(e){}}return r;};
- window.addEventListener('popstate',function(){
-  if(pushed&&!m.classList.contains('hidden')){pushed=false;_c.call(window);m.style.transition='';m.style.transform='';}
-  else if(pushed)pushed=false;});
- /* --- телефонның шетінен жылжыту --- */
- let sx=0,sy=0,dx=0,track=false,side=0;
- const EDGE=34;
- m.addEventListener('touchstart',e=>{const t=e.touches[0],W=window.innerWidth;
-  if(t.clientX<=EDGE){track=true;side=1;}else if(t.clientX>=W-EDGE){track=true;side=-1;}else track=false;
-  sx=t.clientX;sy=t.clientY;dx=0;},{passive:true});
- m.addEventListener('touchmove',e=>{if(!track)return;const t=e.touches[0];dx=t.clientX-sx;const dy=t.clientY-sy;
-  if(Math.abs(dy)>Math.abs(dx)*1.3&&Math.abs(dy)>14){track=false;m.style.transition='transform .18s';m.style.transform='';return;}
-  if(dx*side<0)dx=0;
-  m.style.transition='none';m.style.transform='translateX('+dx+'px)';},{passive:true});
- function end(){if(!track)return;track=false;
-  if(Math.abs(dx)>Math.min(110,window.innerWidth*.28)){m.style.transition='transform .2s ease-out';m.style.transform='translateX('+(side*window.innerWidth)+'px)';
-   setTimeout(function(){closeProductDetail();},190);}
-  else{m.style.transition='transform .18s';m.style.transform='';}
-  dx=0;}
- m.addEventListener('touchend',end,{passive:true});m.addEventListener('touchcancel',end,{passive:true});
-
- /* ================= туған күн ================= */
- const L=()=>typeof currentLang!=='undefined'?currentLang:'kk';
- const T=(k,r,e)=>L()==='ru'?r:L()==='en'?e:k;
- const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function birthFromIin(i){if(!/^\d{12}$/.test(i||''))return '';const c=+i[6],b=(c===1||c===2)?1800:(c===3||c===4)?1900:(c===5||c===6)?2000:0,mo=+i.slice(2,4),d=+i.slice(4,6);if(!b||mo<1||mo>12||d<1||d>31)return '';return (b+ +i.slice(0,2))+'-'+i.slice(2,4)+'-'+i.slice(4,6);}
- function birthOf(u){return (u&&(u.birth||birthFromIin(u.iin)))||'';}
- function isToday(b){const x=String(b).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!x)return null;
-  const n=new Date(),mo=+x[2],d=+x[3],leap=(n.getFullYear()%4===0&&n.getFullYear()%100!==0)||n.getFullYear()%400===0;
-  const ok=(mo===n.getMonth()+1&&d===n.getDate())||(mo===2&&d===29&&!leap&&n.getMonth()===1&&n.getDate()===28);
-  return ok?(n.getFullYear()-(+x[1])):null;}
- const st=document.createElement('style');st.textContent=
-  '#kg-bday{position:fixed;inset:0;z-index:100002;display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .5s;'+
-   'background:radial-gradient(ellipse at 50% 40%,rgba(60,22,70,.82) 0%,rgba(10,4,20,.92) 75%)}'+
-  '#kg-bday.on{opacity:1}#kg-bday.off{opacity:0;transition:opacity .45s}'+
-  '#kg-bd-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}'+
-  '#kg-bd-card{position:relative;max-width:22rem;width:100%;text-align:center;padding:26px 20px 20px;border-radius:26px;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;'+
-   'background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:1px solid rgba(253,230,138,.45);box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 40px rgba(251,191,36,.25);'+
-   '-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:kgBdPop .7s cubic-bezier(.2,1.4,.4,1) both}'+
-  '#kg-bd-card .e{font-size:54px;line-height:1;animation:kgBdBob 2.2s ease-in-out infinite}'+
-  '#kg-bd-card .t{margin-top:8px;font-size:clamp(24px,7.4vw,32px);font-weight:900;line-height:1.1;background:linear-gradient(180deg,#fff7d6 0%,#fcd34d 50%,#f59e0b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 8px rgba(245,158,11,.5))}'+
-  '#kg-bd-card .n{margin-top:6px;font-size:18px;font-weight:800;color:#fde68a;word-break:break-word}'+
-  '#kg-bd-card .a{margin-top:2px;font-size:13px;font-weight:700;color:#fbcfe8}'+
-  '#kg-bd-card p{margin:14px 0 0;font-size:14px;line-height:1.6;color:rgba(255,255,255,.95)}'+
-  '#kg-bd-card .s{margin-top:10px;font-size:12px;color:#fcd34d;font-weight:700}'+
-  '#kg-bd-card button{margin-top:16px;width:100%;padding:12px 0;border-radius:14px;font-weight:900;font-size:15px;color:#451a03;background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 6px 18px rgba(245,158,11,.4)}'+
-  '@keyframes kgBdPop{0%{opacity:0;transform:scale(.6) translateY(20px)}100%{opacity:1;transform:none}}'+
-  '@keyframes kgBdBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}'+
-  '@media (prefers-reduced-motion:reduce){#kg-bd-card,#kg-bd-card .e{animation:none}}';
- document.head.appendChild(st);
-
- function show(u,age){
-  const el=document.createElement('div');el.id='kg-bday';
-  const nm=((u.name||'')+' '+(u.surname||'')).trim()||u.nickname||'';
-  const ageTxt=(age>0&&age<121)?T('Сізге '+age+' жас толды! 🎉',age+' лет — какой прекрасный возраст! 🎉','You are turning '+age+'! 🎉'):'';
-  el.innerHTML='<canvas id="kg-bd-cv"></canvas><div id="kg-bd-card" role="dialog" aria-live="polite"><div class="e">🎂</div>'+
-   '<div class="t">'+esc2(T('Туған күніңізбен!','С днём рождения!','Happy Birthday!'))+'</div>'+
-   '<div class="n">'+esc2(nm)+'</div>'+(ageTxt?'<div class="a">'+esc2(ageTxt)+'</div>':'')+
-   '<p>'+esc2(T('Денсаулығыңыз мықты, отбасыңыз аман, ісіңіз әрдайым оңынан болсын. Әр күніңіз қуанышқа, әр арманыңыз орындалуға толы болсын!','Желаем крепкого здоровья, тепла и мира в семье, успехов во всех делах. Пусть каждый день приносит радость, а все мечты сбываются!','Wishing you great health, a warm and happy family and success in everything you do. May every day bring joy and every dream come true!'))+'</p>'+
-   '<div class="s">'+esc2(T('Kazakh Global командасынан ыстық ізгі тілектер 💛','С наилучшими пожеланиями, команда Kazakh Global 💛','With warm wishes from the Kazakh Global team 💛'))+'</div>'+
-   '<button type="button" id="kg-bd-ok">'+esc2(T('Рахмет!','Спасибо!','Thank you!'))+'</button></div>';
-  document.body.appendChild(el);
-  requestAnimationFrame(function(){el.classList.add('on');});
-  let raf=0,stopped=false;
-  function close(){if(stopped)return;stopped=true;cancelAnimationFrame(raf);el.classList.add('off');setTimeout(function(){el.remove();},480);}
-  el.querySelector('#kg-bd-ok').addEventListener('click',close);
-  el.addEventListener('click',function(e){if(e.target===el)close();});
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const cv=el.querySelector('#kg-bd-cv'),ctx=cv.getContext('2d'),dpr=Math.min(window.devicePixelRatio||1,2);
-  let W=0,H=0;
-  function size(){W=el.clientWidth;H=el.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
-  size();window.addEventListener('resize',size);
-  const sc=Math.max(.6,Math.min(1.4,Math.min(W,H)/620)),hues=[45,28,352,198,300,140,330],rockets=[],parts=[];
-  const FL=['🌸','🌷','🌹','🌼','🌺','💐','🌸','🌷'],petals=[];
-  for(let i=0;i<34;i++)petals.push({x:Math.random()*W,y:Math.random()*-H,s:15+Math.random()*16,vy:42+Math.random()*60,sw:Math.random()*6.28,sa:14+Math.random()*28,sp:.8+Math.random()*1.4,rot:Math.random()*6.28,vr:(Math.random()-.5)*2.2,e:FL[i%FL.length]});
-  function launch(){rockets.push({x:W*(.12+Math.random()*.76),y:H+10,ty:H*(.12+Math.random()*.34),vy:-(560+Math.random()*180)*sc,h:hues[Math.floor(Math.random()*hues.length)]});}
-  function burst(r){const n=Math.round(80*Math.min(1.25,sc)),ring=Math.random()<.35;
-   for(let i=0;i<n;i++){const a=Math.random()*6.2832,sp=ring&&i%2?(250+Math.random()*30)*sc:(70+Math.random()*300*Math.sqrt(Math.random()))*sc;
-    parts.push({x:r.x,y:r.y,px:r.x,py:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.9+Math.random()*.7,max:0,h:r.h+(Math.random()*24-12)});parts[parts.length-1].max=parts[parts.length-1].life;}}
-  launch();setTimeout(launch,250);setTimeout(launch,520);
-  let last=performance.now(),nextL=performance.now()+900;
-  function frame(now){if(stopped)return;
-   const dt=Math.min(.033,(now-last)/1000);last=now;
-   if(now>nextL){launch();if(Math.random()<.5)setTimeout(launch,200);nextL=now+650+Math.random()*700;}
-   ctx.clearRect(0,0,W,H);ctx.lineCap='round';
-   for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.py=r.y;r.y+=r.vy*dt;r.vy*=.992;
-    ctx.strokeStyle='rgba(255,236,170,.95)';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(r.x,r.py);ctx.lineTo(r.x,r.y+9);ctx.stroke();
-    if(r.y<=r.ty){burst(r);rockets.splice(i,1);}}
-   const drag=Math.exp(-2.2*dt);
-   for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.life-=dt;if(q.life<=0){parts.splice(i,1);continue;}
-    q.px=q.x;q.py=q.y;q.vx*=drag;q.vy=q.vy*drag+260*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const al=q.life/q.max;
-    ctx.strokeStyle='hsla('+q.h+',100%,'+(al>.5?68:56)+'%,'+Math.min(1,al*1.2)+')';ctx.lineWidth=1.2+al*1.6;ctx.beginPath();ctx.moveTo(q.px,q.py);ctx.lineTo(q.x,q.y);ctx.stroke();}
-   for(let i=0;i<petals.length;i++){const p=petals[i];p.y+=p.vy*dt;p.sw+=p.sp*dt;p.rot+=p.vr*dt;
-    if(p.y>H+30){p.y=-30;p.x=Math.random()*W;}
-    ctx.save();ctx.translate(p.x+Math.sin(p.sw)*p.sa,p.y);ctx.rotate(p.rot);ctx.font=p.s+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.e,0,0);ctx.restore();}
-   raf=requestAnimationFrame(frame);}
-  raf=requestAnimationFrame(frame);
+ const T=(k,r,e)=>currentLang==='ru'?r:currentLang==='en'?e:k;
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const setT=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+ let lastId=null;
+ function catLabel(c){const m={craft:T('Қолөнер','Ремёсла','Crafts'),clothes:T('Киім','Одежда','Clothes'),headwear:T('Бас киім','Головные уборы','Headwear'),food:T('Тағам','Продукты','Food')};return m[c]||c||'';}
+ window.kgpdTab=function(t){
+  document.querySelectorAll('.kgpd-tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.querySelectorAll('.kgpd-panel').forEach(d=>d.classList.toggle('hidden',d.dataset.panel!==t));
+ };
+ window.kgpdToTabs=function(){const sc=$('kgpd-scroll'),el=$('kgpd-tabsec');if(sc&&el)sc.scrollTo({top:el.offsetTop-70,behavior:'smooth'});};
+ window.kgpdGoCart=function(){try{closeProductDetail();}catch(e){}try{switchTab('cart');}catch(e){console.error(e);}};
+ window.kgpdOpen=function(id){openProductDetail(id);};
+ function updRevTab(){
+  const p=currentSelectedProduct;if(!p||!$('kgpd-tab-rev'))return;
+  setT('kgpd-tab-rev',T('Пікірлер','Отзывы','Reviews')+' ('+((p.reviews||[]).length)+')');
  }
- /* --- тексеру: күніне бір рет, әр аккаунт үшін жылына бір рет --- */
- function check(){
-  try{
-   const u=(typeof currentUser!=='undefined')?currentUser:null;if(!u)return;
-   try{if(typeof isSupportMe==='function'&&isSupportMe())return;}catch(e){}
-   const b=birthOf(u);if(!b)return;
-   const age=isToday(b);if(age===null)return;
-   const id=u.authId||u.salt||u.email||'u',key='kg_bday_'+id+'_'+new Date().getFullYear();
-   try{if(localStorage.getItem(key)==='1')return;}catch(e){}
-   if($('kg-splash')||$('kg-welcome')||$('kg-bday'))return;
-   const ag=$('auth-guard-container');if(ag&&!ag.classList.contains('hidden'))return;
-   if(document.hidden)return;
-   try{localStorage.setItem(key,'1');}catch(e){}
-   show(u,age);
-  }catch(e){console.warn('bday',e);}
+ function enhance(){
+  const p=currentSelectedProduct,sc=$('kgpd-scroll');if(!p||!sc)return;
+  const cat=catLabel(p.category);
+  setT('kgpd-back-t',T('Артқа','Назад','Back'));
+  setT('kgpd-c1',T('Басты бет','Главная','Home'));
+  setT('kgpd-c2',cat);setT('kgpd-c3',pname(p));setT('kgpd-eyebrow',cat);
+  /* қор */
+  const st=$('detail-stock'),n=Number(p.stock),has=p.stock!=null&&!isNaN(n),out=has&&n<=0;
+  if(st){st.removeAttribute('style');st.className='kgpd-stock'+(out?' out':(has&&n<=5?' low':''));
+   st.textContent=out?T('Таусылды','Нет в наличии','Sold out'):(!has?T('Қоймада бар','В наличии','In stock'):(n<=5?T('Қалғаны: ','Осталось: ','Left: ')+n:T('Қоймада бар · ','В наличии · ','In stock · ')+n+' '+T('дана','шт.','pcs')));}
+  /* қысқаша сипаттама (ұзын болса ғана) */
+  const d=(pdesc(p)||'').trim(),sh=$('kgpd-short');
+  if(sh){if(d.length>170){sh.textContent=d.slice(0,167).trim()+'…';sh.classList.remove('hidden');}else sh.classList.add('hidden');}
+  /* сенім блоктары — тек сайттың нақты жұмысы */
+  setT('kgpd-t1b',T('Жеткізу','Доставка','Delivery'));setT('kgpd-t1s',T('Мерзімі мекенжайға байланысты','Срок зависит от адреса','Time depends on address'));
+  setT('kgpd-t2b',T('Сатушымен чат','Чат с продавцом','Seller chat'));setT('kgpd-t2s',T('Сұрағыңызды жазыңыз','Задайте вопрос','Ask your question'));
+  setT('kgpd-t3b',T('Тікелей төлем','Прямая оплата','Direct payment'));setT('kgpd-t3s',T('Сатушының картасына','На карту продавца','To the seller’s card'));
+  /* сатушы */
+  const sys=p.sellerId==='system',sn=sys?'Kazakh Global':(p.sellerName||T('Сатушы','Продавец','Seller'));
+  const cnt=(products||[]).filter(x=>x.sellerId===p.sellerId).length;
+  $('kgpd-seller').innerHTML='<div class="kgpd-av">'+E((sn.trim()[0]||'K').toUpperCase())+'</div><div class="kgpd-sinfo"><b>'+E(sn)+'</b><small>'+E((sys?T('Платформа өнімі','Товар платформы','Platform product'):T('Сатушы','Продавец','Seller'))+' · '+cnt+' '+T('өнім','товаров','products'))+'</small></div><button type="button" class="kgpd-slink" onclick="openSellerChatModal()"><i class="fa-regular fa-comment-dots"></i> '+E(T('Жазу','Написать','Message'))+'</button>';
+  /* қойындылар */
+  setT('kgpd-tab-desc',T('Сипаттамасы','Описание','Description'));
+  setT('kgpd-tab-del',T('Жеткізу','Доставка','Delivery'));
+  updRevTab();
+  setT('kgpd-h-desc',T('Өнім туралы','О товаре','About the product'));
+  setT('kgpd-h-rev',T('Пікірлер','Отзывы','Reviews'));
+  setT('kgpd-addrev',T('+ Пікір қалдыру','+ Оставить отзыв','+ Write a review'));
+  setT('kgpd-h-del',T('Жеткізу және қайтару','Доставка и возврат','Delivery and returns'));
+  setT('kgpd-del1',T('Жеткізу мерзімі мен құны мекенжайға және сатушыға байланысты. Тапсырыс рәсімдеу кезінде мекенжайыңызды көрсетесіз, сатушы тапсырысты растайды.','Срок и стоимость доставки зависят от адреса и продавца. При оформлении заказа вы указываете адрес, продавец подтверждает заказ.','Delivery time and cost depend on your address and the seller. You enter your address at checkout and the seller confirms the order.'));
+  setT('kgpd-del2',T('Қайтару шарттарын сатушымен чатта келісіңіз.','Условия возврата согласуйте с продавцом в чате.','Agree on return terms with the seller in chat.'));
+  /* ұқсас өнімдер */
+  const ok=x=>x.id!==p.id&&!(x.stock!=null&&Number(x.stock)<=0);
+  const all=(products||[]).filter(ok);
+  const rel=all.filter(x=>x.category===p.category).concat(all.filter(x=>x.category!==p.category)).slice(0,4);
+  setT('kgpd-h-rel',T('Сізге ұнауы мүмкін','Вам может понравиться','You may also like'));
+  $('kgpd-relsec').classList.toggle('hidden',!rel.length);
+  $('kgpd-related').innerHTML=rel.map(x=>'<div class="kgpd-rc" onclick="kgpdOpen('+x.id+')"><div class="im"><img src="'+E(x.img)+'" alt="" loading="lazy"></div><div class="tx"><b>'+E(pname(x))+'</b><strong>'+E(fmt(x.priceUSD))+'</strong></div></div>').join('');
+  /* батырмалар мен себет саны */
+  setT('kgpd-cart-t',T('Себетке қосу','В корзину','Add to cart'));setT('kgpd-buy-t',T('Сатып алу','Купить','Buy'));
+  const cc=$('kgpd-cc'),k=(typeof cart!=='undefined'&&cart)?cart.length:0;if(cc){cc.textContent=k;cc.classList.toggle('hidden',!k);}
+  document.querySelectorAll('#kgpd-bar button').forEach(b=>{b.disabled=out;b.style.opacity=out?.5:1;});
+  /* басқа өнімге өткенде басына қайтару */
+  if(lastId!==p.id){lastId=p.id;sc.scrollTop=0;kgpdTab('desc');}
  }
- setInterval(check,2500);setTimeout(check,3500);
- window.kgBirthday=function(){const u=currentUser;if(u)show(u,0);}; /* тексеру үшін: консольде kgBirthday() */
+ const _o=openProductDetail;openProductDetail=function(){const r=_o.apply(this,arguments);try{enhance();}catch(e){console.error(e);}return r;};
+ const _c=closeProductDetail;closeProductDetail=function(){lastId=null;return _c.apply(this,arguments);};
+ const _r=renderProductReviews;renderProductReviews=function(){const r=_r.apply(this,arguments);try{updRevTab();}catch(e){}return r;};
 })();
 </script>
-    <script>
+<script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register(
