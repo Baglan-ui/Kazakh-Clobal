@@ -1,25 +1,35 @@
 {
-  "name": "Kazakh GLOBAL",
-  "short_name": "Kazakh GLOBAL",
-  "description": "Kazakh GLOBAL ресми платформасы",
-  "start_url": "/Kazakh-Clobal/",
-  "scope": "/Kazakh-Clobal/",
+  "name": "Kazakh Global",
+  "short_name": "Kazakh Global",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#001329",
-  "theme_color": "#001329",
+  "theme_color": "#f97316",
+  "background_color": "#001a3d",
   "icons": [
     {
-      "src": "/Kazakh-Clobal/icon-192.png",
+      "src": "icon-192-v2.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/Kazakh-Clobal/icon-512.png",
+      "src": "icon-512-v2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192-v2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
