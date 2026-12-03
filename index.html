@@ -339,6 +339,8 @@ body.dark #profile-name-line b,body.dark #profile-name-line span{text-shadow:0 1
 .kgpd-rc .tx{padding:10px}
 .kgpd-rc .tx b{display:block;font-size:12px;color:#1f2937;line-height:1.3;max-height:2.6em;overflow:hidden}
 .kgpd-rc .tx strong{display:block;margin-top:5px;font-size:13px;font-weight:900;color:#ea580c}
+.kgpd-hn{flex:1;min-width:0;font-size:17px;font-weight:900;letter-spacing:.2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(135deg,#ea580c,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding:4px 0}
+@media(min-width:850px){.kgpd-hn{font-size:20px}}
 /* ---- қозғалмайтын батырмалар (сәл жоғары көтерілген, Android-та басылуы үшін) ---- */
 #kgpd-bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);z-index:30;display:flex;justify-content:center;padding:0 14px;pointer-events:none}
 #kgpd-bar .kgpd-bar-in{width:100%;max-width:520px;display:flex;gap:10px;pointer-events:none}
@@ -1056,8 +1058,7 @@ body.dark #profile-name-line b,body.dark #profile-name-line span{text-shadow:0 1
     <div id="modal-product-detail" class="fixed inset-0 z-50 hidden">
         <div id="kgpd-scroll" class="kgpd-scroll">
             <header class="kgpd-head">
-                <button type="button" class="kgpd-back" onclick="closeProductDetail()"><i class="fa-solid fa-arrow-left"></i><span id="kgpd-back-t">Артқа</span></button>
-                <div class="kgpd-brand"><span class="kgpd-mark"><i class="fa-solid fa-star-of-life"></i></span><b>Kazakh Global</b></div>
+                <div id="kgpd-hn" class="kgpd-hn"></div>
                 <button type="button" class="kgpd-cartbtn" aria-label="Себет" onclick="kgpdGoCart()"><i class="fa-solid fa-cart-shopping"></i><span id="kgpd-cc" class="hidden">0</span></button>
             </header>
 
@@ -6242,7 +6243,7 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
  function enhance(){
   const p=currentSelectedProduct,sc=$('kgpd-scroll');if(!p||!sc)return;
   const cat=catLabel(p.category);
-  setT('kgpd-back-t',T('Артқа','Назад','Back'));
+  setT('kgpd-hn',pname(p));
   setT('kgpd-c1',T('Басты бет','Главная','Home'));
   setT('kgpd-c2',cat);setT('kgpd-c3',pname(p));setT('kgpd-eyebrow',cat);
   /* қор */
