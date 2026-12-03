@@ -755,6 +755,10 @@ body.dark #kgpd-bar .kgpd-b-buy{background:linear-gradient(135deg,var(--d-gold2)
                     </select>
                 </div>
                 <div>
+                    <label id="lbl-b-birth" class="block text-xs font-bold text-gray-700 mb-1">Туған күні *</label>
+                    <input type="date" id="buyer-birth" required min="1900-01-01" class="w-full border rounded-xl px-3 py-2 text-xs bg-white">
+                </div>
+                <div>
                     <label id="lbl-b-pass1" class="block text-xs font-bold text-gray-700 mb-1">Құпия сөз (кемінде 8 таңба) *</label>
                     <div class="relative">
                         <input type="password" id="buyer-pass1" required placeholder="Құпия сөз" class="w-full border rounded-xl px-3 py-2 pr-9 text-xs">
@@ -797,6 +801,10 @@ body.dark #kgpd-bar .kgpd-b-buy{background:linear-gradient(135deg,var(--d-gold2)
                 <div>
                     <label id="lbl-s-iin" class="block text-xs font-bold text-gray-700 mb-1">ҚР ЖСН (12 сан) *</label>
                     <input type="text" id="seller-iin" required maxlength="12" placeholder="12 санды қазақстандық ЖСН" class="w-full border rounded-xl px-3 py-2 text-xs">
+                </div>
+                <div>
+                    <label id="lbl-s-birth" class="block text-xs font-bold text-gray-700 mb-1">Туған күні *</label>
+                    <input type="date" id="seller-birth" required min="1900-01-01" class="w-full border rounded-xl px-3 py-2 text-xs bg-white">
                 </div>
                 <div>
                     <label id="lbl-s-pdf" class="block text-xs font-bold text-gray-700 mb-1">ЖСН куәлігі (PDF файлы) *</label>
@@ -1146,6 +1154,7 @@ body.dark #kgpd-bar .kgpd-b-buy{background:linear-gradient(135deg,var(--d-gold2)
                 <div class="bg-white rounded-2xl p-3 border border-gray-200 shadow-sm text-center cursor-pointer hover:bg-red-50 transition" onclick="handleLogout()">
                     <span id="lbl-logout" class="text-red-600 font-bold text-xs">Жүйеден шығу</span>
                 </div>
+                <div id="kg-copyright" class="text-center text-[11px] text-gray-400 font-semibold mt-3 pb-2 select-none">© Амалханұлы Бағлан</div>
                 </div><!-- /kg-pcol right -->
             </div>
         </div>
@@ -2085,6 +2094,7 @@ body.dark #kgpd-bar .kgpd-b-buy{background:linear-gradient(135deg,var(--d-gold2)
             const surname = document.getElementById('buyer-surname').value.trim();
             const phone = document.getElementById('buyer-phone').value.trim();
             const gender = document.getElementById('buyer-gender').value;
+            const birth = document.getElementById('buyer-birth').value;
             const p1 = document.getElementById('buyer-pass1').value;
             const p2 = document.getElementById('buyer-pass2').value;
             const robot = document.getElementById('buyer-robot').checked;
@@ -2095,7 +2105,8 @@ body.dark #kgpd-bar .kgpd-b-buy{background:linear-gradient(135deg,var(--d-gold2)
             if (!isLatinPassword(p1)) { showError(errorBox, "Құпия сөз кемінде 8 таңбадан, әріп пен саннан тұруы тиіс!"); return; }
             if (p1 !== p2) { showError(errorBox, "Құпия сөздер сәйкес келмейді!"); return; }
 
-            const newUser = { role: window.__courier?'Доставщик':'Сатып алушы', name, surname, nickname: name, phone: '', email: phone, gender, password: p1, avatar: null, address: "" };
+            { const ag = kgAge(birth); if (ag === null) { showError(errorBox, "Туған күні дұрыс емес"); return; } if (ag < 16) { showError(errorBox, "Тіркелу үшін кемінде 16 жаста болуыңыз керек"); return; } }
+            const newUser = { role: window.__courier?'Доставщик':'Сатып алушы', name, surname, nickname: name, phone: '', email: phone, gender, birth, password: p1, avatar: null, address: "" };
             saveNewUserAndLogin(newUser, errorBox);
         }
 
@@ -2104,6 +2115,7 @@ body.dark #kgpd-bar .kgpd-b-buy{background:linear-gradient(135deg,var(--d-gold2)
             const name = document.getElementById('seller-name').value.trim();
             const surname = document.getElementById('seller-surname').value.trim();
             const iin = document.getElementById('seller-iin').value.trim();
+            const birth = document.getElementById('seller-birth').value;
             const pdfFile = document.getElementById('seller-pdf-file').files[0];
             const phone = document.getElementById('seller-phone').value.trim();
             const email = document.getElementById('seller-email').value.trim();
@@ -2141,7 +2153,8 @@ body.dark #kgpd-bar .kgpd-b-buy{background:linear-gradient(135deg,var(--d-gold2)
             if (!isLatinPassword(p1)) { showError(errorBox, "Құпия сөз кемінде 8 таңбадан, әріп пен саннан тұруы тиіс!"); return; }
             if (p1 !== p2) { showError(errorBox, "Құпия сөздер сәйкес келмейді!"); return; }
 
-            const newUser = { role: 'Сатушы', name, surname, nickname: name, iin, pdfFileName: pdfFile.name, phone, email, gender, address: addressDetail, password: p1, avatar: null };
+            { const ag = kgAge(birth), ai = kgAge(kgBirthFromIin(iin)); if (ag === null) { showError(errorBox, "Туған күні дұрыс емес"); return; } if (ag < 17 || (ai !== null && ai < 17)) { showError(errorBox, "Сатушы болу үшін кемінде 17 жаста болуыңыз керек"); return; } }
+            const newUser = { role: 'Сатушы', name, surname, nickname: name, iin, birth, pdfFileName: pdfFile.name, phone, email, gender, address: addressDetail, password: p1, avatar: null };
             saveNewUserAndLogin(newUser, errorBox);
         }
 
@@ -2613,8 +2626,18 @@ Object.assign(DICT,{'Құпия сөз тым қысқа: кемінде 8 та�
  _se(el,t);try{el.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}};})();
 </script>
 <script>
+/* ===== жас шектеуі: көмекші функциялар ===== */
+window.kgAge=function(v){if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;const y=+v.slice(0,4),m=+v.slice(5,7),d=+v.slice(8,10);const b=new Date(y,m-1,d);if(b.getFullYear()!==y||b.getMonth()!==m-1||b.getDate()!==d||y<1900)return null;const t=new Date();if(b>t)return null;let a=t.getFullYear()-y;if(t.getMonth()<m-1||(t.getMonth()===m-1&&t.getDate()<d))a--;return a;};
+window.kgBirthFromIin=function(i){i=String(i||'');if(!/^\d{12}$/.test(i))return '';const c=+i[6],b=(c===1||c===2)?1800:(c===3||c===4)?1900:(c===5||c===6)?2000:0;if(!b)return '';return (b+ +i.slice(0,2))+'-'+i.slice(2,4)+'-'+i.slice(4,6);};
+(function(){const d=new Date(),iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');['buyer-birth','seller-birth'].forEach(id=>{const e=document.getElementById(id);if(e)e.max=iso;});})();
 /* ===== v5.2: per-field validation (red border + message under the wrong field) ===== */
 Object.assign(DICT,{
+'Туған күні дұрыс емес':['Неверная дата рождения','Invalid date of birth'],
+'Тіркелу үшін кемінде 16 жаста болуыңыз керек':['Для регистрации нужно быть не младше 16 лет','You must be at least 16 to sign up'],
+'Сайтқа кіру үшін кемінде 16 жаста болуыңыз керек':['Для входа на сайт нужно быть не младше 16 лет','You must be at least 16 to use this site'],
+'Сатушы болу үшін кемінде 17 жаста болуыңыз керек':['Чтобы стать продавцом, нужно быть не младше 17 лет','You must be at least 17 to become a seller'],
+'Бұл аккаунтқа басқа құрылғыдан кіріліп қойған. Алдымен сол құрылғыдан шығыңыз.':['В этот аккаунт уже выполнен вход с другого устройства. Сначала выйдите на том устройстве.','This account is already signed in on another device. Sign out there first.'],
+'Аккаунтқа басқа құрылғыдан кірілді, сондықтан осы құрылғыдан шығарылдыңыз.':['В аккаунт выполнен вход с другого устройства, поэтому вы вышли на этом.','The account was signed in on another device, so you were signed out here.'],
 'Бұл өрісті толтырыңыз':['Заполните это поле','Please fill in this field'],
 'Тек әріптерден тұруы керек (кемінде 2)':['Только буквы (минимум 2)','Letters only (at least 2)'],
 'Дұрыс телефон нөмірін жазыңыз (10–15 сан)':['Введите верный номер телефона (10–15 цифр)','Enter a valid phone number (10–15 digits)'],
@@ -2638,12 +2661,14 @@ const rq=e=>val(e)?'':REQ, ad=e=>val(e)?'':'Мекенжайды толтыры�
 const iin=e=>{const v=val(e);return !v?REQ:!/^\d{12}$/.test(v)?'ЖСН дәл 12 саннан тұруы керек':!isValidKazakhstanIIN(v)?'ЖСН қате: бақылау санын, туған күнін немесе белгісін тексеріңіз':'';};
 const pdf=e=>{const f=val(e);return !f?'PDF файлын жүктеңіз':(/\.pdf$/i.test(f.name)||f.type==='application/pdf')?'':'Тек PDF файл қабылданады';};
 const rb=e=>e.checked?'':'«Мен робот емеспін» белгісін қойыңыз';
-const R={'buyer-name':nm,'buyer-surname':nm,'buyer-phone':em,'buyer-pass1':pw,'buyer-pass2':pw2,'buyer-robot':rb,
+const bdB=e=>{const v=val(e);if(!v)return REQ;const a=kgAge(v);return a===null?'Туған күні дұрыс емес':a<16?'Тіркелу үшін кемінде 16 жаста болуыңыз керек':'';};
+const bdS=e=>{const v=val(e);if(!v)return REQ;const a=kgAge(v);if(a===null)return 'Туған күні дұрыс емес';const ai=kgAge(kgBirthFromIin(($('seller-iin')||{value:''}).value.trim()));return (a<17||(ai!==null&&ai<17))?'Сатушы болу үшін кемінде 17 жаста болуыңыз керек':'';};
+const R={'buyer-name':nm,'buyer-surname':nm,'buyer-phone':em,'buyer-birth':bdB,'seller-birth':bdS,'buyer-pass1':pw,'buyer-pass2':pw2,'buyer-robot':rb,
 'seller-name':nm,'seller-surname':nm,'seller-iin':iin,'seller-pdf-file':pdf,'seller-phone':ph,'seller-email':em,
 'seller-region-input':ad,'seller-district-input':ad,'seller-house-input':ad,'seller-city-input':ad,'seller-city-district-input':ad,'seller-apt-input':ad,
 'seller-pass1':pw,'seller-pass2':pw2,'seller-robot':rb,'login-identifier':em,'login-password':rq};
-const FORMS={'form-register-buyer':['buyer-name','buyer-surname','buyer-phone','buyer-pass1','buyer-pass2','buyer-robot'],
-'form-register-seller':['seller-name','seller-surname','seller-iin','seller-pdf-file','seller-email','seller-region-input','seller-district-input','seller-house-input','seller-city-input','seller-city-district-input','seller-apt-input','seller-pass1','seller-pass2','seller-robot'],
+const FORMS={'form-register-buyer':['buyer-name','buyer-surname','buyer-phone','buyer-birth','buyer-pass1','buyer-pass2','buyer-robot'],
+'form-register-seller':['seller-name','seller-surname','seller-iin','seller-birth','seller-pdf-file','seller-email','seller-region-input','seller-district-input','seller-house-input','seller-city-input','seller-city-district-input','seller-apt-input','seller-pass1','seller-pass2','seller-robot'],
 'form-login':['login-identifier','login-password']};
 const BOX={'form-register-buyer':'buyer-error-msg','form-register-seller':'seller-error-msg','form-login':'login-error-msg'};
 function red(e,on){e.style.borderColor=on?'#dc2626':'';on?e.setAttribute('aria-invalid','true'):e.removeAttribute('aria-invalid');if(e.type==='checkbox')e.parentElement.style.borderColor=on?'#dc2626':'';}
@@ -2747,7 +2772,7 @@ function buildUser(au){const m=au.user_metadata||{};let prev=null;try{prev=JSON.
  const u={role:m.role==='seller'?'Сатушы':m.role==='courier'?'Доставщик':'Сатып алушы',name:m.name||'',surname:m.surname||'',nickname:m.nickname||m.name||'',phone:m.phone||'',email:m.app_email||au.email,gender:m.gender||'',address:m.address||'',avatar:null,salt:au.id,authId:au.id};
  let sa=null;try{sa=localStorage.getItem('otanic_avatar_'+au.id);}catch(e){}
  u.avatar=sa||null;
- return (prev&&prev.salt===au.id)?Object.assign(u,prev,{avatar:prev.avatar||sa||null}):u;}
+ const rr=(prev&&prev.salt===au.id)?Object.assign(u,prev,{avatar:prev.avatar||sa||null}):u;if(m.birth){rr.birth=m.birth;rr.birthLocked=true;}return rr;}
 function applySession(sess){if(!sess||!sess.user)return false;
  currentUser=buildUser(sess.user);
  try{localStorage.setItem('otanic_user',JSON.stringify(currentUser));}catch(e){}
@@ -2764,15 +2789,49 @@ const friendly=(err)=>{const t=(err&&err.message||'').toLowerCase();
  if(t.includes('password'))return 'Құпия сөз өте әлсіз немесе қате.';
  return 'Қате пайда болды, қайта көріңіз.'+(err&&err.message?' ('+err.message+')':'');};
 
+/* ===== v9: жас шектеуі (16+/сатушы 17+) және бір уақытта тек бір құрылғы ===== */
+const DEV_KEY='otanic_device_id',HB_MS=45000,STALE_MS=120000;
+let hbTimer=null;
+const myDev=(function(){let d='';try{d=localStorage.getItem(DEV_KEY)||'';}catch(e){}
+ if(!d){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('d'+Date.now()+Math.random().toString(36).slice(2));try{localStorage.setItem(DEV_KEY,d);}catch(e){}}return d;})();
+const BUSY_MSG='Бұл аккаунтқа басқа құрылғыдан кіріліп қойған. Алдымен сол құрылғыдан шығыңыз.';
+const KICK_MSG='Аккаунтқа басқа құрылғыдан кірілді, сондықтан осы құрылғыдан шығарылдыңыз.';
+const minAge=role=>role==='seller'?17:16;
+const ageMsg=role=>role==='seller'?'Сатушы болу үшін кемінде 17 жаста болуыңыз керек':'Сайтқа кіру үшін кемінде 16 жаста болуыңыз керек';
+const tooYoung=m=>{const bi=m.birth||kgBirthFromIin(m.iin);if(!bi)return false;const a=kgAge(bi);return a!==null&&a<minAge(m.role);};
+async function claimDevice(){
+ try{const {error}=await sb.auth.updateUser({data:{dev_id:myDev,dev_seen:Date.now()}});if(error)throw error;
+  const r=await sb.auth.getUser();const m=(r.data&&r.data.user&&r.data.user.user_metadata)||{};return m.dev_id===myDev;}
+ catch(e){console.warn(e);return true;}}
+/* '' = кіруге болады, әйтпесе қате мәтіні */
+async function gateUser(user){const m=(user&&user.user_metadata)||{};
+ if(tooYoung(m))return ageMsg(m.role);
+ if(m.dev_id===myDev)return '';
+ if(m.dev_id&&Date.now()-(+m.dev_seen||0)<STALE_MS)return BUSY_MSG;
+ return (await claimDevice())?'':BUSY_MSG;}
+async function kick(msg){stopHB();try{sessionStorage.setItem('kg_notice',msg);}catch(e){}
+ currentUser=null;try{localStorage.removeItem('otanic_user');}catch(e){}
+ try{await sb.auth.signOut({scope:'local'});}catch(e){}location.reload();}
+async function beat(){if(!currentUser)return;
+ try{const r=await sb.auth.getUser();const u=r.data&&r.data.user;if(r.error||!u)return;const m=u.user_metadata||{};
+  if(m.dev_id&&m.dev_id!==myDev){kick(KICK_MSG);return;}
+  if(tooYoung(m)){kick(ageMsg(m.role));return;}
+  await sb.auth.updateUser({data:{dev_id:myDev,dev_seen:Date.now()}});}catch(e){}}
+function stopHB(){if(hbTimer){clearInterval(hbTimer);hbTimer=null;}}
+function startHB(){stopHB();hbTimer=setInterval(beat,HB_MS);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)beat();});
+
 window.saveNewUserAndLogin=async function(u,eb){
  try{const email=aliasEmail(u.email||u.phone);
   if(!email){showError(eb,'Дұрыс email жазыңыз (мысалы: name@gmail.com)');return;}
+  {const ag=kgAge(u.birth);if(ag===null){showError(eb,'Туған күні дұрыс емес');return;}if(ag<minAge(u.role==='Сатушы'?'seller':'buyer')){showError(eb,u.role==='Сатушы'?'Сатушы болу үшін кемінде 17 жаста болуыңыз керек':'Тіркелу үшін кемінде 16 жаста болуыңыз керек');return;}}
   const {data,error}=await sb.auth.signUp({email,password:u.password,options:{emailRedirectTo:location.origin+location.pathname,data:{
    name:u.name,surname:u.surname,role:u.role==='Сатушы'?'seller':u.role==='Доставщик'?'courier':'buyer',country:'KZ',phone:u.phone||'',
-   nickname:u.nickname||u.name,gender:u.gender||'',address:u.address||'',app_email:u.email||u.phone,iin:u.role==='Сатушы'?String(u.iin||''):''}}});
+   nickname:u.nickname||u.name,gender:u.gender||'',address:u.address||'',app_email:u.email||u.phone,birth:u.birth||'',iin:u.role==='Сатушы'?String(u.iin||''):''}}});
   if(error){console.error(error);showError(eb,friendly(error));return;}
   if(!data.session){showError(eb,'Поштаға растау хаты жіберілді. Сілтемені басып, кейін кіріңіз.');return;}
-  applySession(data.session);switchTab('home');
+  {const g=await gateUser(data.user);if(g){try{await sb.auth.signOut({scope:'local'});}catch(e){}showError(eb,g);return;}}
+  applySession(data.session);startHB();switchTab('home');
  }catch(e){console.error(e);showError(eb,'Қате пайда болды, қайта көріңіз.');}};
 
 window.handleLoginSubmit=async function(e){e.preventDefault();const eb=$('login-error-msg');eb.classList.add('hidden');
@@ -2780,10 +2839,11 @@ window.handleLoginSubmit=async function(e){e.preventDefault();const eb=$('login-
   if(!email){showError(eb,'Дұрыс email жазыңыз (мысалы: name@gmail.com)');return;}
   const {data,error}=await sb.auth.signInWithPassword({email,password:$('login-password').value});
   if(error){console.error(error);showError(eb,friendly(error));return;}
-  applySession(data.session);switchTab('home');
+  {const g=await gateUser(data.user);if(g){try{await sb.auth.signOut({scope:'local'});}catch(e){}showError(eb,g);return;}}
+  applySession(data.session);startHB();switchTab('home');
  }catch(err){console.error(err);showError(eb,'Қате пайда болды, қайта көріңіз.');}};
 
-window.handleLogout=async function(){try{await sb.auth.signOut();}catch(e){}
+window.handleLogout=async function(){try{stopHB();await sb.auth.updateUser({data:{dev_id:null,dev_seen:0}});}catch(e){}try{await sb.auth.signOut();}catch(e){}
  currentUser=null;localStorage.removeItem('otanic_user');location.reload();};
 
 /* password reset: real email link instead of the fake "1234" code */
@@ -2807,8 +2867,14 @@ sb.auth.onAuthStateChange((ev)=>{
 
 /* restore the real session on page load; drop any old fake local login */
 (async function(){try{const {data}=await sb.auth.getSession();
- if(data&&data.session)applySession(data.session);
- else{currentUser=null;localStorage.removeItem('otanic_user');openAuthGuard();}
+ if(data&&data.session){
+  let usr=data.session.user;try{const r=await sb.auth.getUser();if(r.data&&r.data.user)usr=r.data.user;}catch(e){}
+  const g=await gateUser(usr);
+  if(g){currentUser=null;try{localStorage.removeItem('otanic_user');}catch(e){}try{await sb.auth.signOut({scope:'local'});}catch(e){}openAuthGuard();showError($('login-error-msg'),g);}
+  else{applySession(data.session);startHB();}
+ }
+ else{currentUser=null;localStorage.removeItem('otanic_user');openAuthGuard();
+  try{const n=sessionStorage.getItem('kg_notice');if(n){sessionStorage.removeItem('kg_notice');showError($('login-error-msg'),n);}}catch(e){}}
 }catch(e){console.error(e);}})();
 })();
 </script>
@@ -6263,12 +6329,13 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
  window.openEditProfileModal=function(){const u=currentUser;if(!u)return;
   $('edit-name-input').value=u.name||'';$('edit-surname-input').value=u.surname||'';$('edit-nick-input').value=u.nickname||u.name||'';
   $('edit-gender-input').value=['Ер','Әйел','Көрсетілмеген'].indexOf(u.gender)>-1?u.gender:'Көрсетілмеген';
-  $('edit-birth-input').value=u.birth||birthFromIin(u.iin)||'';
+  $('edit-birth-input').value=u.birth||birthFromIin(u.iin)||'';$('edit-birth-input').disabled=!!u.birthLocked;
   $('modal-edit-profile').classList.remove('hidden');};
  window.saveProfileChanges=async function(){const u=currentUser;if(!u)return;
-  const name=$('edit-name-input').value.trim(),surname=$('edit-surname-input').value.trim(),nick=$('edit-nick-input').value.trim(),gender=$('edit-gender-input').value,birth=$('edit-birth-input').value;
+  const name=$('edit-name-input').value.trim(),surname=$('edit-surname-input').value.trim(),nick=$('edit-nick-input').value.trim(),gender=$('edit-gender-input').value,birth=u.birthLocked?u.birth:$('edit-birth-input').value;
   if(!name){alert(TT('Атыңызды жазыңыз','Введите имя','Enter your first name'));return;}
   if(birth&&new Date(birth)>new Date()){alert(TT('Туған күні дұрыс емес','Неверная дата рождения','Invalid date of birth'));return;}
+  if(birth&&kgAge(birth)!==null&&kgAge(birth)<(u.role==='Сатушы'?17:16)){alert(u.role==='Сатушы'?'Сатушы болу үшін кемінде 17 жаста болуыңыз керек':'Сайтқа кіру үшін кемінде 16 жаста болуыңыз керек');return;}
   Object.assign(u,{name:name,surname:surname,nickname:nick||name,gender:gender,birth:birth});
   persist();closeModal('modal-edit-profile');renderProfile();
   try{const s=await window.sb.auth.getSession(),id=s&&s.data&&s.data.session&&s.data.session.user.id;if(id)await window.sb.from('profiles').update({name:name,surname:surname,nickname:nick||name}).eq('id',id);}catch(e){console.warn(e);}};
