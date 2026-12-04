@@ -6598,8 +6598,8 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
  }
  function paintLinks(box){
   let f=$('kg-legal-links');
-  if(!f){f=document.createElement('div');f.id='kg-legal-links';f.className='kg-legal-links';const after=$('kgv-card')||box;after.after(f);}
-  else{const after=$('kgv-card')||box;if(after.nextElementSibling!==f)after.after(f);}
+  if(!f){f=document.createElement('div');f.id='kg-legal-links';f.className='kg-legal-links';const cp=$('kg-copy-p'),lb=$('lbl-logout'),lo=lb&&lb.parentElement;if(cp)cp.before(f);else if(lo)lo.after(f);else box.after(f);}
+  else{const cp=$('kg-copy-p');if(cp&&cp.previousElementSibling!==f)cp.before(f);}
   f.innerHTML=legalLinks('kgl');
  }
  function ov(html){let o=$('kg-ov2');if(o)o.remove();o=document.createElement('div');o.id='kg-ov2';o.className='kgx-ov';o.innerHTML='<div class="kgx-box">'+html+'</div>';o.addEventListener('click',e=>{if(e.target===o)o.remove();});document.body.appendChild(o);return o;}
@@ -6953,6 +6953,25 @@ html[data-kg-site="main"] #kgv-card{display:none!important}
  async function loadOk(){var c=sbc(),u=uid();if(!c||!u)return;
   try{var r=await c.rpc('my_seller_ok');if(!r.error&&typeof r.data==='boolean')window.kgSellerOk=r.data;}catch(e){}}
 
+ /* ---------- 1b. бұғатталған қолданушы жүйеден шығарылады ---------- */
+ async function loadBan(){
+  var c=sbc();if(!c||!uid()||isSup())return;
+  try{var r=await c.rpc('am_i_banned');
+   if(!r.error&&r.data===true){try{await c.auth.signOut();}catch(e){}try{localStorage.removeItem('otanic_user');}catch(e){}
+    alert(T('Аккаунтыңыз бұғатталған. Қолдау қызметіне жазыңыз.','Ваш аккаунт заблокирован. Напишите в поддержку.','Your account is blocked. Please contact support.'));location.reload();}}
+  catch(e){}
+ }
+ var banT=0;
+
+ /* ---------- 1c. заң сілтемелері: ең астында, авторлық құқықтың жанында ---------- */
+ function placeLegal(){
+  var f=$('kg-legal-links'),cp=$('kg-copy-p');
+  if(!f)return;
+  if(cp){if(cp.previousElementSibling!==f)cp.before(f);return;}
+  var lb=$('lbl-logout'),lo=lb&&lb.parentElement;
+  if(lo&&lo.nextElementSibling!==f)lo.after(f);
+ }
+
  /* ---------- 2. сатып алушыдан ЖСН сұрау ---------- */
  function iinOk(s){
   if(!/^\d{12}$/.test(s))return false;var d=s.split('').map(Number),mo=d[2]*10+d[3];
@@ -7073,7 +7092,8 @@ html[data-kg-site="main"] #kgv-card{display:none!important}
   var id=uid();
   if(id&&id!==lastUid){lastUid=id;window.kgSellerOk=undefined;loadOk();saveLang();iinFor='';}
   if(!id)lastUid='';
-  checkIin();
+  checkIin();placeLegal();
+  if(id&&Date.now()-banT>120000){banT=Date.now();loadBan();}
   if(Date.now()-discT>60000){discT=Date.now();loadDisc();}
  },1500);
 })();
