@@ -506,6 +506,46 @@ body.dark .kgv.wait{background:rgba(245,158,11,.08);border-color:rgba(245,158,11
 body.dark .kgv.bad{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.35);color:#fca5a5}
 body.dark .kgv-row{border-color:#1e2b45}body.dark .kgv-row button{background:#16223a;color:#e8edf5}body.dark .kgv-row button.g{background:#e8b04a;color:#1a1306}
 body.dark .kgpd-ver{color:#e8b04a}
+
+/* ===== сағат (тексерілуде), авторлық құқық, туған күн, пікір фотосы ===== */
+.kg-clock{display:inline-block;width:20px;height:20px;vertical-align:-4px;color:#f59e0b;flex:none}
+.kg-clock .h{transform-origin:12px 12px;animation:kgTick 24s linear infinite}
+.kg-clock .m{transform-origin:12px 12px;animation:kgTick 3s linear infinite}
+@keyframes kgTick{to{transform:rotate(360deg)}}
+.kgv-t .kg-clock{width:22px;height:22px}
+.kgx-go .kg-clock,.kgx-go:disabled .kg-clock{color:#fff;vertical-align:-5px}
+.kg-copy{text-align:center;font-size:11px;font-weight:600;color:#9ca3af;margin-top:12px;padding-bottom:8px;-webkit-user-select:none;user-select:none}
+#kg-copy-p{margin:0}
+.rvp-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:12px;background:#fff7ed;border:1px dashed #fb923c;color:#c2410c;font-weight:800;font-size:12px;cursor:pointer}
+.rvp-prev,.rvp-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rvp{position:relative;width:62px;height:62px;border-radius:12px;overflow:hidden;border:1px solid #fed7aa}
+.rvp img{width:100%;height:100%;object-fit:cover}
+.rvp button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:20px;text-align:center}
+.rvp-grid img{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid #fed7aa;cursor:zoom-in}
+body.dark .rvp-btn{background:rgba(232,176,74,.1);border-color:rgba(232,176,74,.5);color:#e8b04a}
+/* туған күн және профильді өзгерту терезесі */
+#modal-edit-profile input,#modal-edit-profile select,.kg-birth{width:100%;min-height:46px;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;font-size:14px;color:#1f2937;background:#fff;box-sizing:border-box;display:block;-webkit-appearance:none;appearance:none}
+#modal-edit-profile input[type=date],.kg-birth{line-height:1.2}
+#modal-edit-profile input::-webkit-calendar-picker-indicator,.kg-birth::-webkit-calendar-picker-indicator{opacity:.75;cursor:pointer;filter:invert(48%) sepia(90%) saturate(1700%) hue-rotate(350deg)}
+#modal-edit-profile label{font-size:12px;color:#9a3412}
+body.dark #modal-edit-profile input,body.dark #modal-edit-profile select,body.dark .kg-birth{background:#0c1628;color:#e8edf5;border-color:#22304d}
+body.dark #modal-edit-profile label{color:#f2c46d}
+
+/* ===== АҚ ТЕМА: минимал қызғылт сары (қараңғы тема және қолдау режимі өзгермейді) ===== */
+body:not(.dark):not(.support-mode){background:#fffaf3!important}
+body:not(.dark):not(.support-mode) .bg-gray-50{background-color:#fffaf3!important}
+body:not(.dark):not(.support-mode) .bg-gray-100{background-color:#fff5e8!important}
+body:not(.dark):not(.support-mode) :is(.border-gray-100,.border-gray-200,.border-gray-300),
+body:not(.dark):not(.support-mode) .border:not([class*="border-"]){border-color:#fde7c7}
+body:not(.dark):not(.support-mode) header.sticky,body:not(.dark):not(.support-mode) body>nav.fixed,body:not(.dark):not(.support-mode) nav.fixed{background:rgba(255,253,249,.97)!important;border-color:#fde7c7!important}
+body:not(.dark):not(.support-mode) :is(.bg-green-600,.bg-green-500,.bg-emerald-600,.bg-emerald-700,.bg-blue-600,.bg-blue-500){background:linear-gradient(135deg,#f97316,#ea580c)!important;color:#fff!important;border-color:transparent!important}
+body:not(.dark):not(.support-mode) :is(.hover\:bg-green-700:hover,.hover\:bg-emerald-700:hover,.hover\:bg-blue-700:hover){background:#c2410c!important}
+body:not(.dark):not(.support-mode) :is(.text-green-600,.text-green-700,.text-emerald-700,.text-blue-600,.text-blue-700){color:#c2410c!important}
+body:not(.dark):not(.support-mode) :is(.bg-green-50,.bg-blue-50){background:#fff7ed!important}
+body:not(.dark):not(.support-mode) :is(.border-green-200,.border-blue-200){border-color:#fed7aa!important}
+body:not(.dark):not(.support-mode) .kgc-cart:not([disabled]){background:linear-gradient(135deg,#f97316,#ea580c)!important;box-shadow:0 3px 8px rgba(234,88,12,.32)!important}
+body:not(.dark):not(.support-mode) :is(input,select,textarea):focus{border-color:#f97316!important;box-shadow:0 0 0 3px rgba(249,115,22,.15)!important;outline:none}
+body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shadow:0 4px 14px rgba(194,65,12,.07)!important}
 </style>
 </head>
 <script>window.__t0=Date.now();</script><body id="body-root" class="bg-gray-100 text-gray-800 font-sans pb-28 min-h-screen transition-colors duration-200">
@@ -830,6 +870,7 @@ body.dark .kgpd-ver{color:#e8b04a}
                     <input type="checkbox" id="buyer-robot" required class="w-4 h-4 text-green-600 rounded">
                     <label id="lbl-b-robot" for="buyer-robot" class="text-xs font-semibold text-gray-700">Мен робот емеспін</label>
                 </div>
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">Туған күні</label><input type="date" class="kg-birth" required></div>
                 <label class="flex items-start gap-2 bg-gray-50 p-2.5 rounded-xl border"><input type="checkbox" required class="mt-0.5 w-4 h-4 rounded"><span class="kg-consent text-[11px] font-semibold text-gray-700"></span></label>
                 <div id="buyer-error-msg" class="text-red-500 text-[11px] font-semibold hidden bg-red-50 p-2 rounded-lg"></div>
                 <button type="submit" id="btn-b-submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-xs shadow">Растау</button>
@@ -934,6 +975,7 @@ body.dark .kgpd-ver{color:#e8b04a}
                     <input type="checkbox" id="seller-robot" required class="w-4 h-4 text-green-600 rounded">
                     <label id="lbl-s-robot" for="seller-robot" class="text-xs font-semibold text-gray-700">Мен робот емеспін</label>
                 </div>
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">Туған күні</label><input type="date" class="kg-birth" required></div>
                 <label class="flex items-start gap-2 bg-gray-50 p-2.5 rounded-xl border"><input type="checkbox" required class="mt-0.5 w-4 h-4 rounded"><span class="kg-consent text-[11px] font-semibold text-gray-700"></span></label>
                 <div id="seller-error-msg" class="text-red-500 text-[11px] font-semibold hidden bg-red-50 p-2 rounded-lg"></div>
                 <button type="submit" id="btn-s-submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-xs shadow">Растау</button>
@@ -1313,6 +1355,10 @@ body.dark .kgpd-ver{color:#e8b04a}
             <div>
                 <label class="block font-bold text-gray-700 mb-1">Пікіріңіз бен сапасы туралы:</label>
                 <textarea id="review-text-input" rows="3" placeholder="Товар қандай күйде келді?" class="w-full border rounded-xl p-2.5 focus:outline-none focus:border-orange-500"></textarea>
+            </div>
+            <div>
+                <label class="rvp-btn"><i class="fa-solid fa-camera"></i><span id="rv-photo-t">Фото қосу (0/4)</span><input id="rv-photo-input" type="file" accept="image/*" multiple class="hidden"></label>
+                <div id="rv-previews" class="rvp-prev"></div>
             </div>
             <button onclick="submitReview()" class="w-full py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow transition">Жіберу</button>
         </div>
@@ -2813,7 +2859,7 @@ window.saveNewUserAndLogin=async function(u,eb){
   if(!email){showError(eb,'Дұрыс email жазыңыз (мысалы: name@gmail.com)');return;}
   const {data,error}=await sb.auth.signUp({email,password:u.password,options:{emailRedirectTo:location.origin+location.pathname,data:{
    name:u.name,surname:u.surname,role:u.role==='Сатушы'?'seller':u.role==='Доставщик'?'courier':'buyer',country:'KZ',phone:u.phone||'',
-   nickname:u.nickname||u.name,gender:u.gender||'',address:u.address||'',app_email:u.email||u.phone,iin:''}}});
+   nickname:u.nickname||u.name,gender:u.gender||'',address:u.address||'',app_email:u.email||u.phone,iin:'',birth:window.__kgBirth||''}}});
   if(error){console.error(error);showError(eb,friendly(error));return;}
   if(!data.session){showError(eb,'Поштаға растау хаты жіберілді. Сілтемені басып, кейін кіріңіз.');return;}
   applySession(data.session);switchTab('home');
@@ -6517,6 +6563,7 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
 
  /* ---------- 4. сатушыны верификациялау ---------- */
  const V={row:null,known:false};
+ const CLOCK='<svg class="kg-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><line class="h" x1="12" y1="12" x2="12" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line class="m" x1="12" y1="12" x2="12" y2="5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
  window.kgVerified=new Set();
  function iinOk(s){
   if(!/^\d{12}$/.test(s))return false;const d=s.split('').map(Number),mo=d[2]*10+d[3];if(mo<1||mo>12)return false;
@@ -6526,7 +6573,7 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
  }
  async function loadMine(){
   const u=UID(),sb=SB();if(!u||!sb){return;}
-  try{const {data,error}=await sb.from('seller_verifications').select('status,note,created_at').eq('user_id',u).maybeSingle();if(error)throw error;V.row=data||null;V.known=true;}
+  try{const {data,error}=await sb.from('seller_verifications').select('status,note,created_at,iin').eq('user_id',u).maybeSingle();if(error)throw error;V.row=data||null;V.known=true;}
   catch(e){V.known=false;console.warn('seller_verifications:',e&&e.message||e);}
   paintCard();
  }
@@ -6543,10 +6590,10 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
   const st=V.row&&V.row.status;
   let msg,btn='',cls='kgv';
   if(st==='approved'){cls+=' ok';msg='✅ '+T('Тексерілген сатушы','Проверенный продавец','Verified seller');}
-  else if(st==='pending'){cls+=' wait';msg='⏳ '+T('Құжатыңыз тексеріліп жатыр','Ваш документ на проверке','Your document is under review');}
+  else if(st==='pending'){cls+=' wait';msg=T('Тексерілуде','Проверяется','Checking');}
   else if(st==='rejected'){cls+=' bad';msg='❌ '+T('Қабылданбады','Отклонено','Rejected')+(V.row.note?': '+E(V.row.note):'');btn=T('Қайта жүктеу','Загрузить заново','Upload again');}
   else{cls+=' bad';msg=T('Тауар қосу үшін ЖСН құжатын жүктеп, тексеруден өтіңіз','Чтобы добавлять товары, загрузите документ с ИИН и пройдите проверку','To add products, upload your IIN document and get verified');btn=T('Құжат жүктеу','Загрузить документ','Upload document');}
-  c.className=cls;c.innerHTML='<div class="kgv-t"><i class="fa-solid fa-id-card"></i><span>'+msg+'</span></div>'+(btn?'<button type="button" class="kgv-b" onclick="kgvForm()">'+E(btn)+'</button>':'');
+  c.className=cls;c.innerHTML='<div class="kgv-t">'+(st==='pending'?CLOCK:'<i class="fa-solid fa-id-card"></i>')+'<span>'+msg+'</span></div>'+(btn?'<button type="button" class="kgv-b" onclick="kgvForm()">'+E(btn)+'</button>':'');
   paintLinks(box);
  }
  function paintLinks(box){
@@ -6567,7 +6614,7 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
    const iin=$('kgv-iin').value.trim(),f=$('kgv-file').files[0],er=$('kgv-err');er.textContent='';
    if(!iinOk(iin)){er.textContent=T('ЖСН қате жазылған','ИИН указан неверно','Invalid IIN');return;}
    if(!f){er.textContent=T('PDF таңдаңыз','Выберите PDF','Choose a PDF');return;}
-   this.disabled=true;const ok=await submitDoc(iin,f,er);this.disabled=false;if(ok)o.remove();};
+   const bt=this,ob=bt.innerHTML;bt.disabled=true;bt.innerHTML=CLOCK+' '+E(T('Жіберілуде','Отправка','Sending'));const ok=await submitDoc(iin,f,er);bt.disabled=false;bt.innerHTML=ob;if(ok)o.remove();};
  };
  async function submitDoc(iin,f,er){
   const sb=SB(),u=UID();
@@ -6578,8 +6625,17 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
   try{
    const path=u+'/id.pdf';
    const up=await sb.storage.from('seller-docs').upload(path,f,{upsert:true,contentType:'application/pdf'});if(up.error)throw up.error;
-   const r=await sb.from('seller_verifications').upsert({user_id:u,iin:iin,doc_path:path,status:'pending',note:null},{onConflict:'user_id'});if(r.error)throw r.error;
-   window.__kgSellerDoc=null;await loadMine();toast('✅ '+T('Құжат жіберілді. Қолдау қызметі тексереді','Документ отправлен. Поддержка проверит','Document sent. Support will review it'));return true;
+   let st='pending';
+   const rp=await sb.rpc('submit_seller_verification',{p_iin:iin,p_doc:path});
+   if(rp.error){
+    const m=String(rp.error.message||'');
+    if(/underage/i.test(m))return fail(T('Сатушы болу үшін 17 жас толуы керек','Чтобы стать продавцом, нужно быть не младше 17 лет','Sellers must be at least 17'));
+    if(/bad_iin/i.test(m))return fail(T('ЖСН қате','ИИН неверный','Invalid IIN'));
+    if(/not_seller/i.test(m))return fail(T('Бұл аккаунт сатушы емес','Этот аккаунт не продавец','This account is not a seller'));
+    const r=await sb.from('seller_verifications').upsert({user_id:u,iin:iin,doc_path:path,status:'pending',note:null},{onConflict:'user_id'});if(r.error)throw r.error;
+   }else st=String(rp.data||'pending');
+   window.__kgSellerDoc=null;idbDel();await loadMine();
+   toast(st==='approved'?'✅ '+T('Сатушы ретінде расталдыңыз','Вы подтверждены как продавец','You are verified as a seller'):'✅ '+T('Құжат жіберілді','Документ отправлен','Document sent'));return true;
   }catch(e){console.error(e);return fail(T('Жүктеу сәтсіз. Серверде верификация бапталмаған болуы мүмкін','Не удалось загрузить. Возможно, верификация не настроена на сервере','Upload failed. Verification may not be set up on the server'));}
  }
  window.kgvReview=async function(){
@@ -6602,14 +6658,31 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
    };
   }catch(e){console.error(e);const L=$('kgv-list');if(L)L.textContent=T('Жүктелмеді (кесте жасалмаған болуы мүмкін)','Не загрузилось (возможно, таблица не создана)','Failed to load (table may be missing)');}
  };
- /* тіркелу кезінде таңдалған құжатты автоматты жүктеу (сессия болса) */
- let tries=0;const iv=setInterval(function(){
-  if(++tries>90){clearInterval(iv);return;}
-  const d=window.__kgSellerDoc;if(!d||!d.file||!UID()||!isSel())return;
-  clearInterval(iv);if(iinOk(String(d.iin||'')))submitDoc(String(d.iin),d.file,null);else window.__kgSellerDoc=null;
- },2000);
+ /* тіркелу кезінде таңдалған құжатты IndexedDB-де сақтап, сессия болғанда жүктеу */
+ const IDB={
+  open(){return new Promise(function(res,rej){const r=indexedDB.open('kg_pending',1);r.onupgradeneeded=function(){r.result.createObjectStore('doc');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});},
+  async put(v){try{const d=await this.open();await new Promise(function(res,rej){const t=d.transaction('doc','readwrite');t.objectStore('doc').put(v,'seller');t.oncomplete=res;t.onerror=function(){rej(t.error);};});}catch(e){}},
+  async get(){try{const d=await this.open();return await new Promise(function(res,rej){const q=d.transaction('doc').objectStore('doc').get('seller');q.onsuccess=function(){res(q.result||null);};q.onerror=function(){rej(q.error);};});}catch(e){return null;}},
+  async del(){try{const d=await this.open();await new Promise(function(res){const t=d.transaction('doc','readwrite');t.objectStore('doc').delete('seller');t.oncomplete=res;t.onerror=res;});}catch(e){}}
+ };
+ function idbDel(){IDB.del();}
+ let saved=false,busyUp=false;
+ setInterval(async function(){
+  if(busyUp)return;
+  try{
+   const m=window.__kgSellerDoc;
+   if(m&&m.file&&!saved){saved=true;await IDB.put({iin:m.iin,file:m.file});}
+   if(!UID()||!isSel()||!V.known)return;
+   if(V.row)return;
+   const d=(m&&m.file)?m:await IDB.get();if(!d||!d.file)return;
+   busyUp=true;
+   if(iinOk(String(d.iin||'')))await submitDoc(String(d.iin),d.file,null);else await IDB.del();
+  }catch(e){}finally{busyUp=false;}
+ },3000);
  /* верификациясыз сатушы жаңа тауар қоса алмайды */
  try{const _opf=openProductForm;window.openProductForm=openProductForm=function(id){
+  if(!id&&!isSel()&&!isSup()){toast(T('Тауарды тек сатушылар қоса алады','Добавлять товары могут только продавцы','Only sellers can add products'));return;}
+  if(!id&&isSel()&&!isSup()&&underage()){toast(T('Тауар қосу 17 жастан бастап рұқсат етіледі','Добавлять товары можно с 17 лет','Adding products is allowed from age 17'));return;}
   if(isSel()&&!isSup()&&!id&&V.known&&!(V.row&&V.row.status==='approved')){toast(T('Алдымен сатушы ретінде тексеруден өтіңіз','Сначала пройдите проверку продавца','Get verified as a seller first'));try{switchTab('profile');}catch(e){}setTimeout(()=>{if(!(V.row&&V.row.status==='pending'))window.kgvForm();},250);return;}
   return _opf.apply(this,arguments);};}catch(e){}
  try{const _rp=renderProfile;window.renderProfile=renderProfile=function(){const r=_rp.apply(this,arguments);try{paintCard();paintConsent();}catch(e){}return r;};}catch(e){}
@@ -6618,15 +6691,7 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
  setTimeout(function(){loadMine();loadVerified();},6000);
  try{window.sb&&window.sb.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED'||ev==='INITIAL_SESSION')setTimeout(loadMine,800);});}catch(e){}
 
- /* ---------- 5. пікір тек сатып алғандарға ---------- */
- try{const _orm=openReviewModal;window.openReviewModal=openReviewModal=async function(){
-  const p=currentSelectedProduct;
-  if(!UID()){toast(T('Алдымен жүйеге кіріңіз','Сначала войдите','Sign in first'));return;}
-  if(p&&p.sellerId!=='system'&&SB()){
-   try{const r=await SB().from('order_items').select('id').eq('buyer_id',UID()).eq('product_id',p.id).limit(1);
-    if(!r.error&&(!r.data||!r.data.length)){toast(T('Пікірді тек осы өнімді сатып алғандар жаза алады','Отзыв могут оставить только купившие этот товар','Only buyers of this product can review it'));return;}}catch(e){}
-  }
-  return _orm.apply(this,arguments);};}catch(e){}
+ /* ---------- 5. пікір: кез келген кірген пайдаланушы жаза алады (қараңыз: v2 блогы) ---------- */
 
  /* ---------- 6. өнім сілтемесі, «артқа» батырмасы, бөлісу, шағым ---------- */
  let skipPop=false;
@@ -6707,6 +6772,141 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
  }
  let raf=0;new MutationObserver(function(){if(raf)return;raf=setTimeout(function(){raf=0;try{aria();}catch(e){}},400);}).observe(document.body,{childList:true,subtree:true});
  aria();
+
+ /* ======================= v2: жас, құжат, пікір фотосы, т.б. ======================= */
+ const META={birth:''};
+ function birthFromIin(i){
+  if(!/^\d{12}$/.test(i||''))return '';const c=+i[6],b=(c===1||c===2)?1800:(c===3||c===4)?1900:(c===5||c===6)?2000:0,m=+i.slice(2,4),d=+i.slice(4,6);
+  if(!b||m<1||m>12||d<1||d>31)return '';return (b+ +i.slice(0,2))+'-'+i.slice(2,4)+'-'+i.slice(4,6);
+ }
+ function ageFrom(b){
+  const d=new Date(b);if(!b||isNaN(d))return null;const n=new Date();let a=n.getFullYear()-d.getFullYear();
+  const m=n.getMonth()-d.getMonth();if(m<0||(m===0&&n.getDate()<d.getDate()))a--;return a;
+ }
+ function curBirth(){return birthFromIin((V.row&&V.row.iin)||'')||(typeof currentUser!=='undefined'&&currentUser&&currentUser.birth)||META.birth||'';}
+ function underage(){const a=ageFrom(curBirth());return a!==null&&a<17;}
+ function paintAge(){const b=$('sx-add');if(b)b.style.display=(!isSel()||underage())?'none':'';}
+
+ async function loadMeta(){
+  try{const r=await SB().auth.getUser();const m=(r&&r.data&&r.data.user&&r.data.user.user_metadata)||{};META.birth=m.birth||'';
+   if(META.birth&&typeof currentUser!=='undefined'&&currentUser&&!currentUser.birth){currentUser.birth=META.birth;try{localStorage.setItem('otanic_user',JSON.stringify(currentUser));}catch(e){}}}catch(e){}
+  paintAge();
+ }
+ try{const _sp=saveProfileChanges;window.saveProfileChanges=saveProfileChanges=async function(){
+  const r=await _sp.apply(this,arguments);
+  try{const b=currentUser&&currentUser.birth;if(b&&SB()){await SB().auth.updateUser({data:{birth:b}});META.birth=b;}}catch(e){}
+  return r;};}catch(e){}
+
+ /* тіркелу: туған күн міндетті, сатушы 17+ және ЖСН-ге сәйкес */
+ document.addEventListener('submit',function(e){
+  const f=e.target;if(!f||(f.id!=='form-register-seller'&&f.id!=='form-register-buyer'))return;
+  const bi=f.querySelector('.kg-birth'),b=bi&&bi.value,er=$(f.id==='form-register-seller'?'seller-error-msg':'buyer-error-msg');
+  const fail=function(m){e.preventDefault();e.stopImmediatePropagation();if(er){er.textContent=m;er.classList.remove('hidden');}else toast(m);};
+  const a=ageFrom(b);
+  if(!b||a===null||a<0||a>110){fail(T('Туған күніңізді дұрыс таңдаңыз','Укажите корректную дату рождения','Enter a valid date of birth'));return;}
+  if(f.id==='form-register-seller'){
+   if(a<17){fail(T('Сатушы болу үшін 17 жас толуы керек','Чтобы стать продавцом, нужно быть не младше 17 лет','Sellers must be at least 17'));return;}
+   const bn=birthFromIin(((f.querySelector('#seller-iin')||{}).value||'').trim());
+   if(bn&&bn!==b){fail(T('Туған күні ЖСН-мен сәйкес емес','Дата рождения не совпадает с ИИН','Date of birth does not match the IIN'));return;}
+  }
+  window.__kgBirth=b;
+ },true);
+ document.querySelectorAll('.kg-birth').forEach(function(i){i.max=new Date().toISOString().slice(0,10);i.min='1900-01-01';});
+
+ /* тарифтер тек сатушыға көрінеді */
+ function paintTariff(){document.querySelectorAll('#info-dropdown-box button[onclick*="openTariffsModal"]').forEach(function(b){b.style.display=(isSel()||isSup())?'':'none';});}
+ try{const _ot=openTariffsModal;window.openTariffsModal=openTariffsModal=function(){if(!isSel()&&!isSup())return;return _ot.apply(this,arguments);};}catch(e){}
+
+ /* авторлық құқық белгісі: кіру, тіркелу, профиль */
+ const CP='<div class="kg-copy">© Амалханұлы Бағлан</div>';
+ function paintCopy(){
+  const lo=document.querySelector('[onclick="handleLogout()"]');
+  if(lo&&!$('kg-copy-p')){const d=document.createElement('div');d.id='kg-copy-p';d.innerHTML=CP;lo.after(d);}
+  ['form-login','form-register-buyer','form-register-seller'].forEach(function(id){const f=$(id);if(f&&!f.querySelector('.kg-copy')){const d=document.createElement('div');d.innerHTML=CP;f.appendChild(d.firstChild);}});
+ }
+
+ /* ---------- пікір: фото (бірнеше) және қатесіз жіберу ---------- */
+ const RV={files:[],busy:false},RVMARK='\n⟦IMG⟧';
+ async function shrink(f){
+  const url=URL.createObjectURL(f);
+  try{
+   const im=await new Promise(function(res,rej){const i=new Image();i.onload=function(){res(i);};i.onerror=rej;i.src=url;});
+   const sc=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');
+   c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   return await new Promise(function(res){c.toBlob(function(b){res(b);},'image/jpeg',.82);});
+  }finally{URL.revokeObjectURL(url);}
+ }
+ function rvPaint(){
+  const b=$('rv-previews');if(!b)return;
+  b.innerHTML=RV.files.map(function(f,i){return '<div class="rvp"><img src="'+f.url+'" alt=""><button type="button" aria-label="Remove" data-i="'+i+'">×</button></div>';}).join('');
+  const t=$('rv-photo-t');if(t)t.textContent=T('Фото қосу','Добавить фото','Add photos')+' ('+RV.files.length+'/4)';
+ }
+ document.addEventListener('change',async function(e){
+  if(!e.target||e.target.id!=='rv-photo-input')return;
+  const fs=Array.from(e.target.files||[]).filter(function(f){return /^image\//.test(f.type);}).slice(0,4-RV.files.length);
+  e.target.value='';
+  for(const f of fs){try{const bl=await shrink(f);if(bl)RV.files.push({blob:bl,url:URL.createObjectURL(bl)});}catch(x){}}
+  rvPaint();
+ });
+ document.addEventListener('click',function(e){
+  const b=e.target.closest&&e.target.closest('#rv-previews button[data-i]');
+  if(b){const f=RV.files.splice(+b.dataset.i,1)[0];if(f)URL.revokeObjectURL(f.url);rvPaint();}
+ });
+ window.openReviewModal=openReviewModal=function(){
+  RV.files.forEach(function(f){URL.revokeObjectURL(f.url);});RV.files=[];rvPaint();
+  try{setReviewRating(5);}catch(e){}
+  const tx=$('review-text-input');if(tx)tx.value='';
+  const m=$('modal-review');if(m)m.classList.remove('hidden');
+ };
+ window.submitReview=async function(){
+  if(RV.busy)return;
+  const t=$('review-text-input'),text=t?t.value.trim():'';
+  if(!text){toast(T('Пікіріңізді жазыңыз!','Напишите отзыв!','Write your review!'));return;}
+  const p=currentSelectedProduct,sb=SB();if(!p||!sb)return;
+  let user=null;try{const r=await sb.auth.getUser();user=r&&r.data&&r.data.user;}catch(e){}
+  if(!user){toast(T('Пікір қалдыру үшін жүйеге кіріңіз','Войдите, чтобы оставить отзыв','Sign in to leave a review'));return;}
+  if(p.sellerUid&&p.sellerUid===user.id){toast(T('Өз өніміңізге пікір жаза алмайсыз','Нельзя оставить отзыв на свой товар','You cannot review your own product'));return;}
+  RV.busy=true;const btn=document.querySelector('#modal-review button[onclick="submitReview()"]'),old=btn&&btn.innerHTML;
+  if(btn){btn.disabled=true;btn.innerHTML=CLOCK+' '+E(T('Жіберілуде','Отправка','Sending'));}
+  try{
+   const urls=[];
+   for(let i=0;i<RV.files.length;i++){
+    const path=user.id+'/rev-'+Date.now()+'-'+i+'.jpg';
+    const up=await sb.storage.from('product-images').upload(path,RV.files[i].blob,{contentType:'image/jpeg',cacheControl:'31536000'});
+    if(up.error){console.warn('review photo',up.error);continue;}
+    urls.push(sb.storage.from('product-images').getPublicUrl(path).data.publicUrl);
+   }
+   const nm=(typeof nameOf==='function'&&typeof currentUser!=='undefined')?nameOf(currentUser):'';
+   const base={product_id:p.id,user_id:user.id,user_name:nm||'?',stars:(typeof selectedReviewRating!=='undefined'?selectedReviewRating:5),text:text.slice(0,500)};
+   let r=await sb.from('reviews').insert(Object.assign({},base,{text:base.text+(urls.length?RVMARK+urls.join('|'):'')}));
+   if(r.error&&urls.length){console.warn('review with photos failed',r.error);r=await sb.from('reviews').insert(base);if(!r.error)toast(T('Пікір жіберілді, бірақ фото сақталмады','Отзыв отправлен, но фото не сохранились','Review sent, but photos were not saved'));}
+   if(r.error){console.error(r.error);toast(T('Пікір жіберілмеді','Отзыв не отправлен','Review was not sent')+' ('+(r.error.code||r.error.message||'error')+')');return;}
+   if(t)t.value='';RV.files=[];rvPaint();
+   try{closeModal('modal-review');}catch(e){}
+   try{if(typeof refreshReviews==='function')await refreshReviews();else{await window.__loadReviews();syncProducts();renderProductReviews();}}catch(e){console.warn(e);}
+   toast('✅ '+T('Пікіріңіз қосылды!','Отзыв добавлен!','Review added!'));
+  }catch(e){console.error(e);toast(T('Пікір жіберілмеді','Отзыв не отправлен','Review was not sent'));}
+  finally{RV.busy=false;if(btn){btn.disabled=false;btn.innerHTML=old;}}
+ };
+ function parseRv(t){const s=String(t||''),i=s.indexOf(RVMARK);if(i<0)return {text:s,imgs:[]};return {text:s.slice(0,i),imgs:s.slice(i+RVMARK.length).split('|').filter(function(u){return /^https?:\/\//.test(u);})};}
+ function rvList(){
+  const p=currentSelectedProduct,l=$('product-reviews-list');if(!p||!l)return;const r=p.reviews||[];
+  const me=(typeof uid!=='undefined')?uid:null;
+  l.innerHTML=r.length?r.slice().reverse().map(function(x){const q=parseRv(x.text);
+   return '<div class="bg-gray-50 p-2.5 rounded-xl border text-[11px] space-y-1"><div class="flex justify-between font-bold"><span>'+E(x.user)+'</span><span class="text-amber-500">'+'★'.repeat(x.stars)+'☆'.repeat(5-x.stars)+((x.uid&&me&&x.uid===me)?' <button type="button" aria-label="Delete" onclick="delReview('+x.id+')" class="text-red-500 ml-1"><i class="fa-solid fa-trash"></i></button>':'')+'</span></div><p class="text-gray-600 break-words">'+E(q.text)+'</p>'+(q.imgs.length?'<div class="rvp-grid">'+q.imgs.map(function(u){return '<img src="'+E(u)+'" alt="" loading="lazy" onclick="kgImg(this.src)">';}).join('')+'</div>':'')+'</div>';}).join(''):'<p class="text-gray-400 text-[11px]">—</p>';
+ }
+ try{const _rr=renderProductReviews;window.renderProductReviews=renderProductReviews=function(){const r=_rr.apply(this,arguments);try{rvList();}catch(e){}return r;};}catch(e){}
+ window.kgImg=function(u){
+  let o=$('kg-lightbox');if(o)o.remove();o=document.createElement('div');o.id='kg-lightbox';o.className='kgx-ov';o.style.background='rgba(0,0,0,.88)';
+  o.innerHTML='<img src="'+E(u)+'" alt="" style="max-width:100%;max-height:92vh;border-radius:14px">';o.onclick=function(){o.remove();};document.body.appendChild(o);
+ };
+
+ /* бәрін бір ретке келтіру */
+ function paintAll(){try{paintCopy();paintTariff();paintAge();}catch(e){}}
+ try{const _rp2=renderProfile;window.renderProfile=renderProfile=function(){const r=_rp2.apply(this,arguments);paintAll();return r;};}catch(e){}
+ setInterval(paintAll,2500);
+ setTimeout(function(){loadMeta();paintAll();},1600);
+ try{window.sb&&window.sb.auth.onAuthStateChange(function(){setTimeout(function(){loadMeta();paintAll();},900);});}catch(e){}
 })();
 </script>
 <script>
