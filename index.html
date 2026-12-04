@@ -266,9 +266,7 @@ body.dark #profile-name-line b,body.dark #profile-name-line span{text-shadow:0 1
 }
 </style>
     <link rel="manifest" href="/Kazakh-Clobal/manifest.json">
- <link rel="apple-touch-icon"
-sizes="180x180"
-href="/Kazakh-Clobal/icon-180.png">
+<link rel="apple-touch-icon" href="/Kazakh-Clobal/icon-192.png">
 
 <meta name="apple-mobile-web-app-capable" content="yes">
      <meta name="apple-mobile-web-app-title" content="Kazakh GLOBAL">
@@ -819,10 +817,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
                     <i class="fa-solid fa-store"></i>
                     <span id="lbl-role-seller">Сатушы (Тек Қазақстан азаматы)</span>
                 </button>
-                <button type="button" onclick="selectRole('courier')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow transition text-xs flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-truck-fast"></i>
-                    <span>Доставщик</span>
-                </button>
+
             </div>
 
             <!-- 3. САПЫП АЛУШЫНЫҢ ТІРКЕЛУ ФОРМАСЫ -->
@@ -2168,7 +2163,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
             }
         }
 
-        function selectRole(role) { window.__courier = role === 'courier'; if (role === 'buyer' || role === 'courier') switchAuthView('buyer'); else switchAuthView('seller'); }
+        function selectRole(role) { window.__courier = false; if (role === 'buyer') switchAuthView('buyer'); else switchAuthView('seller'); }
 
         function handleRegisterBuyer(e) {
             e.preventDefault();
@@ -6983,7 +6978,8 @@ html[data-kg-site="main"] #kgv-card{display:none!important}
   return c===d[11];
  }
  var iinFor='',iinBusy=false;
- async function checkIin(){
+ async function checkIin(){ return; /* ЖСН тек сатушыдан тіркелу кезінде сұралады */ }
+ async function checkIin_disabled(){
   var u=me(),id=uid(),c=sbc();
   if(SITE!=='main'||!u||!id||!c||isSup()||iinBusy||iinFor===id)return;
   if(/сатушы|seller|курьер|courier/i.test(String(u.role||'')))return;
@@ -7101,5 +7097,54 @@ html[data-kg-site="main"] #kgv-card{display:none!important}
 })();
 </script>
 
+
+<!-- ===== APP-CHAT: телефонда чат нағыз қосымшадай (беттің төбесіне секірмейді) ===== -->
+<style id="kg-appchat-css">
+@media (max-width:1023px){
+ html,body{overscroll-behavior-y:none}
+ body.kg-chat{position:fixed!important;inset:0;width:100%;overflow:hidden!important}
+ body.kg-chat>header.sticky,body.kg-chat>nav.fixed,body.kg-chat #feed-fab{display:none!important}
+ body.kg-chat main{padding:0!important;max-width:none!important;margin:0!important}
+ body.kg-chat #tab-dm:not(.hidden),body.kg-chat #tab-feed:not(.hidden){
+  position:fixed;left:0;right:0;top:0;height:var(--kg-vh,100dvh);z-index:45;
+  display:flex;flex-direction:column;background:#fff7ed;padding-top:env(safe-area-inset-top,0px)}
+ body.kg-chat.dark #tab-dm:not(.hidden),body.kg-chat.dark #tab-feed:not(.hidden){background:#0b1426}
+ body.kg-chat #tab-dm>div.max-w-2xl,body.kg-chat #tab-feed>div.max-w-2xl{
+  flex:1 1 auto;min-height:0;width:100%;max-width:42rem;margin:0 auto;padding:8px 8px 0!important;display:flex;flex-direction:column}
+ body.kg-chat #dm-list,body.kg-chat #feed-list{flex:1 1 auto;min-height:0!important;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ body.kg-chat #dm-composer,body.kg-chat #feed-composer{position:static!important;flex:0 0 auto;
+  padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+<script id="kg-appchat-js">
+(function(){
+ var mq=window.matchMedia('(max-width:1023px)');
+ function vv(){var h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+  document.documentElement.style.setProperty('--kg-vh',Math.round(h)+'px');
+  if(document.body.classList.contains('kg-chat')&&window.scrollY)window.scrollTo(0,0);}
+ if(window.visualViewport){visualViewport.addEventListener('resize',vv);visualViewport.addEventListener('scroll',vv);}
+ window.addEventListener('resize',vv);vv();
+ function open_(id){var e=document.getElementById(id);return !!e&&!e.classList.contains('hidden');}
+ function sync(){var on=mq.matches&&(open_('tab-dm')||open_('tab-feed'));
+  if(document.body.classList.contains('kg-chat')!==on){document.body.classList.toggle('kg-chat',on);vv();
+   if(on)setTimeout(function(){var l=document.getElementById(open_('tab-dm')?'dm-list':'feed-list');if(l)l.scrollTop=l.scrollHeight;},60);}}
+ ['tab-dm','tab-feed'].forEach(function(id){var e=document.getElementById(id);if(e)new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['class']});});
+ mq.addEventListener&&mq.addEventListener('change',sync);sync();
+ /* жаңа хабарда немесе қайта салғанда тізім өз ішінде төменге түседі, бет секірмейді */
+ function wrap(name,listId){var f=window[name];if(typeof f!=='function'||f.__kg)return;
+  var w=function(sc){var l=document.getElementById(listId),keep=0,near=true;
+   if(l){keep=l.scrollTop;near=l.scrollHeight-l.scrollTop-l.clientHeight<90;}
+   var r=f.apply(this,arguments);
+   if(l&&document.body.classList.contains('kg-chat'))requestAnimationFrame(function(){l.scrollTop=(sc||near)?l.scrollHeight:keep;});
+   return r;};
+  w.__kg=1;window[name]=w;}
+ function hook(){wrap('renderDM','dm-list');wrap('renderFeed','feed-list');}
+ hook();setTimeout(hook,1500);setTimeout(hook,4000);
+ /* жіберген кезде перне жабылып кетпесін */
+ document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('#dm-send-btn,#dm-composer button[onclick*="send"],#feed-composer button');
+  if(b&&document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName))e.preventDefault();},true);
+})();
+</script>
 </body>
 </html>
