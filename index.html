@@ -6683,7 +6683,7 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
  try{const _opf=openProductForm;window.openProductForm=openProductForm=function(id){
   if(!id&&!isSel()&&!isSup()){toast(T('Тауарды тек сатушылар қоса алады','Добавлять товары могут только продавцы','Only sellers can add products'));return;}
   if(!id&&isSel()&&!isSup()&&underage()){toast(T('Тауар қосу 17 жастан бастап рұқсат етіледі','Добавлять товары можно с 17 лет','Adding products is allowed from age 17'));return;}
-  if(isSel()&&!isSup()&&!id&&V.known&&!(V.row&&V.row.status==='approved')){toast(T('Алдымен сатушы ретінде тексеруден өтіңіз','Сначала пройдите проверку продавца','Get verified as a seller first'));try{switchTab('profile');}catch(e){}setTimeout(()=>{if(!(V.row&&V.row.status==='pending'))window.kgvForm();},250);return;}
+  if(isSel()&&!isSup()&&!id&&window.kgSellerOk===false){toast(T('Сатушы рұқсаты әлі берілмеген. Қолдау қызметіне жазыңыз','Разрешение продавца ещё не выдано. Напишите в поддержку','Seller permission is not granted yet. Contact support'));return;}
   return _opf.apply(this,arguments);};}catch(e){}
  try{const _rp=renderProfile;window.renderProfile=renderProfile=function(){const r=_rp.apply(this,arguments);try{paintCard();paintConsent();}catch(e){}return r;};}catch(e){}
  try{const _op=window.__onProducts;window.__onProducts=function(){try{if(_op)_op.apply(this,arguments);}finally{loadVerified();}};}catch(e){}
@@ -6918,5 +6918,166 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<!-- ===== KG26: ЖСН терезесі, тіл, автоаударма, жеңілдік бағасы ===== -->
+<style id="kg26-css">
+html[data-kg-site="main"] #kgv-card{display:none!important}
+#prof-lang-kk,#prof-lang-ru,#prof-lang-en,#lang-btn-kk,#lang-btn-ru,#lang-btn-en{padding:1px 6px!important;font-size:9px!important;line-height:1.5!important;border-radius:6px!important}
+#lang-select{padding:3px 4px!important;font-size:10px!important;border-radius:8px!important;width:auto!important;flex:none!important;height:26px!important;align-self:center}
+.kg26-ov{position:fixed;inset:0;z-index:10080;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.kg26-box{background:#fff;color:#111827;border-radius:14px;width:100%;max-width:300px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:system-ui,sans-serif}
+.kg26-box h3{margin:0 0 4px;font-size:15px;font-weight:800}
+.kg26-box p{margin:0 0 10px;font-size:12px;color:#6b7280}
+.kg26-box input{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px;font-size:15px;letter-spacing:2px;text-align:center;box-sizing:border-box;background:#fff;color:#111827}
+.kg26-box .er{color:#dc2626;font-size:12px;min-height:16px;margin:6px 0}
+.kg26-box .go{width:100%;border:0;border-radius:10px;padding:10px;background:#f97316;color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+.kg26-box .sk{display:block;margin:8px auto 0;border:0;background:none;color:#6b7280;font-size:11px;cursor:pointer}
+.kg-tr{margin-top:4px;padding-top:4px;border-top:1px dashed rgba(107,114,128,.4);font-size:12px;opacity:.9}
+.kg-old{color:#9ca3af;font-weight:600;margin-right:5px;font-size:.85em}
+.kg-pct{display:inline-block;background:#ef4444;color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:6px;margin-left:4px;vertical-align:middle}
+#kg26-note{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:10090;background:#111827;color:#fff;font:700 13px system-ui,sans-serif;padding:10px 16px;border-radius:999px;display:none;max-width:90vw;text-align:center}
+</style>
+<script id="kg26-js">
+(function(){
+ var SITE=document.documentElement.getAttribute('data-kg-site')||'main';
+ var $=function(i){return document.getElementById(i);};
+ var sbc=function(){return window.sb;};
+ var T=function(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;};
+ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+ function me(){try{return (typeof currentUser!=='undefined'&&currentUser)||null;}catch(e){return null;}}
+ function uid(){var u=me();return u?(u.authId||u.salt||''):'';}
+ function isSup(){try{return typeof isSupportMe==='function'&&isSupportMe();}catch(e){return false;}}
+ function note(m){var n=$('kg26-note');if(!n){n=document.createElement('div');n.id='kg26-note';document.body.appendChild(n);}n.textContent=m;n.style.display='block';clearTimeout(n._h);n._h=setTimeout(function(){n.style.display='none';},2800);}
+
+ /* ---------- 1. сатушы рұқсаты (базадан) ---------- */
+ var lastUid='';
+ async function loadOk(){var c=sbc(),u=uid();if(!c||!u)return;
+  try{var r=await c.rpc('my_seller_ok');if(!r.error&&typeof r.data==='boolean')window.kgSellerOk=r.data;}catch(e){}}
+
+ /* ---------- 2. сатып алушыдан ЖСН сұрау ---------- */
+ function iinOk(s){
+  if(!/^\d{12}$/.test(s))return false;var d=s.split('').map(Number),mo=d[2]*10+d[3];
+  if(mo<1||mo>12||d[6]<1||d[6]>6)return false;
+  var sum=0,i;for(i=0;i<11;i++)sum+=d[i]*(i+1);var c=sum%11;
+  if(c===10){var w=[3,4,5,6,7,8,9,10,11,1,2];sum=0;for(i=0;i<11;i++)sum+=d[i]*w[i];c=sum%11;if(c===10)return false;}
+  return c===d[11];
+ }
+ var iinFor='',iinBusy=false;
+ async function checkIin(){
+  var u=me(),id=uid(),c=sbc();
+  if(SITE!=='main'||!u||!id||!c||isSup()||iinBusy||iinFor===id)return;
+  if(/сатушы|seller|курьер|courier/i.test(String(u.role||'')))return;
+  try{if(sessionStorage.getItem('kg26_iin_skip')===id)return;}catch(e){}
+  iinBusy=true;
+  try{var r=await c.from('user_iin').select('user_id').eq('user_id',id).maybeSingle();
+   if(!r.error){iinFor=id;if(!r.data)showIin(id);}}
+  catch(e){}finally{iinBusy=false;}
+ }
+ function showIin(id){
+  if($('kg26-iin'))return;
+  var o=document.createElement('div');o.id='kg26-iin';o.className='kg26-ov';
+  o.innerHTML='<div class="kg26-box"><h3>'+esc(T('ЖСН енгізіңіз','Введите ИИН','Enter your IIN'))+'</h3><p>'+esc(T('12 санды ЖСН. Оны тек қолдау қызметі көреді.','12-значный ИИН. Его видит только служба поддержки.','12-digit IIN. Only the support team can see it.'))+'</p><input id="kg26-in" inputmode="numeric" maxlength="12" autocomplete="off"><div class="er" id="kg26-er"></div><button type="button" class="go" id="kg26-go">'+esc(T('Жіберу','Отправить','Submit'))+'</button><button type="button" class="sk" id="kg26-sk">'+esc(T('Кейінірек','Позже','Later'))+'</button></div>';
+  document.body.appendChild(o);
+  $('kg26-sk').onclick=function(){try{sessionStorage.setItem('kg26_iin_skip',id);}catch(e){}o.remove();};
+  $('kg26-go').onclick=async function(){
+   var v=$('kg26-in').value.trim(),er=$('kg26-er');er.textContent='';
+   if(!iinOk(v)){er.textContent=T('ЖСН қате жазылған','ИИН указан неверно','Invalid IIN');return;}
+   var bt=this;bt.disabled=true;
+   var r=await sbc().rpc('submit_buyer_iin',{p_iin:v});
+   bt.disabled=false;
+   if(r.error){er.textContent=/bad_iin/.test(r.error.message||'')?T('ЖСН қате','ИИН неверный','Invalid IIN'):T('Сақталмады, кейінірек көріңіз','Не сохранено, попробуйте позже','Not saved, try again later');return;}
+   o.remove();iinFor=id;
+   if(r.data==='seller'){note(T('ЖСН қабылданды, сіз сатушы болдыңыз','ИИН принят, вы теперь продавец','IIN accepted, you are now a seller'));setTimeout(function(){location.reload();},1500);}
+   else note(T('ЖСН қабылданды','ИИН принят','IIN accepted'));
+  };
+ }
+
+ /* ---------- 3. тілді сақтау ---------- */
+ function saveLang(){var c=sbc();if(!c||!uid())return;try{c.rpc('set_my_lang',{p_lang:currentLang}).then(function(){},function(){});}catch(e){}}
+ if(typeof setLang==='function'){var _s=setLang;window.setLang=setLang=function(){var r=_s.apply(this,arguments);try{saveLang();}catch(e){}return r;};}
+
+ /* ---------- 4. келген хабарламаларды өз тіліңізге автоаудару ---------- */
+ var det=function(t){return /[әіңғүұқөһӘІҢҒҮҰҚӨҺ]/.test(t)?'kk':/[\u0400-\u04FF]/.test(t)?'ru':'en';};
+ var cache={};
+ var dec=function(t){var a=document.createElement('textarea');a.innerHTML=t;return a.value;};
+ async function one(q,from,to){
+  var get=function(u){var c=new AbortController();setTimeout(function(){c.abort();},9000);return fetch(u,{signal:c.signal});};
+  try{var j=await(await get('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+from+'|'+to)).json();
+   var t=j&&j.responseData&&j.responseData.translatedText;
+   if(+j.responseStatus===200&&t&&!/MYMEMORY WARNING|QUERY LENGTH|INVALID|NO QUERY/i.test(t))return dec(t);}catch(e){}
+  try{var j2=await(await get('https://lingva.ml/api/v1/'+from+'/'+to+'/'+encodeURIComponent(q))).json();if(j2&&j2.translation)return j2.translation;}catch(e){}
+  return null;
+ }
+ async function xl(text,to){
+  var from=det(text);if(from===to)return null;
+  var key=to+'|'+text;if(cache[key])return cache[key];
+  var parts=[],cur='';(text.match(/[^.!?\n]+[.!?]*\s*/g)||[text]).forEach(function(s){if((cur+s).length>380&&cur){parts.push(cur);cur='';}cur+=s;});
+  if(cur)parts.push(cur);
+  var out=[];for(var i=0;i<parts.length;i++){var t=await one(parts[i].trim(),from,to);if(t==null)return null;out.push(t);}
+  return cache[key]=out.join(' ').replace(/\s+/g,' ').trim();
+ }
+ async function addTr(host,text,before){
+  var to=currentLang;if(det(text)===to)return;
+  var r=await xl(text,to);if(!r||!host.isConnected||host.querySelector('.kg-tr'))return;
+  var d=document.createElement('div');d.className='kg-tr';d.textContent='🌐 '+r;
+  if(before&&before.parentNode===host)host.insertBefore(d,before);else host.appendChild(d);
+ }
+ function procMsgs(){
+  if(isSup())return;
+  document.querySelectorAll('#dm-list .dm-msg').forEach(function(b){
+   if(b.dataset.kgtr)return;var st=b.getAttribute('style')||'';if(st.indexOf('background:#fff')<0)return;
+   if(b.querySelector('.tr-wrap'))return;b.dataset.kgtr='1';
+   var c=b.cloneNode(true);c.querySelectorAll('.tr-wrap,.kg-tr,img,.vp').forEach(function(x){x.remove();});
+   if(c.lastElementChild)c.lastElementChild.remove();
+   var t=c.textContent.trim();if(t.length<2)return;
+   addTr(b,t,b.lastElementChild);
+  });
+  document.querySelectorAll('#feed-list>div').forEach(function(d){
+   var p=d.querySelector('p.break-words');if(!p||p.dataset.kgtr)return;p.dataset.kgtr='1';
+   var t=p.textContent.trim();if(t.length<2)return;
+   addTr(d,t,null);
+  });
+ }
+
+ /* ---------- 5. жеңілдік бағасы (үсті сызылады) ---------- */
+ var disc={},discT=0;
+ async function loadDisc(){
+  var c=sbc();if(!c)return;
+  try{var r=await c.from('products').select('id,old_price_kzt,discount_pct,discount_left').not('old_price_kzt','is',null);
+   if(r.error)return;var m={};(r.data||[]).forEach(function(x){m[x.id]=x;});disc=m;patch();}catch(e){}
+ }
+ function oldTxt(d){try{return fmt(Number(d.old_price_kzt)/RATES.KZT);}catch(e){return Math.round(d.old_price_kzt).toLocaleString('ru')+' ₸';}}
+ function patch(){
+  if(!Object.keys(disc).length)return;
+  document.querySelectorAll('.product-card').forEach(function(card){
+   var m=(card.getAttribute('onclick')||'').match(/openProductDetail\((\d+)\)/);if(!m)return;
+   var d=disc[m[1]],sp=card.querySelector('span.font-black');if(!d||!sp)return;
+   var key=(typeof currency!=='undefined'?currency:'')+d.old_price_kzt;if(sp.dataset.kgd===key)return;sp.dataset.kgd=key;
+   card.querySelectorAll('.kg-old,.kg-pct').forEach(function(x){x.remove();});
+   var o=document.createElement('s');o.className='kg-old';o.textContent=oldTxt(d);sp.parentNode.insertBefore(o,sp);
+   var g=document.createElement('span');g.className='kg-pct';g.textContent='-'+d.discount_pct+'%';sp.after(g);
+  });
+  var dp=$('detail-product-price'),cp=null;try{cp=currentSelectedProduct;}catch(e){}
+  if(dp&&cp&&disc[cp.id]){
+   var d2=disc[cp.id],k2=(typeof currency!=='undefined'?currency:'')+d2.old_price_kzt+'|'+dp.textContent;
+   if(dp.dataset.kgd!==k2){dp.dataset.kgd=k2;
+    var ex=$('kg-old-price');if(ex)ex.remove();
+    var s=document.createElement('s');s.id='kg-old-price';s.className='kg-old';s.style.fontSize='16px';s.textContent=oldTxt(d2)+'  -'+d2.discount_pct+'%'+(d2.discount_left!=null?'  ('+d2.discount_left+' '+T('дана қалды','шт. осталось','left')+')':'');
+    dp.parentNode.insertBefore(s,dp);}
+  }
+ }
+ try{var _op=window.__onProducts;window.__onProducts=function(){try{if(_op)_op.apply(this,arguments);}finally{loadDisc();}};}catch(e){}
+
+ var obT=0;
+ new MutationObserver(function(){clearTimeout(obT);obT=setTimeout(function(){try{procMsgs();patch();}catch(e){}},250);}).observe(document.body,{childList:true,subtree:true});
+ setInterval(function(){
+  var id=uid();
+  if(id&&id!==lastUid){lastUid=id;window.kgSellerOk=undefined;loadOk();saveLang();iinFor='';}
+  if(!id)lastUid='';
+  checkIin();
+  if(Date.now()-discT>60000){discT=Date.now();loadDisc();}
+ },1500);
+})();
+</script>
+
 </body>
 </html>
