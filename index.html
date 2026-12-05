@@ -1097,7 +1097,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
 <textarea id="dm-input" rows="1" maxlength="500" placeholder="Хабарлама жазыңыз..." class="flex-1 border rounded-3xl px-4 py-2.5 text-sm resize-none bg-white" style="border-color:#fcd34d"></textarea>
 <button type="button" id="dm-send-btn" aria-label="Жіберу" class="w-11 h-11 rounded-full text-white items-center justify-center shrink-0" style="background:#f97316;display:none"><i class="fa-solid fa-paper-plane"></i></button><button type="button" id="dm-mic-btn" aria-label="Дауыс жазу" class="w-11 h-11 rounded-full text-white flex items-center justify-center shrink-0" style="background:#f97316;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"><i class="fa-solid fa-microphone"></i></button></div></div></div>
 <div id="tab-feed" class="tab-content hidden"><div class="max-w-2xl mx-auto" style="padding-bottom:110px">
-<div class="flex items-center gap-2 mb-2"><button type="button" onclick="switchTab('home')" aria-label="Артқа" class="w-9 h-9 rounded-full bg-white border shadow-sm"><i class="fa-solid fa-arrow-left"></i></button><h2 class="font-black text-lg">Әлемдік чат</h2></div>
+<div class="flex items-center gap-2 mb-2"><button type="button" onclick="switchTab('home')" aria-label="Артқа" class="w-9 h-9 rounded-full bg-white border shadow-sm"><i class="fa-solid fa-arrow-left"></i></button></div>
 
 <div id="feed-list" class="space-y-2"></div></div>
 <div id="feed-composer" class="fixed left-0 right-0 z-30 bg-white border-t p-2" style="bottom:64px"><div class="max-w-2xl mx-auto flex items-end gap-2">
@@ -3295,7 +3295,7 @@ window.submitReview=async function(){
  if(!text){alert('Пікіріңізді жазыңыз!');return;}
  const p=currentSelectedProduct;if(!p||!uid)return;
  if(p.sellerUid&&p.sellerUid===uid){alert('Өз өніміңізге пікір жаза алмайсыз');return;}
- const {error}=await sb.from('reviews').insert({product_id:p.id,user_id:uid,user_name:nameOf(currentUser),stars:selectedReviewRating,text:text.slice(0,500)});
+ const {error}=await kgRvInsert(sb,{product_id:p.id,user_id:uid,user_name:nameOf(currentUser),stars:selectedReviewRating,text:text.slice(0,500)});
  if(error){console.error(error);alert('Пікір жіберілмеді');return;}
  if(t)t.value='';closeModal('modal-review');await refreshReviews();alert('Пікіріңіз қосылды!');};
 window.delReview=async function(id){const {error}=await sb.from('reviews').delete().eq('id',id);if(error){console.error(error);return;}await refreshReviews();};
@@ -5635,11 +5635,10 @@ var BANKX={halyk:{name:'',value:''},freedom:{name:'',value:''}},PEND=[],pendSeen
   if(t.getAttribute('data-l')!==lg){
    t.setAttribute('data-l',lg);
    t.innerHTML='<button type="button" id="kgm-arc">📚 '+esc(T('Архив','Архив','Archive'))+'</button><button type="button" id="kgm-mut">🔇 '+esc(T('Тыйымдар','Баны','Bans'))+'</button>'+
-    '<span class="kgm-note">⏳ '+esc(T('Чат әр 24 сағат сайын тазаланады, барлық хабарлама осы архивте сақталады','Чат очищается каждые 24 часа, все сообщения хранятся в архиве','The chat clears every 24 hours; all messages are kept in the archive'))+'</span>';
+    ''; 
   }
   var h2=document.querySelector('#tab-feed h2'),hint=$('kg-feed-hint');
-  if(h2&&!hint){hint=document.createElement('span');hint.id='kg-feed-hint';h2.parentNode.appendChild(hint);}
-  if(hint)hint.textContent='⏳ '+T('24 сағат сайын тазаланады','Очищается каждые 24 ч','Clears every 24 h');
+
  }
  document.addEventListener('click',function(e){
   if(e.target.closest('#kgm-arc')){archive();return;}
@@ -6901,8 +6900,8 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
    }
    const nm=(typeof nameOf==='function'&&typeof currentUser!=='undefined')?nameOf(currentUser):'';
    const base={product_id:p.id,user_id:user.id,user_name:nm||'?',stars:(typeof selectedReviewRating!=='undefined'?selectedReviewRating:5),text:text.slice(0,500)};
-   let r=await sb.from('reviews').insert(Object.assign({},base,{text:base.text+(urls.length?RVMARK+urls.join('|'):'')}));
-   if(r.error&&urls.length){console.warn('review with photos failed',r.error);r=await sb.from('reviews').insert(base);if(!r.error)toast(T('Пікір жіберілді, бірақ фото сақталмады','Отзыв отправлен, но фото не сохранились','Review sent, but photos were not saved'));}
+   let r=await kgRvInsert(sb,Object.assign({},base,{text:base.text+(urls.length?RVMARK+urls.join('|'):'')}));
+   if(r.error&&urls.length){console.warn('review with photos failed',r.error);r=await kgRvInsert(sb,base);if(!r.error)toast(T('Пікір жіберілді, бірақ фото сақталмады','Отзыв отправлен, но фото не сохранились','Review sent, but photos were not saved'));}
    if(r.error){console.error(r.error);toast(window.kgRvErr?window.kgRvErr(r.error,T):T('Пікір жіберілмеді','Отзыв не отправлен','Review was not sent'));return;}
    if(t)t.value='';RV.files=[];rvPaint();
    try{closeModal('modal-review');}catch(e){}
@@ -7665,8 +7664,8 @@ async function submit(){
   }
   var base={product_id:pid,user_id:user.id,user_name:name,stars:RV.stars,text:text.slice(0,500)};
   var full=base.text+(urls.length?MARK+urls.join('|'):'');
-  var r=await sb.from('reviews').insert(Object.assign({},base,{text:full})).select('id').maybeSingle();
-  if(r.error&&urls.length){console.warn('with photos failed',r.error);full=base.text;r=await sb.from('reviews').insert(base).select('id').maybeSingle();if(!r.error)toast(L('Пікір жіберілді, бірақ фото сақталмады','Отзыв отправлен, но фото не сохранились','Review sent, but photos were not saved'));}
+  var r=await kgRvInsert(sb,Object.assign({},base,{text:full}),true);
+  if(r.error&&urls.length){console.warn('with photos failed',r.error);full=base.text;r=await kgRvInsert(sb,base,true);if(!r.error)toast(L('Пікір жіберілді, бірақ фото сақталмады','Отзыв отправлен, но фото не сохранились','Review sent, but photos were not saved'));}
   if(r.error){console.error(r.error);toast(window.kgRvErr?window.kgRvErr(r.error,L):L('Пікір жіберілмеді','Отзыв не отправлен','Review was not sent'));return;}
   closeRv();RV.busy=false;
   var got=await pullReviews(pid);
@@ -8650,7 +8649,8 @@ window.kgKycStart=start;
 })();
 </script>
 
-<script id="kgrv-js">window.kgRvErr=function(e,T){var c=String(e&&(e.code||e.message)||'error'),b=T('Пікір жіберілмеді','Отзыв не отправлен','Review was not sent');
+<script id="kgrv-js">window.kgRvInsert=async function(sb,row,sel){row=Object.assign({},row);var r;for(var i=0;i<6;i++){var q=sb.from('reviews').insert(row);if(sel)q=q.select('id').maybeSingle();r=await q;var e=r&&r.error;if(!e||e.code!=='PGRST204')return r;var m=String(e.message||'').match(/'([^']+)' column/);if(!m||!(m[1] in row))return r;console.warn('reviews: column missing in DB, skipped',m[1]);delete row[m[1]];}return r;};
+window.kgRvErr=function(e,T){var c=String(e&&(e.code||e.message)||'error'),b=T('Пікір жіберілмеді','Отзыв не отправлен','Review was not sent');
  if(c==='23503')return b+': '+T('өнім дерекқордағы кестеде жоқ (kg_reviews_fix.sql іске қосылсын)','товара нет в таблице (выполните kg_reviews_fix.sql)','the product is missing in the table (run kg_reviews_fix.sql)');
  if(c==='42501'||/row-level|policy/i.test(c))return b+': '+T('рұқсат жоқ (kg_reviews_fix.sql іске қосылсын)','нет прав (выполните kg_reviews_fix.sql)','permission denied (run kg_reviews_fix.sql)');
  return b+' ('+c+')';};</script>
@@ -8714,5 +8714,14 @@ body.dark #kgh .kgh-title{color:var(--d-ink,#fff)}
 })();
 </script>
 
+<style id="kgh-final">
+#tab-feed h2,#kg-feed-hint,#kg-feed-tools .kgm-note{display:none!important}
+#kgh-tabs button{color:#b45309;opacity:.75}
+#kgh-tabs button.on{color:#f97316;opacity:1;font-weight:900}
+#kgh-tabs button.on:after{background:linear-gradient(90deg,#f97316,#f59e0b)}
+body.dark #kgh-tabs button{color:var(--d-gold2,#f2c46d);opacity:.7}
+body.dark #kgh-tabs button.on{color:var(--d-gold,#e8b04a);opacity:1}
+body.dark #kgh-tabs button.on:after{background:var(--d-gold,#e8b04a)}
+</style>
 </body>
 </html>
