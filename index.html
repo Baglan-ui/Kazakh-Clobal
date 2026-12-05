@@ -269,7 +269,6 @@ body.dark #profile-name-line b,body.dark #profile-name-line span{text-shadow:0 1
 <link rel="apple-touch-icon"
 sizes="180x180"
 href="/Kazakh-Clobal/icon-180.png">
-
 <meta name="apple-mobile-web-app-capable" content="yes">
      <meta name="apple-mobile-web-app-title" content="Kazakh GLOBAL">
 <style id="kgpd-css">
@@ -7261,6 +7260,83 @@ body.dark .kgp-sheet{background:var(--d-card);color:var(--d-ink)}
 (function(){
  if(typeof openProductForm!=='function')return;var _f=openProductForm;
  window.openProductForm=openProductForm=function(id){var r=_f.apply(this,arguments);try{var p=(id!=null)?customProducts.find(function(x){return x.id===id;}):null,e=document.getElementById('pf-weight');if(e)e.value=(p&&p.weightKg)?p.weightKg:'';}catch(e){}return r;};
+})();
+</script>
+
+<!-- ===== KG28: «Қосымша туралы» жеке беті ===== -->
+<style id="kg28-css">
+:root{--ab-card:#fff;--ab-line:#e5e7eb;--ab-mut:#6b7280;--ab-soft:#fff7ed;--ab-acc:#f97316}
+body.dark{--ab-card:var(--d-card);--ab-line:var(--d-line);--ab-mut:var(--d-mut);--ab-soft:var(--d-card2);--ab-acc:var(--d-gold)}
+#tab-about .ab-wrap{max-width:42rem;margin:0 auto;padding-bottom:90px}
+#tab-about .ab-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+#tab-about .ab-back{width:36px;height:36px;border-radius:50%;border:1px solid var(--ab-line);background:var(--ab-card);flex:none}
+#tab-about h2.ab-t{font-size:18px;font-weight:900;color:var(--ab-acc)}
+#tab-about .ab-hero{border-radius:20px;padding:18px;color:#fff;background:linear-gradient(135deg,#f97316,#c2410c 70%,#f59e0b 135%);margin-bottom:12px}
+#tab-about .ab-hero b{display:block;font-size:22px;font-weight:900;letter-spacing:.02em}
+#tab-about .ab-hero p{font-size:13px;line-height:1.45;margin-top:6px;opacity:.95}
+#tab-about .ab-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#tab-about .ab-chips span{font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.22)}
+#tab-about .ab-sec{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-acc);margin:18px 2px 8px}
+#tab-about .ab-card{background:var(--ab-card);border:1px solid var(--ab-line);border-radius:16px;padding:12px;margin-bottom:8px}
+#tab-about .ab-card p{font-size:13px;line-height:1.5;color:var(--ab-mut)}
+#tab-about .ab-step{display:flex;gap:12px;align-items:center}
+#tab-about .ab-shot{flex:none;width:58px;height:96px;color:#6b7280}
+body.dark #tab-about .ab-shot{color:#94a3b8}
+#tab-about .ab-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ab-acc);color:#fff;font-size:11px;font-weight:900;margin-right:6px}
+#tab-about .ab-step b{font-size:14px;font-weight:900}
+#tab-about .ab-step p{margin-top:3px}
+#tab-about .ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tab-about .ab-grid .ab-card{margin:0}
+#tab-about .ab-grid b{font-size:13px;font-weight:900;display:block;margin-bottom:2px}
+#tab-about .ab-grid p{font-size:12px}
+</style>
+<script id="kg28-js">
+(function(){
+ var $=function(i){return document.getElementById(i);};
+ var T=function(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;};
+ var O='#f97316',G='#e5e7eb',D='currentColor';
+ /* кішкентай экран суреттері (иллюстрация) */
+ function phone(inner){return '<svg class="ab-shot" viewBox="0 0 58 96" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="55" height="93" rx="9" fill="#fff" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/><rect x="20" y="5" width="18" height="3" rx="1.5" fill="currentColor" fill-opacity=".3"/>'+inner+'</svg>';}
+ var bar=function(x,y,w,c,o){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="5" rx="2.5" fill="'+(c||D)+'" fill-opacity="'+(o||.25)+'"/>';};
+ var SH={
+  reg:function(){return phone(bar(8,20,42)+bar(8,30,42)+bar(8,40,42)+bar(8,50,42)+'<rect x="8" y="64" width="42" height="11" rx="5.5" fill="'+O+'"/>');},
+  cat:function(){var s='';[[8,18],[31,18],[8,52],[31,52]].forEach(function(q){s+='<rect x="'+q[0]+'" y="'+q[1]+'" width="19" height="22" rx="4" fill="'+O+'" fill-opacity=".18"/>'+bar(q[0],q[1]+26,15)+bar(q[0],q[1]+33,9,O,.8);});return phone(s);},
+  chat:function(){return phone('<rect x="8" y="20" width="30" height="12" rx="6" fill="currentColor" fill-opacity=".15"/><rect x="20" y="37" width="30" height="12" rx="6" fill="'+O+'"/><rect x="8" y="54" width="24" height="12" rx="6" fill="currentColor" fill-opacity=".15"/><rect x="8" y="78" width="42" height="9" rx="4.5" fill="currentColor" fill-opacity=".12"/>');},
+  ship:function(){var s='';[0,1,2,3].forEach(function(i){var y=18+i*17;s+='<rect x="7" y="'+y+'" width="44" height="13" rx="5" fill="none" stroke="'+(i===1?O:G)+'" stroke-width="1.6"/><circle cx="14" cy="'+(y+6.5)+'" r="3" fill="'+(i===1?O:G)+'"/>'+bar(21,y+4,16)+bar(40,y+4,8,O,.7);});return phone(s+'<rect x="8" y="86" width="42" height="5" rx="2.5" fill="'+O+'"/>');},
+  pay:function(){return phone('<rect x="8" y="18" width="42" height="24" rx="5" fill="#f14635"/><rect x="8" y="46" width="13" height="8" rx="3" fill="#7ac143"/><rect x="23" y="46" width="13" height="8" rx="3" fill="#00995d"/><rect x="38" y="46" width="12" height="8" rx="3" fill="#f14635"/>'+bar(8,60,42)+bar(8,69,26,O,.8)+'<rect x="8" y="80" width="42" height="9" rx="4.5" fill="#16a34a"/>');},
+  ok:function(){return phone('<circle cx="29" cy="40" r="15" fill="#16a34a"/><path d="M22 40l5 5 10-11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+bar(12,64,34)+bar(16,74,26));},
+  sel:function(){var s='';[0,1,2].forEach(function(i){var y=18+i*22;s+='<rect x="7" y="'+y+'" width="44" height="18" rx="5" fill="none" stroke="'+G+'" stroke-width="1.6"/>'+bar(11,y+4,22)+'<circle cx="38" cy="'+(y+9)+'" r="4" fill="#16a34a"/><circle cx="46" cy="'+(y+9)+'" r="4" fill="#dc2626"/>';});return phone(s);},
+  feed:function(){var s='';[0,1,2].forEach(function(i){var y=18+i*24;s+='<circle cx="13" cy="'+(y+5)+'" r="5" fill="'+O+'" fill-opacity=".35"/>'+bar(22,y,20,D,.45)+bar(22,y+9,26)+bar(22,y+16,10,O,.8);});return phone(s);}
+ };
+ function step(n,k,title,txt){return '<div class="ab-card ab-step">'+SH[k]()+'<div><b><span class="ab-n">'+n+'</span>'+title+'</b><p>'+txt+'</p></div></div>';}
+ function box(t,x){return '<div class="ab-card"><b>'+t+'</b><p>'+x+'</p></div>';}
+ function render(){
+  var h='<div class="ab-wrap"><div class="ab-top"><button type="button" class="ab-back" aria-label="Back" onclick="switchTab(\'profile\')"><i class="fa-solid fa-arrow-left"></i></button><h2 class="ab-t">'+T('Қосымша туралы','О приложении','About the app')+'</h2></div>';
+  h+='<div class="ab-hero"><b>Kazakh Global</b><p>'+T('Қазақстанның ұлттық қолөнер бұйымдары мен ұзақ сақталатын табиғи тағамдарын әлемнің кез келген түкпіріне қауіпсіз әрі жылдам жеткізуге арналған халықаралық платформа.','Международная платформа для безопасной и быстрой доставки национальных изделий ремесла и долго хранящихся натуральных продуктов Казахстана в любую точку мира.','An international platform for safe and fast delivery of Kazakhstan’s national crafts and long-lasting natural foods anywhere in the world.')+'</p><div class="ab-chips"><span>'+T('Қолөнер','Ремёсла','Crafts')+'</span><span>'+T('Киім','Одежда','Clothing')+'</span><span>'+T('Бас киім','Головные уборы','Headwear')+'</span><span>'+T('Тағам','Продукты','Food')+'</span></div></div>';
+  h+='<div class="ab-card"><p>'+T('Сайт сатушылар мен сатып алушыларды байланыстырады. Платформа тауар сатушысы емес: тауардың сапасы мен жеткізуіне сатушы жауап береді, ақша сатып алушыдан сатушының картасына тікелей түседі.','Платформа связывает продавцов и покупателей. Платформа не является продавцом: за качество и доставку отвечает продавец, деньги идут напрямую с карты покупателя на карту продавца.','The site connects sellers and buyers. The platform is not the seller: the seller is responsible for quality and delivery, and money goes directly from the buyer to the seller’s card.')+'</p></div>';
+  h+='<div class="ab-sec">'+T('Қалай жұмыс істейді','Как это работает','How it works')+'</div>';
+  h+=step(1,'reg',T('Тіркелу','Регистрация','Sign up'),T('Сатып алушы немесе сатушы болып тіркелесіз. Сатушы ҚР азаматы болуы тиіс, ЖСН мен құжат PDF-ін жүктейді, оны тек қолдау қызметі көреді.','Регистрируетесь как покупатель или продавец. Продавец — гражданин РК, загружает ИИН и PDF документа, их видит только поддержка.','Register as a buyer or a seller. Sellers must be citizens of Kazakhstan and upload an IIN and ID PDF, visible only to support.'));
+  h+=step(2,'cat',T('Тауар таңдау','Выбор товара','Pick a product'),T('Санат, баға және іздеу бойынша сүзіп, тауарды таңдаулыға немесе себетке қосасыз, пікірлерді оқисыз.','Фильтруйте по категории, цене и поиску, добавляйте товары в избранное или корзину, читайте отзывы.','Filter by category, price and search, add products to favorites or the cart, read reviews.'));
+  h+=step(3,'chat',T('Сатушымен сөйлесу','Чат с продавцом','Chat with the seller'),T('Тауар бетіндегі «Жазу» батырмасы арқылы сатушыға сұрақ қойып, фото жібересіз.','Кнопка «Написать» на странице товара — задайте вопрос и отправьте фото.','Use the “Message” button on the product page to ask questions and send photos.'));
+  h+=step(4,'ship',T('Жеткізу қызметін таңдау','Выбор службы доставки','Choose delivery'),T('Мекенжайыңызды жазып, Қазпошта, EMS, DHL немесе Экспресс қызметін таңдайсыз. Баға тауардың салмағына байланысты есептеледі.','Укажите адрес и выберите Казпочту, EMS, DHL или Экспресс. Цена считается по весу товара.','Enter your address and choose Kazpost, EMS, DHL or Express. The price depends on the product weight.'));
+  h+=step(5,'pay',T('Төлеу','Оплата','Pay'),T('Тауар және жеткізу сомасы қосылып шығады. Kaspi, Halyk немесе Freedom арқылы сатушының картасына аударасыз. Карта деректері сайтта сақталмайды.','Сумма товара и доставки складывается. Переводите на карту продавца через Kaspi, Halyk или Freedom. Данные карты на сайте не хранятся.','Goods and delivery are added together. Transfer to the seller’s card via Kaspi, Halyk or Freedom. Card data is never stored on the site.'));
+  h+=step(6,'ok',T('Чекті растау','Подтверждение чека','Confirm the receipt'),T('«Төледім, чекті растаймын» батырмасын басасыз, қаласаңыз чек нөмірін жазасыз. Тапсырыс мекенжайыңызбен сатушыға түседі.','Нажимаете «Оплатил, подтверждаю чек» и по желанию вводите номер чека. Заказ с вашим адресом уходит продавцу.','Tap “I paid, confirm receipt” and optionally enter the receipt number. The order goes to the seller with your address.'));
+  h+=step(7,'sel',T('Сатушы растайды','Продавец подтверждает','Seller confirms'),T('Сатушы ақша түскенін тексеріп, тапсырысты растайды немесе қабылдамайды. Қор автоматты азаяды.','Продавец проверяет поступление денег и подтверждает или отклоняет заказ. Остаток товара уменьшается автоматически.','The seller checks the payment and confirms or rejects the order. Stock decreases automatically.'));
+  h+='<div class="ab-sec">'+T('Басқа мүмкіндіктер','Другие возможности','More features')+'</div><div class="ab-grid">';
+  h+=box(T('Әлемдік чат','Мировой чат','World chat'),T('Барлығы жаза алатын ашық чат, 24 сағат сайын тазаланады.','Открытый чат для всех, очищается каждые 24 часа.','An open chat for everyone, cleared every 24 hours.'));
+  h+=box(T('Жеке хаттар','Личные сообщения','Direct messages'),T('Мәтін, фото және дауыстық хабарлама.','Текст, фото и голосовые сообщения.','Text, photos and voice messages.'));
+  h+=box(T('3 тіл','3 языка','3 languages'),T('Қазақша, орысша, ағылшынша.','Казахский, русский, английский.','Kazakh, Russian, English.'));
+  h+=box(T('Қараңғы тақырып','Тёмная тема','Dark theme'),T('Профиль баптауларында ауыстырылады.','Переключается в настройках профиля.','Switch it in profile settings.'));
+  h+=box(T('Промокодтар','Промокоды','Promo codes'),T('Жеңілдіктер мен бонустар.','Скидки и бонусы.','Discounts and bonuses.'));
+  h+=box(T('Қолдау қызметі','Служба поддержки','Support'),T('Профильден жазасыз.','Пишите из профиля.','Write from your profile.'));
+  h+='</div>';
+  h+='<div class="ab-sec">'+T('Сатушыларға','Продавцам','For sellers')+'</div><div class="ab-card ab-step">'+SH.feed()+'<div><b>'+T('Сатушы кабинеті','Кабинет продавца','Seller dashboard')+'</b><p>'+T('Тауар қосасыз (баға, саны, салмағы, фото), тапсырыстарды растайсыз, түскен ақшаны көресіз. Төлем алу үшін Kaspi, Halyk немесе Freedom картасын қосасыз.','Добавляете товары (цена, количество, вес, фото), подтверждаете заказы и видите доход. Для получения оплаты добавьте карту Kaspi, Halyk или Freedom.','Add products (price, quantity, weight, photos), confirm orders and see your income. Add a Kaspi, Halyk or Freedom card to get paid.')+'</p></div></div>';
+  h+='<p style="text-align:center;font-size:11px;color:var(--ab-mut);margin-top:14px">'+T('Суреттер — қадамдарды түсіндіретін схемалар.','Картинки — схемы, поясняющие шаги.','Pictures are diagrams illustrating the steps.')+'</p></div>';
+  var el=$('tab-about');if(el)el.innerHTML=h;
+ }
+ var main=document.querySelector('main');
+ if(main&&!$('tab-about')){var d=document.createElement('div');d.id='tab-about';d.className='tab-content hidden';main.appendChild(d);}
+ window.openAboutModal=openAboutModal=function(){render();switchTab('about');try{setActiveNav('profile');}catch(e){}};
 })();
 </script>
 </body>
