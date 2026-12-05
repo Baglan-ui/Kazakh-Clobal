@@ -265,10 +265,7 @@ body.dark #profile-name-line b,body.dark #profile-name-line span{text-shadow:0 1
  #user-profile>.kg-pcol:first-child{position:sticky;top:12px}
 }
 </style>
-    <link rel="manifest" href="/Kazakh-Clobal/manifest.json">
-<link rel="apple-touch-icon"
-sizes="180x180"
-href="/Kazakh-Clobal/icon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
      <meta name="apple-mobile-web-app-title" content="Kazakh GLOBAL">
 <style id="kgpd-css">
@@ -6911,9 +6908,9 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register(
-      "/Kazakh-Clobal/service-worker.js"
-    );
+    navigator.serviceWorker.register("service-worker.js").catch(function(){
+      return navigator.serviceWorker.register("/Kazakh-Clobal/service-worker.js");
+    }).catch(function(){});
   });
 }
 </script>
@@ -7604,6 +7601,316 @@ body.dark .kgd-out{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.4
   return r;
  };
  setInterval(function(){try{paint();}catch(e){}},800);
+})();
+</script>
+
+<!-- ===== KG28: Курьерлік чат (әлемдік чаттың жанында): жолаушылар мен зат жіберушілер, келісімдер ===== -->
+<style id="kg28-css">
+.kgc-tabs{display:flex;width:100%;margin-top:6px;border-bottom:1px solid var(--kgp-line,#e5e7eb)}
+.kgc-tabs button{flex:1;position:relative;border:0;background:none;padding:10px 4px 11px;font-size:16px;font-weight:700;color:var(--kgp-mut,#9ca3af)}
+.kgc-tabs button.on{color:var(--kgp-acc,#f97316)}
+.kgc-tabs button.on:after{content:"";position:absolute;left:12%;right:12%;bottom:-1px;height:3px;border-radius:3px;background:var(--kgp-acc,#f97316)}
+.kgc-badge{display:inline-block;min-width:18px;height:18px;line-height:18px;margin-left:5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;text-align:center;padding:0 5px;vertical-align:middle}
+#feed-list.kgc-hide,#feed-composer.kgc-hide{display:none!important}
+#courier-pane.hidden{display:none}
+.kgc-comp{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--kgp-line,#e5e7eb)}
+.kgc-comp input{flex:1;min-width:0;border:0;border-radius:9999px;background:var(--kgp-pill,#f3f4f6);padding:13px 18px;font-size:16px;color:inherit}
+.kgc-plus{flex:none;width:52px;height:52px;border:0;border-radius:50%;background:var(--kgp-acc,#f97316);color:var(--kgp-on,#fff);font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center}
+.kgc-bar{display:flex;gap:8px;align-items:center;padding:10px 0;overflow-x:auto}
+.kgc-chip{flex:none;border:1px solid var(--kgp-line,#e5e7eb);background:transparent;color:inherit;border-radius:9999px;padding:6px 12px;font-size:13px;font-weight:700}
+.kgc-chip.on{background:var(--kgp-acc,#f97316);border-color:var(--kgp-acc,#f97316);color:var(--kgp-on,#fff)}
+.kgc-post{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid var(--kgp-line,#e5e7eb)}
+.kgc-kind{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:6px;background:rgba(249,115,22,.15);color:var(--kgp-acc,#f97316)}
+.kgc-route{margin-top:6px;padding:8px 10px;border-radius:12px;background:var(--kgp-pill,#f3f4f6);font-size:14px;line-height:1.5}
+.kgc-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.kgc-meta span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.06)}
+body.dark .kgc-meta span{background:rgba(255,255,255,.08)}
+.kgc-act{margin-top:8px;border:0;border-radius:9999px;background:var(--kgp-acc,#f97316);color:var(--kgp-on,#fff);font-weight:800;font-size:14px;padding:9px 16px}
+.kgc-acts{display:flex;gap:22px;align-items:center;margin-top:6px}
+.kgc-acts button{border:0;background:none;color:var(--kgp-mut,#9ca3af);font-size:14px;display:flex;align-items:center;gap:5px;padding:3px 0}
+.kgc-acts button.on{color:var(--kgp-acc,#f97316)}
+.kgc-empty{text-align:center;color:var(--kgp-mut,#9ca3af);padding:36px 12px;font-size:14px;line-height:1.5}
+.kgc-form{width:100%;max-width:28rem;max-height:92dvh;overflow-y:auto;background:#fff;color:#111827;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+body.dark .kgc-form{background:var(--d-card,#111b2e);color:var(--d-ink,#e5e7eb)}
+.kgc-form h3{font-size:18px;font-weight:800;margin:0 0 10px}
+.kgc-form label{display:block;font-size:12px;font-weight:700;color:#6b7280;margin:10px 0 4px}
+.kgc-form input,.kgc-form textarea,.kgc-form select{width:100%;border:1px solid #d1d5db;border-radius:12px;padding:11px 12px;font-size:16px;background:transparent;color:inherit}
+.kgc-form .row{display:flex;gap:8px}.kgc-form .row>div{flex:1;min-width:0}
+.kgc-form .btns{display:flex;gap:8px;margin-top:14px}
+.kgc-form .btns button{flex:1;border:0;border-radius:9999px;padding:12px;font-weight:800;font-size:15px}
+.kgc-form .ok{background:var(--kgp-acc,#f97316);color:var(--kgp-on,#fff)}.kgc-form .no{background:rgba(0,0,0,.08);color:inherit}
+.kgc-form .hint{font-size:12px;color:#6b7280;margin-top:8px;line-height:1.45}
+.kgc-types{display:flex;gap:6px;flex-wrap:wrap}
+.kgc-types button{flex:1;min-width:30%;border:1px solid #d1d5db;background:transparent;color:inherit;border-radius:12px;padding:9px 6px;font-size:13px;font-weight:700}
+.kgc-types button.on{border-color:var(--kgp-acc,#f97316);background:rgba(249,115,22,.14);color:var(--kgp-acc,#f97316)}
+.kgc-deal{border:1px solid var(--kgp-line,#e5e7eb);border-radius:14px;padding:11px;margin-bottom:10px}
+.kgc-st{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;background:rgba(249,115,22,.15);color:var(--kgp-acc,#f97316)}
+.kgc-st.g{background:rgba(22,163,74,.15);color:#16a34a}.kgc-st.r{background:rgba(220,38,38,.13);color:#dc2626}
+.kgc-deal .btns{margin-top:8px}.kgc-deal .btns button{padding:9px 6px;font-size:13px}
+</style>
+<script id="kg28-js">
+(function(){
+var sb=window.sb;if(!sb)return;
+var $=function(i){return document.getElementById(i);};
+var E=function(s){return esc(s);};
+function L(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;}
+var uid=null,posts=[],deals=[],flt='all',tab='world',missing=false,avs={},names={},lastPost=0,busy=false;
+function meU(){try{return currentUser||null;}catch(e){return null;}}
+function toast(m){var n=$('kg26-note');if(!n){n=document.createElement('div');n.id='kg26-note';n.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:10090;background:#111827;color:#fff;font:700 13px system-ui;padding:10px 16px;border-radius:999px;max-width:90vw;text-align:center';document.body.appendChild(n);}n.textContent=m;n.style.display='block';clearTimeout(n._h);n._h=setTimeout(function(){n.style.display='none';},2800);}
+function ago(t){var m=Math.floor((Date.now()-t)/6e4);var l=L(['қазір','мин','сағ','күн'],['сейчас','мин','ч','дн'],['now','m','h','d']);return m<1?l[0]:m<60?m+' '+l[1]:m<1440?Math.floor(m/60)+' '+l[2]:Math.floor(m/1440)+' '+l[3];}
+function getUid(){return sb.auth.getSession().then(function(r){uid=r&&r.data&&r.data.session?r.data.session.user.id:null;return uid;}).catch(function(){return uid;});}
+function isSup(){return typeof window.isSupportMe==='function'&&window.isSupportMe();}
+
+/* ---------- құрылым: қойындылар ---------- */
+function setup(){
+ var tf=$('tab-feed');if(!tf||$('kgc-tabs'))return;
+ var box=tf.querySelector(':scope>div.max-w-2xl');if(!box)return;
+ var head=box.firstElementChild;head.style.flexWrap='wrap';
+ var tabs=document.createElement('div');tabs.id='kgc-tabs';tabs.className='kgc-tabs';
+ tabs.innerHTML='<button type="button" data-t="world"></button><button type="button" data-t="courier"></button>';
+ head.appendChild(tabs);
+ var pane=document.createElement('div');pane.id='courier-pane';pane.className='hidden';box.appendChild(pane);
+ tabs.addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(b)setTab(b.dataset.t);});
+ pane.addEventListener('click',onPane);
+ pane.addEventListener('keydown',function(e){if(e.target.id==='kgc-q'&&e.key==='Enter'){e.preventDefault();quick();}});
+ paintTabs();
+}
+function todo(){if(!uid)return 0;return deals.filter(function(d){return (d.status==='requested'&&d.initiator!==uid)||(d.status==='accepted'&&d.sender_id===uid)||(d.status==='handed'&&d.courier_id===uid)||(d.status==='received'&&d.courier_id===uid);}).length;}
+function paintTabs(){
+ var t=$('kgc-tabs');if(!t)return;var n=todo();
+ t.children[0].textContent=L('Әлемдік чат','Мировой чат','World chat');
+ t.children[1].innerHTML=E(L('Курьерлік чат','Курьерский чат','Courier chat'))+(n?'<span class="kgc-badge">'+n+'</span>':'');
+ t.children[0].classList.toggle('on',tab==='world');t.children[1].classList.toggle('on',tab==='courier');
+}
+function setTab(t){
+ tab=t;var w=t==='world';
+ var fl=$('feed-list'),fc=$('feed-composer'),p=$('courier-pane');
+ if(fl)fl.classList.toggle('kgc-hide',!w);if(fc)fc.classList.toggle('kgc-hide',!w);if(p)p.classList.toggle('hidden',w);
+ paintTabs();if(!w){render();loadAll();}
+}
+window.kgCourierOpen=function(){if(typeof switchTab==='function')switchTab('feed');setTab('courier');};
+
+/* ---------- деректер ---------- */
+async function ensureAv(ids){
+ var need=[];ids.forEach(function(i){if(i&&!(i in names)&&need.indexOf(i)<0)need.push(i);});if(!need.length)return;
+ try{var r=await sb.from('profiles').select('id,name,surname,nickname,avatar_url').in('id',need);
+  (r.data||[]).forEach(function(p){names[p.id]=((p.name||'')+' '+(p.surname||'')).trim()||p.nickname||'?';avs[p.id]=p.avatar_url||null;});
+ }catch(e){}
+ need.forEach(function(i){if(!(i in names))names[i]='?';});
+}
+function tableErr(e){return e&&(e.code==='42P01'||/courier_(posts|deals)|schema cache|does not exist/i.test(e.message||''));}
+async function loadPosts(){
+ var since=new Date(Date.now()-14*864e5).toISOString();
+ var r=await sb.from('courier_posts').select('id,user_id,name,role,kind,from_city,to_city,trip_date,weight_kg,price_kzt,text,likes,created_at').is('deleted_at',null).gte('created_at',since).order('created_at',{ascending:false}).limit(100);
+ if(r.error){if(tableErr(r.error))missing=true;else console.error('courier',r.error);return;}
+ missing=false;posts=r.data||[];await ensureAv(posts.map(function(p){return p.user_id;}));
+}
+async function loadDeals(){
+ if(!uid)return;
+ var r=await sb.from('courier_deals').select('id,post_id,sender_id,courier_id,initiator,item,weight_kg,from_city,to_city,order_ref,status,created_at,updated_at').order('updated_at',{ascending:false}).limit(100);
+ if(r.error){if(!tableErr(r.error))console.error('deals',r.error);return;}
+ deals=r.data||[];await ensureAv(deals.reduce(function(a,d){return a.concat([d.sender_id,d.courier_id]);},[]));paintTabs();
+}
+async function loadAll(){if(busy)return;busy=true;try{await getUid();await Promise.all([loadPosts(),loadDeals()]);}finally{busy=false;}if(tab==='courier')render();}
+
+/* ---------- сурет салу ---------- */
+function av(id,size){var u={name:names[id]||'?',avatar:avs[id]||null};return typeof window.avh==='function'?window.avh(u,size):'';}
+function render(){
+ var p=$('courier-pane');if(!p||tab!=='courier')return;
+ var q=$('kgc-q'),keep=q?q.value:'',focus=q&&document.activeElement===q;
+ var m=meU();
+ if(!m||!uid){p.innerHTML='<div class="kgc-empty">'+E(L('Курьерлік чатқа жазу үшін жүйеге кіріңіз.','Войдите, чтобы писать в курьерский чат.','Log in to write in the courier chat.'))+'</div>';return;}
+ if(missing){p.innerHTML='<div class="kgc-empty">'+E(L('Курьерлік чат әлі қосылмаған. Әкімші kazakh_global_courier.sql файлын Supabase-те іске қосуы керек.','Курьерский чат ещё не включён. Администратору нужно выполнить kazakh_global_courier.sql в Supabase.','The courier chat is not enabled yet. The admin must run kazakh_global_courier.sql in Supabase.'))+'</div>';return;}
+ var list=posts.filter(function(x){return flt==='all'||(flt==='trip'&&x.kind==='trip')||(flt==='request'&&x.kind==='request');});
+ var n=deals.length,t=todo();
+ var h='<div class="kgc-comp">'+(typeof window.avh==='function'?window.avh(m,'w-12 h-12'):'')+'<input id="kgc-q" maxlength="280" placeholder="'+E(L('Не жаңалық?','Что нового?','What\'s new?'))+'" autocomplete="off"><button type="button" class="kgc-plus" data-a="new" aria-label="+">+</button></div>'
+  +'<div class="kgc-bar"><button type="button" class="kgc-chip'+(flt==='all'?' on':'')+'" data-a="f" data-v="all">'+E(L('Барлығы','Все','All'))+'</button><button type="button" class="kgc-chip'+(flt==='trip'?' on':'')+'" data-a="f" data-v="trip">🚗 '+E(L('Жолаушылар','Попутчики','Travelers'))+'</button><button type="button" class="kgc-chip'+(flt==='request'?' on':'')+'" data-a="f" data-v="request">📦 '+E(L('Жібергім келеді','Хочу отправить','Need to send'))+'</button><button type="button" class="kgc-chip" data-a="deals" style="margin-left:auto">📋 '+E(L('Келісімдер','Сделки','Deals'))+' '+(n?n:'')+(t?'<span class="kgc-badge">'+t+'</span>':'')+'</button></div>';
+ h+=list.length?list.map(card).join(''):'<div class="kgc-empty">'+E(L('Әзірге жазба жоқ. Жолға шықсаңыз немесе зат жібергіңіз келсе, «+» басып жазыңыз.','Пока нет записей. Едете куда-то или нужно отправить вещь — нажмите «+».','No posts yet. Travelling or need to send something? Tap “+”.'))+'</div>';
+ p.innerHTML=h;
+ var q2=$('kgc-q');if(q2){q2.value=keep;if(focus)q2.focus();}
+}
+function card(p){
+ var mine=p.user_id===uid,liked=(p.likes||[]).indexOf(uid)>=0;
+ var kind=p.kind==='trip'?'🚗 '+L('Жолаушы','Попутчик','Traveler'):p.kind==='request'?'📦 '+L('Зат жіберу керек','Нужно отправить','Needs sending'):'';
+ var route='';
+ if(p.kind!=='note'){
+  var meta='';if(p.trip_date)meta+='<span>📅 '+E(p.trip_date)+'</span>';
+  if(p.weight_kg!=null)meta+='<span>⚖️ '+E(p.weight_kg)+' '+E(L('кг','кг','kg'))+(p.kind==='trip'?' '+E(L('бос','свободно','free')):'')+'</span>';
+  if(p.price_kzt!=null)meta+='<span>💰 '+E(p.price_kzt)+' ₸'+(p.kind==='trip'?'/'+E(L('кг','кг','kg')):'')+'</span>';
+  route='<div class="kgc-route"><b>'+E(p.from_city)+'</b> → <b>'+E(p.to_city)+'</b><div class="kgc-meta">'+meta+'</div></div>';
+ }
+ var act='';
+ if(!mine&&p.kind==='trip')act='<button type="button" class="kgc-act" data-a="deal" data-id="'+p.id+'">📦 '+E(L('Зат жіберу','Отправить вещь','Send an item'))+'</button>';
+ if(!mine&&p.kind==='request')act='<button type="button" class="kgc-act" data-a="deal" data-id="'+p.id+'">🚗 '+E(L('Мен апарамын','Я довезу','I will carry it'))+'</button>';
+ var sel=p.role==='seller'?'<span class="kgp-badge">'+E(L('Сатушы','Продавец','Seller'))+'</span>':'';
+ return '<div class="kgc-post"><span class="kgp-av">'+av(p.user_id,'w-11 h-11')+'</span><div class="kgp-body"><div class="kgp-head"><b class="kgp-name">'+E(names[p.user_id]||p.name||'?')+'</b>'+sel+'<span class="kgp-time">· '+ago(new Date(p.created_at).getTime())+'</span><button type="button" class="kgp-more" data-a="menu" data-id="'+p.id+'" aria-label="Menu"><i class="fa-solid fa-ellipsis"></i></button></div>'
+  +(kind?'<span class="kgc-kind">'+E(kind)+'</span>':'')+route+'<p class="break-words kgp-text">'+E(p.text).replace(/\n/g,'<br>')+'</p>'+act
+  +'<div class="kgc-acts"><button type="button" data-a="dm" data-id="'+p.id+'"><i class="fa-regular fa-comment"></i></button><button type="button" class="'+(liked?'on':'')+'" data-a="like" data-id="'+p.id+'"><i class="fa-'+(liked?'solid':'regular')+' fa-heart"></i><span>'+((p.likes||[]).length||'')+'</span></button><button type="button" data-a="share" data-id="'+p.id+'"><i class="fa-solid fa-share-nodes"></i></button></div></div></div>';
+}
+
+/* ---------- әрекеттер ---------- */
+function byId(id){id=Number(id);return posts.filter(function(x){return x.id===id;})[0];}
+async function onPane(e){
+ var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,id=b.dataset.id;
+ if(a==='f'){flt=b.dataset.v;render();}
+ else if(a==='new')openNew('note','');
+ else if(a==='deals')openDeals();
+ else if(a==='deal')openDeal(byId(id));
+ else if(a==='menu')menu(byId(id));
+ else if(a==='dm'){var p=byId(id);if(p&&p.user_id!==uid)window.openDM(p.user_id);else toast(L('Бұл сіздің жазбаңыз','Это ваша запись','This is your post'));}
+ else if(a==='like')like(byId(id));
+ else if(a==='share')share(byId(id));
+}
+function canWrite(){
+ var m=meU();if(!m||!uid){toast(L('Алдымен жүйеге кіріңіз','Сначала войдите','Log in first'));return false;}
+ if(window.kgIsMuted&&window.kgIsMuted()){window.kgCheckMute&&window.kgCheckMute(true);return false;}
+ if(Date.now()-lastPost<3000){toast(L('Тым жиі жібермеңіз','Не так часто','Please slow down'));return false;}
+ return true;
+}
+async function insertPost(row){
+ if(!canWrite())return false;lastPost=Date.now();var m=meU();
+ row.name=((m&&(m.name||m.nickname))||'?');row.role=(m&&m.role==='Сатушы')?'seller':'buyer';
+ var r=await sb.from('courier_posts').insert(row);
+ if(r.error){console.error(r.error);toast(tableErr(r.error)?L('Курьерлік чат қосылмаған (SQL іске қосылмаған)','Курьерский чат не включён (SQL не выполнен)','Courier chat not enabled (SQL not run)'):L('Жазба жіберілмеді','Запись не отправлена','Post was not sent'));return false;}
+ await loadPosts();render();return true;
+}
+async function quick(){var q=$('kgc-q'),v=q&&q.value.trim();if(!v){openNew('note','');return;}
+ if(await insertPost({kind:'note',text:v.slice(0,280)})){var q2=$('kgc-q');if(q2)q2.value='';}}
+function overlay(html){
+ var o=document.createElement('div');o.className='kgp-sheet-ov';o.innerHTML='<div class="kgc-form">'+html+'</div>';
+ o.addEventListener('click',function(e){if(e.target===o)o.remove();});document.body.appendChild(o);return o;
+}
+function openNew(kind,text){
+ if(!meU()||!uid){toast(L('Алдымен жүйеге кіріңіз','Сначала войдите','Log in first'));return;}
+ var o=overlay('<h3>'+E(L('Жаңа жазба','Новая запись','New post'))+'</h3>'
+  +'<div class="kgc-types"><button type="button" data-k="trip">🚗 '+E(L('Жолдамын','Я в пути','I am travelling'))+'</button><button type="button" data-k="request">📦 '+E(L('Зат жіберемін','Отправить вещь','Send an item'))+'</button><button type="button" data-k="note">💬 '+E(L('Хабарлама','Сообщение','Message'))+'</button></div>'
+  +'<div id="kgc-rt"><div class="row"><div><label>'+E(L('Қайдан','Откуда','From'))+'</label><input id="kgc-from" maxlength="60" placeholder="'+E(L('Шымкент','Шымкент','Shymkent'))+'"></div><div><label>'+E(L('Қайда','Куда','To'))+'</label><input id="kgc-to" maxlength="60" placeholder="'+E(L('Алматы','Алматы','Almaty'))+'"></div></div>'
+  +'<div class="row"><div><label>'+E(L('Күні','Дата','Date'))+'</label><input id="kgc-date" type="date"></div><div><label id="kgc-wl">'+E(L('Бос салмақ, кг','Свободно, кг','Free weight, kg'))+'</label><input id="kgc-w" type="number" min="0" max="1000" step="0.1" inputmode="decimal"></div></div>'
+  +'<label id="kgc-pl">'+E(L('Бағасы, ₸ / кг','Цена, ₸ / кг','Price, ₸ / kg'))+'</label><input id="kgc-p" type="number" min="0" step="10" inputmode="numeric"></div>'
+  +'<label>'+E(L('Мәтін','Текст','Text'))+'</label><textarea id="kgc-t" rows="3" maxlength="280" placeholder="'+E(L('Не жаңалық?','Что нового?','What\'s new?'))+'"></textarea>'
+  +'<div class="hint" id="kgc-h"></div><div class="btns"><button type="button" class="no" data-x>'+E(L('Болдырмау','Отмена','Cancel'))+'</button><button type="button" class="ok" id="kgc-go">'+E(L('Жариялау','Опубликовать','Publish'))+'</button></div>');
+ var k=kind||'note';
+ function paint(){
+  o.querySelectorAll('.kgc-types button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k);});
+  o.querySelector('#kgc-rt').style.display=k==='note'?'none':'';
+  o.querySelector('#kgc-wl').textContent=k==='trip'?L('Бос салмақ, кг','Свободно, кг','Free weight, kg'):L('Зат салмағы, кг','Вес вещи, кг','Item weight, kg');
+  o.querySelector('#kgc-pl').textContent=k==='trip'?L('Бағасы, ₸ / кг','Цена, ₸ / кг','Price, ₸ / kg'):L('Төлейтін сома, ₸','Готов заплатить, ₸','Offered payment, ₸');
+  o.querySelector('#kgc-h').textContent=k==='trip'?L('Сатушылар заттарын сізге өздері әкеліп тапсырады.','Продавцы сами привезут вам вещи для передачи.','Sellers will bring their items to you themselves.'):k==='request'?L('Жолаушы келіскен соң, затты өзіңіз әкеліп тапсырасыз.','После согласия попутчика вы сами передаёте ему вещь.','After a traveler agrees, you hand the item over yourself.'):'';
+ }
+ o.querySelectorAll('.kgc-types button').forEach(function(b){b.onclick=function(){k=b.dataset.k;paint();};});
+ o.querySelector('[data-x]').onclick=function(){o.remove();};
+ o.querySelector('#kgc-t').value=text||'';paint();
+ o.querySelector('#kgc-go').onclick=async function(){
+  var v=function(i){return o.querySelector(i).value.trim();},row={kind:k},txt=v('#kgc-t');
+  if(k!=='note'){
+   row.from_city=v('#kgc-from').slice(0,60);row.to_city=v('#kgc-to').slice(0,60);
+   if(!row.from_city||!row.to_city){toast(L('Қайдан және қайда екенін жазыңыз','Укажите откуда и куда','Fill in from and to'));return;}
+   row.trip_date=v('#kgc-date')||null;var w=v('#kgc-w'),p=v('#kgc-p');
+   row.weight_kg=w===''?null:Number(w);row.price_kzt=p===''?null:Number(p);
+   if((row.weight_kg!=null&&!(row.weight_kg>=0&&row.weight_kg<=1000))||(row.price_kzt!=null&&!(row.price_kzt>=0))){toast(L('Салмақ немесе баға қате','Неверный вес или цена','Invalid weight or price'));return;}
+   if(!txt)txt=(k==='trip'?'🚗 ':'📦 ')+row.from_city+' → '+row.to_city;
+  }else if(!txt){toast(L('Мәтін жазыңыз','Напишите текст','Write some text'));return;}
+  row.text=txt.slice(0,500);this.disabled=true;
+  var ok=await insertPost(row);this.disabled=false;if(ok)o.remove();
+ };
+}
+async function like(p){if(!p||!uid)return;var r=await sb.rpc('toggle_courier_like',{p_id:p.id});if(r.error){console.error(r.error);return;}await loadPosts();render();}
+function share(p){if(!p)return;var t=(names[p.user_id]||p.name)+': '+p.text;
+ if(navigator.share){navigator.share({title:'Kazakh Global',text:t,url:location.origin+location.pathname}).catch(function(){});return;}
+ try{navigator.clipboard.writeText(t).then(function(){toast(L('Көшірілді','Скопировано','Copied'));});}catch(e){}}
+function menu(p){
+ if(!p)return;var items=[];
+ if(p.user_id!==uid)items.push([L('Хабарласу','Написать','Message'),function(){window.openDM(p.user_id);}]);
+ items.push([L('Бөлісу','Поделиться','Share'),function(){share(p);}]);
+ if(p.user_id===uid||isSup())items.push([L('Өшіру','Удалить','Delete'),async function(){
+  var r=await sb.from('courier_posts').delete().eq('id',p.id).select('id');
+  if(r.error||!r.data||!r.data.length){toast(L('Өшірілмеді','Не удалено','Not deleted'));return;}await loadPosts();render();},1]);
+ var o=document.createElement('div');o.className='kgp-sheet-ov';var s=document.createElement('div');s.className='kgp-sheet';o.appendChild(s);
+ items.forEach(function(it){var b=document.createElement('button');b.type='button';b.textContent=it[0];if(it[2])b.className='dng';b.onclick=function(){o.remove();it[1]();};s.appendChild(b);});
+ o.onclick=function(e){if(e.target===o)o.remove();};document.body.appendChild(o);
+}
+
+/* ---------- келісім: сатушы затты курьерге апарып тапсырады ---------- */
+function openDeal(p){
+ if(!p)return;if(!meU()||!uid){toast(L('Алдымен жүйеге кіріңіз','Сначала войдите','Log in first'));return;}
+ if(p.user_id===uid)return;
+ var trip=p.kind==='trip';
+ var o=overlay('<h3>'+E(trip?L('Затты курьерге жіберу','Передать вещь попутчику','Send an item with this traveler'):L('Затты апаруға келісу','Согласиться довезти','Agree to carry the item'))+'</h3>'
+  +'<div class="kgc-route"><b>'+E(p.from_city)+'</b> → <b>'+E(p.to_city)+'</b></div>'
+  +'<label>'+E(L('Зат сипаттамасы *','Описание вещи *','Item description *'))+'</label><textarea id="kgd-i" rows="2" maxlength="300" placeholder="'+E(L('Мысалы: шапан, 2 кг','Например: шапан, 2 кг','E.g. shapan, 2 kg'))+'"></textarea>'
+  +'<div class="row"><div><label>'+E(L('Салмағы, кг','Вес, кг','Weight, kg'))+'</label><input id="kgd-w" type="number" min="0" max="1000" step="0.1" inputmode="decimal"></div><div><label>'+E(L('Тапсырыс № (бар болса)','№ заказа (если есть)','Order № (optional)'))+'</label><input id="kgd-o" maxlength="40"></div></div>'
+  +'<div class="hint">'+E(L('Екінші жақ келіскен соң, зат иесі (сатушы) затты курьерге өзі апарып тапсырады. Әр қадам хабарлама болып келеді.','Когда вторая сторона согласится, владелец вещи (продавец) сам отвозит её курьеру. Каждый шаг приходит сообщением.','Once the other side agrees, the item owner (seller) brings it to the courier. Every step arrives as a message.'))+'</div>'
+  +'<div class="btns"><button type="button" class="no" data-x>'+E(L('Болдырмау','Отмена','Cancel'))+'</button><button type="button" class="ok" id="kgd-go">'+E(L('Сұраныс жіберу','Отправить запрос','Send request'))+'</button></div>');
+ o.querySelector('[data-x]').onclick=function(){o.remove();};
+ o.querySelector('#kgd-go').onclick=async function(){
+  var item=o.querySelector('#kgd-i').value.trim(),w=o.querySelector('#kgd-w').value.trim();
+  if(!item){toast(L('Затты сипаттаңыз','Опишите вещь','Describe the item'));return;}
+  if(w!==''&&!(Number(w)>=0&&Number(w)<=1000)){toast(L('Салмақ қате','Неверный вес','Invalid weight'));return;}
+  this.disabled=true;
+  var row={post_id:p.id,sender_id:trip?uid:p.user_id,courier_id:trip?p.user_id:uid,initiator:uid,item:item.slice(0,300),weight_kg:w===''?null:Number(w),from_city:p.from_city,to_city:p.to_city,order_ref:o.querySelector('#kgd-o').value.trim().slice(0,40)||null,status:'requested'};
+  var r=await sb.from('courier_deals').insert(row).select('id').maybeSingle();
+  this.disabled=false;
+  if(r.error){console.error(r.error);toast(L('Сұраныс жіберілмеді','Запрос не отправлен','Request was not sent'));return;}
+  notify(p.user_id,'🚚 '+L('Жаңа курьерлік сұраныс','Новый запрос на доставку','New delivery request')+' #'+(r.data&&r.data.id||'')+': '+item+' ('+p.from_city+' → '+p.to_city+')');
+  o.remove();toast(L('Сұраныс жіберілді','Запрос отправлен','Request sent'));await loadDeals();render();
+ };
+}
+function notify(to,body){try{sb.from('direct_messages').insert({sender_id:uid,recipient_id:to,body:body.slice(0,500)}).then(function(r){if(r.error)console.error(r.error);});}catch(e){}}
+function stLbl(s){return {requested:L('Жауап күтуде','Ждёт ответа','Awaiting reply'),accepted:L('Келісілді','Согласовано','Agreed'),handed:L('Курьерге тапсырылды','Передано курьеру','Handed to courier'),received:L('Курьер алды','Курьер принял','Courier received'),delivered:L('Жеткізілді','Доставлено','Delivered'),rejected:L('Қабылданбады','Отклонено','Rejected'),cancelled:L('Бас тартылды','Отменено','Cancelled')}[s]||s;}
+function stCls(s){return s==='delivered'?'g':(s==='rejected'||s==='cancelled')?'r':'';}
+function dealBtns(d){
+ var b=[],me=uid;
+ if(d.status==='requested'){if(me!==d.initiator){b.push(['accepted',L('Қабылдау','Принять','Accept'),'ok']);b.push(['rejected',L('Бас тарту','Отклонить','Reject'),'no']);}else b.push(['cancelled',L('Болдырмау','Отменить','Cancel'),'no']);}
+ else if(d.status==='accepted'){if(me===d.sender_id)b.push(['handed','📦 '+L('Курьерге тапсырдым','Передал курьеру','I handed it over'),'ok']);b.push(['cancelled',L('Бас тарту','Отказаться','Cancel'),'no']);}
+ else if(d.status==='handed'&&me===d.courier_id)b.push(['received','✅ '+L('Затты алдым','Вещь получил','I received it'),'ok']);
+ else if(d.status==='received'&&me===d.courier_id)b.push(['delivered','🏁 '+L('Жеткіздім','Доставил','Delivered'),'ok']);
+ return b;
+}
+function hintFor(d){
+ if(d.status==='accepted')return d.sender_id===uid?L('Затты курьерге өзіңіз апарып тапсырыңыз, сосын «Курьерге тапсырдым» басыңыз.','Отвезите вещь курьеру и нажмите «Передал курьеру».','Bring the item to the courier, then tap “I handed it over”.'):L('Зат иесі (сатушы) затты сізге өзі әкеледі.','Владелец вещи (продавец) привезёт её вам сам.','The owner (seller) will bring the item to you.');
+ if(d.status==='handed')return d.courier_id===uid?L('Затты қолыңызға алған соң «Затты алдым» басыңыз.','Когда получите вещь, нажмите «Вещь получил».','Tap “I received it” once you have the item.'):L('Курьердің растауын күтіңіз.','Ждём подтверждения курьера.','Waiting for the courier to confirm.');
+ return '';
+}
+function openDeals(){
+ var o=overlay('<h3>📋 '+E(L('Курьерлік келісімдер','Курьерские сделки','Courier deals'))+'</h3><div id="kgd-list"></div><div class="btns"><button type="button" class="no" data-x>'+E(L('Жабу','Закрыть','Close'))+'</button></div>');
+ o.querySelector('[data-x]').onclick=function(){o.remove();};
+ function paint(){
+  var l=o.querySelector('#kgd-list');if(!l)return;
+  l.innerHTML=deals.length?deals.map(function(d){
+   var other=d.sender_id===uid?d.courier_id:d.sender_id,role=d.sender_id===uid?L('Сіз: зат иесі','Вы: владелец вещи','You: item owner'):L('Сіз: курьер','Вы: курьер','You: courier');
+   var h=hintFor(d),bt=dealBtns(d);
+   return '<div class="kgc-deal"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>#'+d.id+' · '+E(names[other]||'?')+'</b><span class="kgc-st '+stCls(d.status)+'">'+E(stLbl(d.status))+'</span></div>'
+    +'<div style="font-size:13px;margin-top:4px">'+E(d.item)+'</div><div style="font-size:12px;color:#6b7280;margin-top:2px">'+E(d.from_city||'')+' → '+E(d.to_city||'')+(d.weight_kg!=null?' · '+E(d.weight_kg)+' '+E(L('кг','кг','kg')):'')+(d.order_ref?' · №'+E(d.order_ref):'')+' · '+E(role)+'</div>'
+    +(h?'<div class="hint">'+E(h)+'</div>':'')
+    +'<div class="btns"><button type="button" class="no" data-m="'+d.id+'">💬</button>'+bt.map(function(x){return '<button type="button" class="'+x[2]+'" data-s="'+x[0]+'" data-d="'+d.id+'">'+E(x[1])+'</button>';}).join('')+'</div></div>';
+  }).join(''):'<div class="kgc-empty">'+E(L('Әзірге келісім жоқ.','Пока нет сделок.','No deals yet.'))+'</div>';
+ }
+ paint();
+ o.addEventListener('click',async function(e){
+  var m=e.target.closest('[data-m]');
+  if(m){var d0=deals.filter(function(x){return x.id===Number(m.dataset.m);})[0];if(d0){o.remove();window.openDM(d0.sender_id===uid?d0.courier_id:d0.sender_id);}return;}
+  var b=e.target.closest('[data-s]');if(!b)return;
+  var d=deals.filter(function(x){return x.id===Number(b.dataset.d);})[0];if(!d)return;
+  b.disabled=true;var r=await sb.rpc('courier_deal_step',{p_deal:d.id,p_step:b.dataset.s});
+  if(r.error){console.error(r.error);toast(L('Әрекет орындалмады. Жаңартып көріңіз.','Действие не выполнено. Обновите и повторите.','Action failed. Refresh and try again.'));b.disabled=false;await loadDeals();paint();return;}
+  notify(d.sender_id===uid?d.courier_id:d.sender_id,'🚚 #'+d.id+': '+stLbl(b.dataset.s)+' — '+d.item);
+  await loadDeals();paint();render();
+ });
+}
+
+/* ---------- іске қосу ---------- */
+function start(){
+ setup();getUid().then(function(){if(uid)loadDeals();});
+ try{
+  var rf=function(){if(document.hidden)return;if(tab==='courier')loadAll();else loadDeals();};
+  var t;var deb=function(){clearTimeout(t);t=setTimeout(rf,400);};
+  sb.channel('kg-courier-p').on('postgres_changes',{event:'*',schema:'public',table:'courier_posts'},deb).subscribe();
+  sb.channel('kg-courier-d').on('postgres_changes',{event:'*',schema:'public',table:'courier_deals'},deb).subscribe();
+ }catch(e){}
+ setInterval(function(){if(document.hidden)return;paintTabs();if(tab==='courier'&&!$('tab-feed').classList.contains('hidden')&&!document.querySelector('.kgc-form'))loadAll();else if(uid)loadDeals();},10000);
+ sb.auth.onAuthStateChange(function(){setTimeout(function(){getUid().then(function(){loadDeals();});},300);});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
 </body>
