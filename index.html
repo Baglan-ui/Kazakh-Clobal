@@ -7342,17 +7342,23 @@ body.dark #tab-about .ab-shot{color:#94a3b8}
 
 <!-- ===== KG29: профиль (ақ фон, ава сол жақта, аты-жөні + рөл + птичка) және «Қосымша туралы» ақ фон ===== -->
 <style id="kg29-css">
-#profile-glass,body.dark #profile-glass{background:#fff!important;color:#111827!important;border:1px solid #e5e7eb!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 1px 2px rgba(17,24,39,.05),0 6px 18px rgba(17,24,39,.08)!important}
-#profile-glass #profile-flag-bg{display:none!important}
-#profile-glass #profile-top-box{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:16px!important;text-align:left!important;padding:16px!important;background:none!important}
-#profile-glass.kz-orn #profile-top-box{padding-left:46px!important}
-#profile-glass #profile-top-box>.relative{flex:none!important;margin:0!important}
-#profile-glass #profile-avatar-container{border:2px solid #e5e7eb!important;box-shadow:0 2px 8px rgba(0,0,0,.12)!important}
+/* профиль: фонсыз (флагсыз), үлкен ава, үлкен аты-жөні */
+#profile-glass,body.dark #profile-glass{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;clip-path:none!important;overflow:visible!important;color:#111827!important}
+body.dark #profile-glass{color:#f3f4f6!important}
+#profile-glass #profile-flag-bg,#profile-glass #kg-kz-orn{display:none!important}
+#profile-glass.has-flag::after{display:none!important}
+#profile-glass #profile-top-box{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:18px!important;text-align:left!important;padding:14px 8px!important;background:none!important;box-shadow:none!important;border:0!important}
+#profile-glass #profile-top-box>.relative{flex:none!important;margin:0!important;width:100px!important;height:100px!important}
+#profile-glass #profile-avatar-container{width:100px!important;height:100px!important;font-size:38px!important;border:3px solid #fff!important;box-shadow:0 3px 12px rgba(0,0,0,.2)!important}
+#profile-glass #profile-avatar-container span{font-size:38px!important}
+#profile-glass #camera-btn-element{width:30px!important;height:30px!important;font-size:12px!important}
 #profile-glass #profile-name-line{display:block!important;flex:1 1 auto;min-width:0;margin:0!important;text-align:left}
 #profile-glass #profile-name-line:empty{display:none!important}
-#profile-glass #profile-name-line b{display:block;font-size:17px!important;font-weight:800;color:#111827!important;text-shadow:none!important;overflow-wrap:anywhere;line-height:1.25}
-#profile-glass #profile-name-line .kg-role{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:13px!important;font-weight:700;color:#15803d!important;opacity:1!important;text-shadow:none!important}
-#profile-glass #profile-name-line .kg-role i{color:#2563eb;font-size:15px}
+#profile-glass #profile-name-line b{display:block;font-size:24px!important;font-weight:800;color:#111827!important;text-shadow:none!important;overflow-wrap:anywhere;line-height:1.2}
+body.dark #profile-glass #profile-name-line b{color:#f3f4f6!important}
+#profile-glass #profile-name-line .kg-role{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:15px!important;font-weight:700;color:#15803d!important;opacity:1!important;text-shadow:none!important}
+body.dark #profile-glass #profile-name-line .kg-role{color:#4ade80!important}
+#profile-glass #profile-name-line .kg-vb{width:20px;height:20px;flex:none;display:block}
 #profile-glass #profile-role-badge{display:none!important}
 /* Қосымша туралы: сары фон -> ақ, тек «Kazakh Global» жазуы сол түске өтеді */
 #tab-about .ab-hero{background:#fff!important;color:var(--ab-mut)!important;border:1px solid var(--ab-line)}
@@ -7364,6 +7370,7 @@ body.dark #tab-about .ab-hero{background:var(--ab-card)!important}
 <script id="kg29-js">
 (function(){
  var $=function(i){return document.getElementById(i);},last='';
+ var VB='<svg class="kg-vb" viewBox="0 0 24 24" aria-label="Verified"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" fill="#0095f6"/><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" fill="#0095f6" transform="rotate(45 12 12)"/><path d="M7.6 12.4l3 3 5.8-6.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
  function paint(){
   var u;try{u=currentUser;}catch(e){return;}
@@ -7374,7 +7381,7 @@ body.dark #tab-about .ab-hero{background:var(--ab-card)!important}
   var uid=u.authId||u.salt||null,ver=false;
   try{ver=seller&&uid&&window.kgVerified&&window.kgVerified.has(uid);}catch(e){}
   var key=name+'|'+role+'|'+ver;if(key===last&&el.querySelector('.kg-role'))return;last=key;
-  el.innerHTML=name?'<b>'+esc(name)+'</b><span class="kg-role">'+esc(role)+(ver?' <i class="fa-solid fa-circle-check" title="Verified"></i>':'')+'</span>':'';
+  el.innerHTML=name?'<b>'+esc(name)+'</b><span class="kg-role">'+esc(role)+(ver?VB:'')+'</span>':'';
  }
  try{var _r=window.renderProfile;if(typeof _r==='function')window.renderProfile=function(){var r=_r.apply(this,arguments);try{paint();}catch(e){}return r;};}catch(e){}
  [300,900,2000,4000,7000].forEach(function(ms){setTimeout(paint,ms);});
