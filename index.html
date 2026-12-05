@@ -7348,10 +7348,10 @@ body.dark #profile-glass{color:#f3f4f6!important}
 #profile-glass #profile-flag-bg,#profile-glass #kg-kz-orn{display:none!important}
 #profile-glass.has-flag::after{display:none!important}
 #profile-glass #profile-top-box{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:18px!important;text-align:left!important;padding:14px 8px!important;background:none!important;box-shadow:none!important;border:0!important}
-#profile-glass #profile-top-box>.relative{flex:none!important;margin:0!important;width:100px!important;height:100px!important}
-#profile-glass #profile-avatar-container{width:100px!important;height:100px!important;font-size:38px!important;border:3px solid #fff!important;box-shadow:0 3px 12px rgba(0,0,0,.2)!important}
-#profile-glass #profile-avatar-container span{font-size:38px!important}
-#profile-glass #camera-btn-element{width:30px!important;height:30px!important;font-size:12px!important}
+#profile-glass #profile-top-box>.relative{flex:none!important;margin:0!important;width:80px!important;height:80px!important}
+#profile-glass #profile-avatar-container{width:80px!important;height:80px!important;font-size:30px!important;border:3px solid #fff!important;box-shadow:0 3px 12px rgba(0,0,0,.2)!important}
+#profile-glass #profile-avatar-container span{font-size:30px!important}
+#profile-glass #camera-btn-element{width:26px!important;height:26px!important;font-size:11px!important}
 #profile-glass #profile-name-line{display:block!important;flex:1 1 auto;min-width:0;margin:0!important;text-align:left}
 #profile-glass #profile-name-line:empty{display:none!important}
 #profile-glass #profile-name-line b{display:block;font-size:24px!important;font-weight:800;color:#111827!important;text-shadow:none!important;overflow-wrap:anywhere;line-height:1.2}
@@ -7386,6 +7386,155 @@ body.dark #tab-about .ab-hero{background:var(--ab-card)!important}
  try{var _r=window.renderProfile;if(typeof _r==='function')window.renderProfile=function(){var r=_r.apply(this,arguments);try{paint();}catch(e){}return r;};}catch(e){}
  [300,900,2000,4000,7000].forEach(function(ms){setTimeout(paint,ms);});
  setInterval(paint,2000);
+})();
+</script>
+
+<!-- ===== KG30: жеке құқықтық беттер + «Құрылғылар» ===== -->
+<style id="kg30-css">
+#kg-legal.kgx-ov,#kg-dev.kgx-ov{padding:0;align-items:stretch;justify-content:center;background:#f3f4f6;z-index:10070;overflow:auto}
+#kg-legal .kgx-box,#kg-dev .kgx-box{max-width:42rem;width:100%;max-height:none;min-height:100%;border-radius:0;box-shadow:none;background:transparent;padding:16px 16px 90px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+#kg-legal .kgx-h,#kg-dev .kgx-h{justify-content:flex-start;gap:12px;margin-bottom:14px}
+#kg-legal .kgx-h button,#kg-dev .kgx-h button{flex:none;width:38px;height:38px;border:1px solid #e5e7eb;background:#fff;color:#374151}
+#kg-legal .kgx-h b,#kg-dev .kgx-h b{font-size:19px}
+#kg-legal .kgx-ol{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px 16px 10px 34px;font-size:14px}
+body.dark #kg-legal.kgx-ov,body.dark #kg-dev.kgx-ov{background:var(--d-bg,#0a1222)}
+body.dark #kg-legal .kgx-h button,body.dark #kg-dev .kgx-h button{background:var(--d-card,#101a2e);border-color:var(--d-line,#22304d);color:#e8edf5}
+body.dark #kg-legal .kgx-ol{background:var(--d-card,#101a2e);border-color:var(--d-line,#22304d)}
+.kgd-sec{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#9ca3af;margin:16px 4px 8px}
+.kgd-card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:12px;margin-bottom:8px}
+.kgd-ic{flex:none;width:42px;height:42px;border-radius:12px;background:#fff7ed;color:#f97316;display:grid;place-items:center;font-size:19px}
+.kgd-i{flex:1;min-width:0}.kgd-i b{display:block;font-size:14px;font-weight:800;color:#111827;overflow-wrap:anywhere}
+.kgd-i span{display:block;font-size:12px;color:#6b7280;margin-top:2px}
+.kgd-i span.on{color:#16a34a;font-weight:700}
+.kgd-out{flex:none;font-size:12px;font-weight:800;padding:8px 12px;border-radius:10px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.kgd-all{width:100%;margin-top:10px;padding:12px;border-radius:14px;font-weight:800;font-size:13px;background:#dc2626;color:#fff}
+.kgd-note{font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:9px 11px;margin-top:12px;line-height:1.5}
+body.dark .kgd-card{background:var(--d-card,#101a2e);border-color:var(--d-line,#22304d)}
+body.dark .kgd-i b{color:#e8edf5}body.dark .kgd-i span{color:#94a3b8}body.dark .kgd-i span.on{color:#4ade80}
+body.dark .kgd-ic{background:rgba(232,176,74,.12);color:#e8b04a}
+body.dark .kgd-out{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.4);color:#f87171}
+</style>
+<script id="kg30-js">
+(function(){
+ var $=function(i){return document.getElementById(i);};
+ var LG=function(){try{return currentLang;}catch(e){return 'kk';}};
+ var T=function(k,r,e){return LG()==='ru'?r:LG()==='en'?e:k;};
+ var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+ /* ---- құқықтық беттер: толық экран, артқа көрсеткі ---- */
+ var _lg=window.kgLegal;
+ if(typeof _lg==='function'){window.kgLegal=function(tab){
+  _lg.apply(this,arguments);
+  var ov=$('kg-legal');if(!ov)return;
+  var h=ov.querySelector('.kgx-h'),b=h&&h.querySelector('button');
+  if(b){b.innerHTML='<i class="fa-solid fa-arrow-left"></i>';h.insertBefore(b,h.firstChild);}
+  ov.scrollTop=0;
+ };}
+ /* ---- құрылғы анықтау ---- */
+ function did(){var k='kg_device_id',v=null;try{v=localStorage.getItem(k);if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));localStorage.setItem(k,v);}}catch(e){v=v||'d-unknown';}return v;}
+ function info(){
+  var ua=navigator.userAgent||'',os='Unknown',br='Browser',kind='desktop';
+  if(/Android/i.test(ua)){os='Android';kind=/Mobile/i.test(ua)?'phone':'tablet';}
+  else if(/iPhone|iPod/i.test(ua)){os='iOS';kind='phone';}
+  else if(/iPad/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)){os='iPadOS';kind='tablet';}
+  else if(/Windows/i.test(ua))os='Windows';
+  else if(/Mac OS X|Macintosh/i.test(ua))os='macOS';
+  else if(/CrOS/i.test(ua))os='ChromeOS';
+  else if(/Linux/i.test(ua))os='Linux';
+  if(/SamsungBrowser/i.test(ua))br='Samsung Internet';
+  else if(/YaBrowser/i.test(ua))br='Yandex';
+  else if(/Edg\//i.test(ua))br='Edge';
+  else if(/OPR\/|Opera/i.test(ua))br='Opera';
+  else if(/Firefox|FxiOS/i.test(ua))br='Firefox';
+  else if(/Chrome|CriOS/i.test(ua))br='Chrome';
+  else if(/Safari/i.test(ua))br='Safari';
+  return {name:os+' · '+br,kind:kind,ua:ua.slice(0,300)};
+ }
+ function icon(k){return k==='phone'?'fa-mobile-screen-button':k==='tablet'?'fa-tablet-screen-button':'fa-laptop';}
+ function ago(d){
+  var s=Math.max(0,(Date.now()-new Date(d).getTime())/1000);
+  if(s<120)return T('қазір','сейчас','just now');
+  if(s<3600)return Math.round(s/60)+' '+T('мин бұрын','мин назад','min ago');
+  if(s<86400)return Math.round(s/3600)+' '+T('сағ бұрын','ч назад','h ago');
+  return new Date(d).toLocaleDateString(LG()==='ru'?'ru-RU':LG()==='en'?'en-GB':'kk-KZ',{day:'numeric',month:'short',year:'numeric'});
+ }
+ async function myId(){try{var r=await window.sb.auth.getUser();return r&&r.data&&r.data.user&&r.data.user.id||null;}catch(e){return null;}}
+ async function localOut(){
+  try{await window.sb.auth.signOut({scope:'local'});}catch(e){}
+  try{localStorage.removeItem('otanic_user');}catch(e){}
+  location.reload();
+ }
+ /* ---- осы құрылғыны тіркеу / шығарылғанын тексеру ---- */
+ var tableOk=null;
+ async function register(){
+  try{
+   if(!window.sb||typeof currentUser==='undefined'||!currentUser)return;
+   var uid=await myId();if(!uid)return;
+   var id=did(),inf=info();
+   var r=await window.sb.from('user_devices').select('revoked').eq('user_id',uid).eq('device_id',id).maybeSingle();
+   if(r.error){tableOk=false;return;}
+   tableOk=true;
+   if(r.data&&r.data.revoked){
+    try{await window.sb.from('user_devices').delete().eq('user_id',uid).eq('device_id',id);}catch(e){}
+    return localOut();
+   }
+   await window.sb.from('user_devices').upsert({user_id:uid,device_id:id,name:inf.name,kind:inf.kind,ua:inf.ua,last_seen:new Date().toISOString()},{onConflict:'user_id,device_id'});
+  }catch(e){}
+ }
+ [2500,8000].forEach(function(ms){setTimeout(register,ms);});
+ setInterval(register,60000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)register();});
+ /* ---- «Құрылғылар» беті ---- */
+ async function openDev(){
+  var ov=$('kg-dev');
+  if(!ov){ov=document.createElement('div');ov.id='kg-dev';ov.className='kgx-ov';document.body.appendChild(ov);}
+  var inf=info(),id=did();
+  function shell(body){
+   ov.innerHTML='<div class="kgx-box"><div class="kgx-h"><button type="button" aria-label="Back" onclick="document.getElementById(\'kg-dev\').remove()"><i class="fa-solid fa-arrow-left"></i></button><b>'+E(T('Құрылғылар','Устройства','Devices'))+'</b></div>'
+   +'<p style="font-size:13px;color:#6b7280;margin:0 4px 6px;line-height:1.5">'+E(T('Аккаунтыңыз қай құрылғыларда ашық екенін осы жерден көресіз. Танымайтын құрылғыны шығарып тастаңыз.','Здесь видно, на каких устройствах открыт ваш аккаунт. Незнакомое устройство можно отключить.','See where your account is signed in. Sign out any device you do not recognise.'))+'</p>'+body+'</div>';
+  }
+  var cur='<div class="kgd-sec">'+E(T('Осы құрылғы','Это устройство','This device'))+'</div><div class="kgd-card"><div class="kgd-ic"><i class="fa-solid '+icon(inf.kind)+'"></i></div><div class="kgd-i"><b>'+E(inf.name)+'</b><span class="on">● '+E(T('Белсенді · қазір','Активно · сейчас','Active · now'))+'</span></div></div>';
+  shell(cur+'<p style="text-align:center;color:#9ca3af;font-size:12px;margin-top:14px">…</p>');
+  await register();
+  var uid=await myId(),rows=null,err=false;
+  if(uid&&window.sb){
+   try{var r=await window.sb.from('user_devices').select('device_id,name,kind,last_seen,revoked').eq('user_id',uid).order('last_seen',{ascending:false});if(r.error)err=true;else rows=r.data||[];}catch(e){err=true;}
+  }else err=true;
+  if(err||rows===null){
+   shell(cur+'<div class="kgd-note">'+E(T('Басқа құрылғылар тізімі әзірге қолжетімсіз: Supabase-те user_devices кестесін жасау керек.','Список других устройств пока недоступен: нужно создать таблицу user_devices в Supabase.','The list of other devices is not available yet: create the user_devices table in Supabase.'))+'</div>');
+   return;
+  }
+  var others=rows.filter(function(x){return x.device_id!==id&&!x.revoked;});
+  var h=cur+'<div class="kgd-sec">'+E(T('Басқа құрылғылар','Другие устройства','Other devices'))+'</div>';
+  if(!others.length)h+='<p style="color:#9ca3af;font-size:13px;margin:4px">'+E(T('Басқа құрылғы жоқ','Других устройств нет','No other devices'))+'</p>';
+  others.forEach(function(x){
+   h+='<div class="kgd-card"><div class="kgd-ic"><i class="fa-solid '+icon(x.kind)+'"></i></div><div class="kgd-i"><b>'+E(x.name||'Device')+'</b><span>'+E(T('Соңғы кіру','Последняя активность','Last active'))+': '+E(ago(x.last_seen))+'</span></div><button type="button" class="kgd-out" data-d="'+E(x.device_id)+'">'+E(T('Шығару','Выйти','Sign out'))+'</button></div>';
+  });
+  if(others.length)h+='<button type="button" class="kgd-all" id="kgd-all">'+E(T('Басқа барлық құрылғылардан шығару','Выйти со всех других устройств','Sign out of all other devices'))+'</button>';
+  shell(h);
+  ov.querySelectorAll('.kgd-out').forEach(function(b){b.onclick=async function(){
+   b.disabled=true;
+   try{await window.sb.from('user_devices').update({revoked:true}).eq('user_id',uid).eq('device_id',b.getAttribute('data-d'));}catch(e){}
+   openDev();
+  };});
+  var all=$('kgd-all');
+  if(all)all.onclick=async function(){
+   all.disabled=true;
+   try{await window.sb.from('user_devices').update({revoked:true}).eq('user_id',uid).neq('device_id',id);}catch(e){}
+   try{await window.sb.auth.signOut({scope:'others'});}catch(e){}
+   openDev();
+  };
+ }
+ window.kgOpenDevices=openDev;
+ /* ---- батырма: Кэшбэк астында ---- */
+ function addBtn(){
+  if($('kg-btn-devices'))return;
+  var cb=document.querySelector('#tab-profile button[onclick="openCashbackModal()"]');if(!cb)return;
+  var b=document.createElement('button');b.id='kg-btn-devices';b.type='button';b.className=cb.className;
+  b.innerHTML='<span id="kg-lbl-devices"></span><i class="fa-solid fa-chevron-right text-gray-400"></i>';
+  b.onclick=openDev;cb.after(b);lbl();
+ }
+ function lbl(){var s=$('kg-lbl-devices');if(s)s.textContent=T('Құрылғылар','Устройства','Devices');}
+ addBtn();setInterval(function(){addBtn();lbl();},1500);
 })();
 </script>
 </body>
