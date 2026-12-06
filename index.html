@@ -802,6 +802,8 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
                 <button type="submit" id="btn-log-submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl transition shadow-md text-xs">
                     Кіру
                 </button>
+                <div class="flex items-center gap-2 text-[10px] text-gray-400"><span class="flex-1 h-px bg-gray-200"></span><span id="lbl-or">немесе</span><span class="flex-1 h-px bg-gray-200"></span></div>
+                <button type="button" id="btn-google" onclick="kgGoogleLogin()" class="w-full flex items-center justify-center gap-2 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-bold py-2.5 rounded-xl transition shadow-sm text-xs"><svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span id="lbl-google">Google арқылы жалғастыру</span></button>
             </form>
 
             <!-- 2. РОЛЬ ТАҢДАУ БЕТІ -->
@@ -2848,7 +2850,12 @@ function applySession(sess){if(!sess||!sess.user)return false;
  try{localStorage.setItem('otanic_user',JSON.stringify(currentUser));}catch(e){}
  if(!registeredUsers.some(x=>x.salt===currentUser.salt)){registeredUsers.push(currentUser);try{localStorage.setItem('otanic_all_users',JSON.stringify(registeredUsers));}catch(e){}}
  closeAuthGuard();renderProfile();updateRoleUI();return true;}
-const friendly=(err)=>{const t=(err&&err.message||'').toLowerCase();
+const friendly=(err)=>{const t=(err&&err.message||'').toLowerCase(),cd=String(err&&(err.code||err.error_code)||'').toLowerCase();
+ if(cd==='over_email_send_rate_limit'||t.includes('email rate limit'))return 'Пошта жіберу лимиті толды. Біраз күтіңіз (немесе әкімші Supabase-те SMTP қосып, лимитті көтеруі керек).';
+ if(cd==='over_request_rate_limit'||t.includes('only request this after')||t.includes('for security purposes'))return 'Код жақында жіберілді. 60 секунд күтіп, қайта жіберіңіз.';
+ if(cd==='email_address_not_authorized'||t.includes('email address not authorized'))return 'Серверде пошта жіберу бапталмаған: Supabase әдепкі сервисі тек команда мүшелеріне хат жібереді. Әкімші Custom SMTP қосуы керек.';
+ if(t.includes('error sending')&&t.includes('email'))return 'Хат жіберілмеді: SMTP баптауы қате немесе қосылмаған. Әкімші Supabase → Authentication → SMTP тексеруі керек.';
+ if(cd==='otp_expired'||t.includes('expired or is invalid')||t.includes('token has expired'))return 'Код қате немесе мерзімі өтті. Жаңа код сұраңыз.';
  if(t.includes('only_gmail'))return 'Тек Gmail поштасымен тіркелуге болады (name@gmail.com).';
  if(t.includes('database error'))return 'Сервер қатесі: профиль жасалмады. ('+(err.message||'')+')';
  if(t.includes('not authorized')||t.includes('not_authorized'))return 'Серверде пошта жіберу бапталмаған (SMTP). Әкімші Supabase-те SMTP қосуы керек.';
@@ -2859,12 +2866,34 @@ const friendly=(err)=>{const t=(err&&err.message||'').toLowerCase();
  if(t.includes('password'))return 'Құпия сөз өте әлсіз немесе қате.';
  return 'Қате пайда болды, қайта көріңіз.'+(err&&err.message?' ('+err.message+')':'');};
 
+window.kgAuthErr=friendly;
+/* ===== Google: existing account -> auto sign-in; new email -> registration continues ===== */
+const isG=u=>!!u&&((u.app_metadata&&u.app_metadata.provider==='google')||(u.identities||[]).some(i=>i.provider==='google'));
+const gNew=u=>isG(u)&&!(u.user_metadata&&u.user_metadata.role);
+function gPending(u){const m=u.user_metadata||{};window.__kgG={email:String(u.email||'').toLowerCase(),name:m.full_name||m.name||''};window.__kgOtpEmail=window.__kgG.email;
+ openAuthGuard();switchAuthView('role-select');
+ setTimeout(function(){try{const L=typeof currentLang!=='undefined'?currentLang:'kk';note({kk:'Google поштаңыз расталды. Рөлді таңдап, тіркелуді аяқтаңыз.',ru:'Почта Google подтверждена. Выберите роль и завершите регистрацию.',en:'Google email confirmed. Choose a role to finish signing up.'}[L]||'');}catch(e){}},900);}
+window.kgGoogleLogin=async function(){const eb=$('login-error-msg');if(eb)eb.classList.add('hidden');
+ try{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
+  if(error){console.error(error);showError(eb,/not enabled|unsupported provider/i.test(error.message||'')?'Google арқылы кіру әлі қосылмаған: Supabase → Authentication → Providers → Google қосылуы керек.':friendly(error));}
+ }catch(e){console.error(e);showError(eb,'Қате пайда болды, қайта көріңіз.');}};
+(function(){const tx={g:{kk:'Google арқылы жалғастыру',ru:'Продолжить с Google',en:'Continue with Google'},o:{kk:'немесе',ru:'или',en:'or'}};
+ function lab(){const L=(typeof currentLang!=='undefined'&&tx.g[currentLang])?currentLang:'kk',a=$('lbl-google'),b=$('lbl-or');if(a&&a.textContent!==tx.g[L])a.textContent=tx.g[L];if(b&&b.textContent!==tx.o[L])b.textContent=tx.o[L];}
+ lab();setInterval(lab,800);
+ const st=document.createElement('style');st.textContent='body.dark #btn-google{background:#16233b;color:#e8edf5;border-color:#22304d}';document.head.appendChild(st);})();
 window.saveNewUserAndLogin=async function(u,eb){
  try{const email=aliasEmail(u.email||u.phone);
   if(!email){showError(eb,'Дұрыс email жазыңыз (мысалы: name@gmail.com)');return;}
-  const {data,error}=await sb.auth.signUp({email,password:u.password,options:{emailRedirectTo:location.origin+location.pathname,data:{
-   name:u.name,surname:u.surname,role:u.role==='Сатушы'?'seller':u.role==='Доставщик'?'courier':'buyer',country:'KZ',phone:u.phone||'',
-   nickname:u.nickname||u.name,gender:u.gender||'',address:u.address||'',app_email:u.email||u.phone,iin:'',birth:window.__kgBirth||''}}});
+  const meta={name:u.name,surname:u.surname,role:u.role==='Сатушы'?'seller':u.role==='Доставщик'?'courier':'buyer',country:'KZ',phone:u.phone||'',
+   nickname:u.nickname||u.name,gender:u.gender||'',address:u.address||'',app_email:u.email||u.phone,iin:'',birth:window.__kgBirth||''};
+  /* email already confirmed by the 6-digit code -> we are signed in: just set the password + profile data */
+  let ses=null;try{const gs=await sb.auth.getSession();ses=gs.data&&gs.data.session;}catch(e){}
+  if(ses&&ses.user&&window.__kgOtpEmail&&String(ses.user.email||'').toLowerCase()===email&&window.__kgOtpEmail===email){
+   const {data:ud,error:ue}=await sb.auth.updateUser({password:u.password,data:meta});
+   if(ue||!ud||!ud.user){console.error(ue);showError(eb,friendly(ue||{}));return;}
+   try{localStorage.removeItem('kg_otp_pending');}catch(e){}window.__kgOtpEmail=null;window.__kgG=null;
+   applySession({user:ud.user});switchTab('home');return;}
+  const {data,error}=await sb.auth.signUp({email,password:u.password,options:{emailRedirectTo:location.origin+location.pathname,data:meta}});
   if(error){console.error(error);showError(eb,friendly(error));return;}
   if(!data.session){showError(eb,'Поштаға растау хаты жіберілді. Сілтемені басып, кейін кіріңіз.');return;}
   applySession(data.session);switchTab('home');
@@ -2901,8 +2930,11 @@ sb.auth.onAuthStateChange((ev)=>{
  else if(ev==='SIGNED_OUT'&&currentUser){currentUser=null;localStorage.removeItem('otanic_user');location.reload();}});
 
 /* restore the real session on page load; drop any old fake local login */
-(async function(){try{const {data}=await sb.auth.getSession();
- if(data&&data.session)applySession(data.session);
+(async function(){try{const {data}=await sb.auth.getSession();let ses=data&&data.session,pend=null;
+ try{pend=localStorage.getItem('kg_otp_pending');}catch(e){}
+ if(pend&&ses){try{await sb.auth.signOut();localStorage.removeItem('kg_otp_pending');}catch(e){}ses=null;}
+ if(ses&&gNew(ses.user))gPending(ses.user);
+ else if(ses)applySession(ses);
  else{currentUser=null;localStorage.removeItem('otanic_user');openAuthGuard();}
 }catch(e){console.error(e);}})();
 })();
@@ -8744,7 +8776,7 @@ var T=function(a){return a[{kk:0,ru:1,en:2}[L()]||0];};
 var E=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var S1=['Негізгі ақпарат','Основная информация','Basic information'],S2=['Байланыс','Контакты','Contact'],S3=['Құжат','Документ','Document'],S4=['Мекенжай','Адрес','Address'],S5=['Қауіпсіздік','Безопасность','Security'],S6=['Растау','Подтверждение','Confirm'];
 var NAME={s:S1,q:['Толық атыңыз','Ваше полное имя','Your full name'],b:['Атыңыз бен тегіңіз','Имя и фамилия','First and last name'],f:[{k:'fn',p:['Аты','Имя','First name']},{k:'ln',p:['Тегі','Фамилия','Last name']}]};
-var EMAIL={s:S2,q:['Электрондық пошта','Электронная почта','Email'],b:['Тіркелгіге кіру үшін қолданылады','Будет использоваться для входа','You will use it to sign in'],f:[{k:'em',t:'email',p:['name@example.com','name@example.com','name@example.com']}],o:'mail',v:function(D){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(D.em))return T(['Пошта дұрыс емес','Некорректная почта','Invalid email']);return D.emv===D.em?'':T(['Поштаға келген кодты растаңыз','Подтвердите код из письма','Confirm the code from the email']);}};
+var EMAIL={s:S2,q:['Электрондық пошта','Электронная почта','Email'],b:['Тіркелгіге кіру үшін қолданылады','Будет использоваться для входа','You will use it to sign in'],f:[{k:'em',t:'email',p:['name@example.com','name@example.com','name@example.com']}],v:function(D){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(D.em))return T(['Пошта дұрыс емес','Некорректная почта','Invalid email']);return '';}};
 var GEN={s:S1,q:['Жынысыңыз','Ваш пол','Your gender'],b:['Төмендегіден таңдаңыз','Выберите вариант','Choose one'],o:'g',opts:[['Ер','Мужской','Male','Ер'],['Әйел','Женский','Female','Әйел'],['Көрсетілмеген','Не указан','Prefer not to say','Көрсетілмеген']]};
 var BIRTH={s:S1,q:['Туған күніңіз','Дата рождения','Date of birth'],b:['Күнді таңдаңыз','Выберите дату','Pick your date'],f:[{k:'bd',t:'date',p:['','','']}]};
 var PW1={s:S5,q:['Құпия сөз ойлап табыңыз','Придумайте пароль','Create a password'],b:['Кемінде 8 таңба, латын әріптері мен сандар','Минимум 8 символов, латиница и цифры','At least 8 characters, Latin letters and digits'],f:[{k:'p1',t:'password',p:['Құпия сөз','Пароль','Password']}],v:function(D){return D.p1.length>=8&&/^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+$/.test(D.p1)?'':T(['Құпия сөз кемінде 8 таңба, латын әріптері мен сандар болуы тиіс','Пароль: минимум 8 символов, латиница и цифры','Password: at least 8 Latin characters or digits']);}};
@@ -8764,7 +8796,6 @@ function render(){
  var st=W.st[W.i],D=W.D,h='',fs=fields(st,D),n=W.st.length;
  h+='<div class="th"><button type="button" class="bk" id="kgw-b" style="'+(W.i?'':'display:none')+'">‹</button>'+E(T(st.s))+'<button type="button" class="cl" id="kgw-x">✕</button></div><div class="pg"><i style="width:'+Math.round((W.i+1)/n*100)+'%"></i></div><div class="bd"><h2>'+E(T(st.q))+'</h2><p class="sb">'+E(T(st.b))+(st.s===S1&&st.q===NAME.q&&W.role==='seller'?' '+E(T(['Жеке куәлікпен бірдей болуы керек.','Должно совпадать с документом.','Should match your ID.'])):'')+'</p>';
  fs.forEach(function(f){h+='<input id="kgw-'+f.k+'" type="'+(f.t||'text')+'" placeholder="'+E(T(f.p))+'" value="'+E(D[f.k]||'')+'"'+(f.m?' maxlength="'+f.m+'" inputmode="numeric"':'')+' autocomplete="off">';});
- if(st.o==='mail'){if(D.emv&&D.emv===D.em)h+='<div style="color:#16a34a;font-weight:700;margin:4px 2px 8px">✓ '+E(T(['Пошта расталды','Почта подтверждена','Email confirmed']))+'</div>';else h+='<button type="button" class="op" id="kgw-sc" style="justify-content:center;color:#c2410c">'+E(T(['Поштаға код жіберу','Отправить код на почту','Send code to email']))+'</button><div id="kgw-cb" style="display:none"><input id="kgw-cd" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="'+E(T(['Поштаға келген код','Код из письма','Code from the email']))+'"><button type="button" class="op" id="kgw-vc" style="justify-content:center">'+E(T(['Кодты растау','Подтвердить код','Verify code']))+'</button></div>';}
  if(st.opts)st.opts.forEach(function(o){h+='<button type="button" class="op'+(D[st.o]===o[3]?' on':'')+'" data-v="'+o[3]+'">'+E(T(o))+'</button>';});
  if(st.o==='pdf')h+='<label class="fl" for="kgw-f">📄 '+E(D.file?D.file.name:T(['PDF таңдау','Выбрать PDF','Choose PDF']))+'</label><input id="kgw-f" type="file" accept=".pdf,application/pdf" style="display:none">';
  if(st.o==='fin'){var c=document.querySelector('.kg-consent');h+='<label class="ck" style="margin-bottom:10px"><input type="checkbox" id="kgw-eye"><span>'+E(T(['Құпия сөзді көрсету','Показать пароль','Show passwords']))+'</span></label><label class="ck"><input type="checkbox" id="kgw-rb"'+(D.rb?' checked':'')+'><span>'+E(T(['Мен робот емеспін','Я не робот','I am not a robot']))+'</span></label><label class="ck"><input type="checkbox" id="kgw-cs"'+(D.cs?' checked':'')+'><span>'+(c?c.innerHTML:'')+'</span></label>';}
@@ -8775,7 +8806,6 @@ function render(){
  g('kgw-n').onclick=next;
  fs.forEach(function(f){var el=g('kgw-'+f.k);el.oninput=function(){D[f.k]=el.value.trim();g('kgw-e').textContent='';};el.onkeydown=function(e){if(e.key==='Enter')next();};});
  $('kgw').querySelectorAll('.op').forEach(function(b){b.onclick=function(){D[st.o]=b.dataset.v;$('kgw').querySelectorAll('.op').forEach(function(x){x.classList.toggle('on',x===b);});g('kgw-e').textContent='';if(st.o!=='fin')setTimeout(next,180);};});
- var scb=g('kgw-sc');if(scb){scb.onclick=async function(){var em=g('kgw-em').value.trim();D.em=em;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err(T(['Пошта дұрыс емес','Некорректная почта','Invalid email']));return;}scb.disabled=true;try{var r=await window.sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}});if(r.error)throw r.error;g('kgw-cb').style.display='block';var e=g('kgw-e');e.style.color='#16a34a';e.textContent=T(['Код поштаға жіберілді','Код отправлен на почту','Code sent to your email']);}catch(x){err(T(['Код жіберілмеді. Кейінірек қайталаңыз','Не удалось отправить код. Повторите позже','Could not send the code. Try again later']));}scb.disabled=false;};g('kgw-vc').onclick=async function(){var cd=g('kgw-cd').value.trim();if(!cd){err(T(['Кодты енгізіңіз','Введите код','Enter the code']));return;}try{var r=await window.sb.auth.verifyOtp({email:D.em,token:cd,type:'email'});if(r.error)throw r.error;D.emv=D.em;try{await window.sb.auth.signOut();}catch(z){}render();}catch(x){err(T(['Код қате немесе мерзімі өтті','Неверный или просроченный код','Wrong or expired code']));}};}
  if(g('kgw-f'))g('kgw-f').onchange=function(){D.file=this.files[0]||null;render();};
  if(g('kgw-eye'))g('kgw-eye').onchange=function(){var t=this.checked?'text':'password';g('kgw-p1').type=g('kgw-p2').type=t;};
  if(g('kgw-rb')){g('kgw-rb').onchange=function(){D.rb=this.checked;};g('kgw-cs').onchange=function(){D.cs=this.checked;};}
@@ -8798,7 +8828,7 @@ function next(){
 }
 function put(id,v){var e=$(id);if(e)e.value=v;}
 function submit(){
- var D=W.D,b=$('kgw-n');b.disabled=true;b.classList.add('off');
+ var D=W.D,b=$('kgw-n');b.disabled=true;b.classList.add('off');W.done=true;
  var f=$(W.role==='buyer'?'form-register-buyer':'form-register-seller'),p=W.role==='buyer'?'buyer-':'seller-';
  put(p+'name',D.fn);put(p+'surname',D.ln);put(p+(W.role==='buyer'?'phone':'email'),D.em);put(p+'gender',D.g);put(p+'pass1',D.p1);put(p+'pass2',D.p2);
  f.querySelector('.kg-birth').value=(W.role==='seller'?birthIin(D.iin):D.bd);f.querySelectorAll('input[type=checkbox]').forEach(function(c){c.checked=true;});
@@ -8808,8 +8838,8 @@ function submit(){
  try{f.requestSubmit();}catch(e){f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}
  setTimeout(function(){var bb=$('kgw-n');if(bb&&bb.disabled&&!$('kgk')&&W)bb.disabled=false,bb.classList.remove('off');},4000);
 }
-function open(role){close();var d=document.createElement('div');d.id='kgw';document.body.appendChild(d);W={role:role,i:0,D:{},st:steps(role)};render();}
-function close(){var d=$('kgw');if(d)d.remove();W=null;}
+function open(role){close();var d=document.createElement('div');d.id='kgw';document.body.appendChild(d);var G=window.__kgG,D0={},st0=steps(role);if(G){D0.em=G.email;var nm=String(G.name||'').trim().split(/\s+/);D0.fn=nm[0]||'';D0.ln=nm.slice(1).join(' ');st0=st0.filter(function(x){return x!==EMAIL;});}W={role:role,i:0,D:D0,st:st0,google:!!G};render();}
+function close(){var d=$('kgw');if(d)d.remove();if(W&&W.D&&W.D.emv&&!W.done){try{window.sb.auth.signOut();localStorage.removeItem('kg_otp_pending');window.__kgOtpEmail=null;}catch(e){}}var wasG=W&&W.google&&!W.done;W=null;if(wasG){window.__kgG=null;window.__kgOtpEmail=null;try{window.sb.auth.signOut();}catch(e){}try{orig('login');}catch(e){}}}
 var orig=window.switchAuthView;
 window.switchAuthView=function(v){if(v==='buyer'||v==='seller'){orig('role-select');open(v);return;}close();orig(v);};
 ['buyer-error-msg','seller-error-msg'].forEach(function(id){var e=$(id);if(e)new MutationObserver(function(){if(!e.classList.contains('hidden')&&e.textContent&&$('kgw')){err(e.textContent);}}).observe(e,{attributes:true,childList:true,characterData:true,subtree:true});});
