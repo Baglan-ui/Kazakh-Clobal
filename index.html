@@ -512,6 +512,7 @@ body.dark .kgpd-ver{color:#e8b04a}
 @keyframes kgTick{to{transform:rotate(360deg)}}
 .kgv-t .kg-clock{width:22px;height:22px}
 .kgx-go .kg-clock,.kgx-go:disabled .kg-clock{color:#fff;vertical-align:-5px}
+#auth-guard-container .kg-copy{display:none!important}
 .kg-copy{text-align:center;font-size:11px;font-weight:600;color:#9ca3af;margin-top:12px;padding-bottom:8px;-webkit-user-select:none;user-select:none}
 #kg-copy-p{margin:0}
 .rvp-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:12px;background:#fff7ed;border:1px dashed #fb923c;color:#c2410c;font-weight:800;font-size:12px;cursor:pointer}
@@ -974,7 +975,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
                 <button type="submit" id="btn-s-submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-xs shadow">Растау</button>
                 <button type="button" onclick="switchAuthView('role-select')" id="lbl-s-back" class="w-full text-center text-xs text-gray-500 font-bold hover:underline">Артқа қайту</button>
             </form>
-        <div class="kgcp" style="text-align:center;font-size:11.5px;color:#9ca3af;margin-top:6px">© 2026 Kazakh Global · <b style="font-weight:800;color:#f97316">Амалханұлы Бағлан</b></div></div>
+        <div class="kgcp" style="text-align:center;font-size:11px;font-weight:600;color:#9ca3af;margin-top:6px">© 2026 Kazakh Global · Амалханұлы Бағлан</div></div>
     </div>
 
     <!-- FORGOT PASSWORD MODAL -->
@@ -6839,11 +6840,10 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
  try{const _ot=openTariffsModal;window.openTariffsModal=openTariffsModal=function(){if(!isSel()&&!isSup())return;return _ot.apply(this,arguments);};}catch(e){}
 
  /* авторлық құқық белгісі: кіру, тіркелу, профиль */
- const CP='<div class="kg-copy">© Амалханұлы Бағлан</div>';
+ const CP='<div class="kg-copy">© 2026 Kazakh Global · Амалханұлы Бағлан</div>';
  function paintCopy(){
   const lo=document.querySelector('[onclick="handleLogout()"]');
   if(lo&&!$('kg-copy-p')){const d=document.createElement('div');d.id='kg-copy-p';d.innerHTML=CP;lo.after(d);}
-  ['form-login','form-register-buyer','form-register-seller'].forEach(function(id){const f=$(id);if(f&&!f.querySelector('.kg-copy')){const d=document.createElement('div');d.innerHTML=CP;f.appendChild(d.firstChild);}});
  }
 
  /* ---------- пікір: фото (бірнеше) және қатесіз жіберу ---------- */
@@ -8733,7 +8733,7 @@ body.dark #kgh .kgh-title{color:var(--d-ink,#fff)}
 #kgw .er{color:#dc2626;font-size:14px;font-weight:600;min-height:20px;margin:2px 2px 0}
 #kgw .ft{padding:12px 22px calc(16px + env(safe-area-inset-bottom))}
 #kgw .go{display:block;width:100%;height:54px;border-radius:14px;background:#f97316;color:#fff;font-size:17px;font-weight:700;box-shadow:0 6px 16px rgba(249,115,22,.3)}
-#kgw .go.off{opacity:.5}.kgcp{text-align:center;font-size:11.5px;color:#9ca3af;margin-top:14px}.kgcp b{font-weight:800;background:linear-gradient(90deg,#f97316,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+#kgw .go.off{opacity:.5}.kgcp{text-align:center;font-size:11px;color:#9ca3af;margin-top:14px}.kgcp{font-weight:600}
 body.dark #kgw,body.dark #kgw .w{background:#0c1628;color:#e8edf5}body.dark #kgw input,body.dark #kgw .op{background:#0c1628;color:#e8edf5;border-color:#22304d}body.dark #kgw .th button{color:#e8edf5}
 </style>
 <script id="kgw-js">
@@ -8768,7 +8768,7 @@ function render(){
  if(st.opts)st.opts.forEach(function(o){h+='<button type="button" class="op'+(D[st.o]===o[3]?' on':'')+'" data-v="'+o[3]+'">'+E(T(o))+'</button>';});
  if(st.o==='pdf')h+='<label class="fl" for="kgw-f">📄 '+E(D.file?D.file.name:T(['PDF таңдау','Выбрать PDF','Choose PDF']))+'</label><input id="kgw-f" type="file" accept=".pdf,application/pdf" style="display:none">';
  if(st.o==='fin'){var c=document.querySelector('.kg-consent');h+='<label class="ck" style="margin-bottom:10px"><input type="checkbox" id="kgw-eye"><span>'+E(T(['Құпия сөзді көрсету','Показать пароль','Show passwords']))+'</span></label><label class="ck"><input type="checkbox" id="kgw-rb"'+(D.rb?' checked':'')+'><span>'+E(T(['Мен робот емеспін','Я не робот','I am not a robot']))+'</span></label><label class="ck"><input type="checkbox" id="kgw-cs"'+(D.cs?' checked':'')+'><span>'+(c?c.innerHTML:'')+'</span></label>';}
- h+='<div class="er" id="kgw-e"></div></div><div class="ft"><button type="button" class="go" id="kgw-n">'+E(T(W.i===n-1?(W.role==='seller'?['Жалғастыру','Продолжить','Continue']:['Тіркелу','Зарегистрироваться','Sign up']):['Жалғастыру','Продолжить','Continue']))+'</button><div class="kgcp">© 2026 Kazakh Global · <b>Амалханұлы Бағлан</b></div></div>';
+ h+='<div class="er" id="kgw-e"></div></div><div class="ft"><button type="button" class="go" id="kgw-n">'+E(T(W.i===n-1?(W.role==='seller'?['Жалғастыру','Продолжить','Continue']:['Тіркелу','Зарегистрироваться','Sign up']):['Жалғастыру','Продолжить','Continue']))+'</button><div class="kgcp">© 2026 Kazakh Global · Амалханұлы Бағлан</div></div>';
  $('kgw').innerHTML='<div class="w">'+h+'</div>';
  var g=function(i){return $(i);};
  g('kgw-x').onclick=close;if(W.i)g('kgw-b').onclick=function(){save();W.i--;render();};
