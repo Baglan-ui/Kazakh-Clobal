@@ -764,11 +764,10 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
     <div id="auth-guard-container" class="fixed inset-0 bg-gray-900 z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4 my-auto">
             
-            <div class="flex items-center justify-between mb-1"><button type="button" id="auth-support-btn" onclick="kgGuestSupport()" class="flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded border border-amber-300 text-orange-500 bg-transparent hover:bg-amber-50 transition"><i class="fa-solid fa-headset"></i><span id="auth-support-lbl">Қолдау</span></button><div class="flex space-x-1">
-                <button type="button" onclick="changeAuthLanguage('kk')" id="lang-btn-kk" class="px-2 py-1 text-[10px] font-bold rounded bg-orange-500 text-white transition">KZ</button>
+            <div class="flex items-center justify-between mb-1"><button type="button" id="auth-support-btn" onclick="kgGuestSupport()" class="flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded border border-amber-300 text-orange-500 bg-transparent hover:bg-amber-50 transition"><i class="fa-solid fa-headset"></i><span id="auth-support-lbl">Қолдау</span></button><div class="kgl"><div style="display:none"><button type="button" onclick="changeAuthLanguage('kk')" id="lang-btn-kk" class="px-2 py-1 text-[10px] font-bold rounded bg-orange-500 text-white transition">KZ</button>
                 <button type="button" onclick="changeAuthLanguage('ru')" id="lang-btn-ru" class="px-2 py-1 text-[10px] font-bold rounded bg-gray-200 text-gray-700 transition">RU</button>
                 <button type="button" onclick="changeAuthLanguage('en')" id="lang-btn-en" class="px-2 py-1 text-[10px] font-bold rounded bg-gray-200 text-gray-700 transition">EN</button>
-            </div></div>
+            </div><div class="kgl-dd" id="kgl-dd"><button type="button" class="kgl-btn" id="kgl-cur"><span id="kgl-lab">KZ</span><i class="fa-solid fa-chevron-down"></i></button><div class="kgl-menu"><button type="button" data-l="kk">KZ · Қазақша</button><button type="button" data-l="ru">RU · Русский</button><button type="button" data-l="en">EN · English</button></div></div><button type="button" class="kgl-btn kgl-r" id="kgl-th" aria-label="Theme"><i class="fa-solid fa-sun"></i></button></div></div>
 
             <div class="text-center">
                 <span class="text-3xl font-black tracking-wider text-orange-500">Kazakh<span class="text-xs ml-1 bg-amber-100 text-orange-600 px-2 py-0.5 rounded-full font-bold">GLOBAL</span></span>
@@ -5634,12 +5633,11 @@ var BANKX={halyk:{name:'',value:''},freedom:{name:'',value:''}},PEND=[],pendSeen
   if(!t){t=document.createElement('div');t.id='kg-feed-tools';l.parentNode.insertBefore(t,l);}
   if(t.getAttribute('data-l')!==lg){
    t.setAttribute('data-l',lg);
-   t.innerHTML='<button type="button" id="kgm-arc">📚 '+esc(T('Архив','Архив','Archive'))+'</button><button type="button" id="kgm-mut">🔇 '+esc(T('Тыйымдар','Баны','Bans'))+'</button>'+
-    '<span class="kgm-note">⏳ '+esc(T('Чат әр 24 сағат сайын тазаланады, барлық хабарлама осы архивте сақталады','Чат очищается каждые 24 часа, все сообщения хранятся в архиве','The chat clears every 24 hours; all messages are kept in the archive'))+'</span>';
+   t.innerHTML='<button type="button" id="kgm-arc">📚 '+esc(T('Архив','Архив','Archive'))+'</button><button type="button" id="kgm-mut">🔇 '+esc(T('Тыйымдар','Баны','Bans'))+'</button>';
   }
   var h2=document.querySelector('#tab-feed h2'),hint=$('kg-feed-hint');
   if(h2&&!hint){hint=document.createElement('span');hint.id='kg-feed-hint';h2.parentNode.appendChild(hint);}
-  if(hint)hint.textContent='⏳ '+T('24 сағат сайын тазаланады','Очищается каждые 24 ч','Clears every 24 h');
+  if(hint)hint.textContent='';
  }
  document.addEventListener('click',function(e){
   if(e.target.closest('#kgm-arc')){archive();return;}
@@ -7817,7 +7815,7 @@ body.dark #tab-about .ab-shot{color:#94a3b8}
   h+=step(5,'feed',T('Сатушы кабинеті','Кабинет продавца','Seller dashboard'),T('Тауар қосасыз (баға, саны, салмағы, фото), тапсырыстарды растайсыз, түскен ақшаны көресіз. Төлем алу үшін Kaspi, Halyk немесе Freedom картасын қосасыз.','Добавляете товары (цена, количество, вес, фото), подтверждаете заказы и видите доход. Для получения оплаты добавьте карту Kaspi, Halyk или Freedom.','Add products (price, quantity, weight, photos), confirm orders and see your income. Add a Kaspi, Halyk or Freedom card to get paid.'));
 
   h+='<div class="ab-sec">'+T('Басқа мүмкіндіктер','Другие возможности','More features')+'</div><div class="ab-grid">';
-  h+=box(T('Әлемдік чат','Мировой чат','World chat'),T('Барлығы жаза алатын ашық чат, 24 сағат сайын тазаланады.','Открытый чат для всех, очищается каждые 24 часа.','An open chat for everyone, cleared every 24 hours.'));
+  h+=box(T('Әлемдік чат','Мировой чат','World chat'),T('Барлығы жаза алатын ашық чат.','Открытый чат для всех.','An open chat for everyone.'));
   h+=box(T('Курьерлік чат','Чат курьеров','Courier chat'),T('Жеткізуге қатысты тапсырыстар курьерлерге бөлек чатта көрсетіледі.','Заказы на доставку показываются курьерам в отдельном чате.','Delivery orders are shown to couriers in a separate chat.'));
   h+=box(T('Жеке хаттар','Личные сообщения','Direct messages'),T('Мәтін, фото және дауыстық хабарлама.','Текст, фото и голосовые сообщения.','Text, photos and voice messages.'));
   h+=box(T('3 тіл','3 языка','3 languages'),T('Қазақша, орысша, ағылшынша; хабарламаларды аударуға болады.','Казахский, русский, английский; сообщения можно переводить.','Kazakh, Russian, English; messages can be translated.'));
@@ -8208,7 +8206,7 @@ async function loadPosts(){
  var since=new Date(Date.now()-14*864e5).toISOString();
  var r=await sb.from('courier_posts').select('id,user_id,name,role,kind,from_city,to_city,trip_date,weight_kg,price_kzt,text,likes,created_at').is('deleted_at',null).gte('created_at',since).order('created_at',{ascending:false}).limit(100);
  if(r.error){if(tableErr(r.error))missing=true;else console.error('courier',r.error);return;}
- missing=false;posts=r.data||[];await ensureAv(posts.map(function(p){return p.user_id;}));
+ missing=false;posts=(r.data||[]).filter(function(p){return !deals.some(function(d){return d.post_id===p.id&&['accepted','handed','received','delivered'].indexOf(d.status)>=0;});});await ensureAv(posts.map(function(p){return p.user_id;}));
 }
 async function loadDeals(){
  if(!uid)return;
@@ -8398,6 +8396,7 @@ function openDeals(){
   var d=deals.filter(function(x){return x.id===Number(b.dataset.d);})[0];if(!d)return;
   b.disabled=true;var r=await sb.rpc('courier_deal_step',{p_deal:d.id,p_step:b.dataset.s});
   if(r.error){console.error(r.error);toast(L('Әрекет орындалмады. Жаңартып көріңіз.','Действие не выполнено. Обновите и повторите.','Action failed. Refresh and try again.'));b.disabled=false;await loadDeals();paint();return;}
+  if(['accepted','handed','received'].indexOf(b.dataset.s)>=0){try{await sb.from('courier_posts').update({deleted_at:new Date().toISOString()}).eq('id',d.post_id);}catch(e){}}
   notify(d.sender_id===uid?d.courier_id:d.sender_id,'🚚 #'+d.id+': '+stLbl(b.dataset.s)+' — '+d.item);
   await loadDeals();paint();render();
  });
@@ -8419,40 +8418,39 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <style id="kgk-css">
-#kgk{position:fixed;inset:0;z-index:100000;background:radial-gradient(120% 70% at 50% 0,#2b1505 0,#0b0b0c 58%);color:#fff;overflow-y:auto;display:flex;justify-content:center;align-items:flex-start;padding:max(14px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom));font-family:inherit}
+#kgk{position:fixed;inset:0;z-index:100000;background:#fff;color:#111;overflow-y:auto;display:flex;justify-content:center;align-items:flex-start;padding:max(14px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom));font-family:inherit}
 #kgk .kc{width:100%;max-width:420px;margin:auto 0;padding:6px 0}
-#kgk .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}#kgk .hd b{font-size:19px;color:#fb923c}
+#kgk .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}#kgk .hd b{font-size:20px;color:#f97316;font-weight:900}
 #kgk .hd svg{width:24px;height:24px;stroke:#f59e0b;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#kgk .pill{display:table;margin:0 auto 14px;background:rgba(249,115,22,.16);color:#fdba74;font-weight:700;font-size:13px;padding:6px 14px;border-radius:99px}
+#kgk .pill{display:table;margin:0 auto 14px;background:#fff7ed;color:#c2410c;font-weight:700;font-size:13px;padding:6px 14px;border-radius:99px}
 #kgk h2{text-align:center;font-size:25px;line-height:1.2;font-weight:800;margin:0 0 10px}
-#kgk .sub{text-align:center;color:#a1a1aa;font-size:15px;line-height:1.45;margin:0 6px 20px}
-#kgk .info{background:#1a1a1d;border-radius:14px;padding:10px 14px;font-size:14px;color:#d4d4d8;margin-bottom:14px}
-#kgk .opt{display:flex;gap:14px;align-items:center;border:2px solid #2e2e32;border-radius:22px;padding:13px 18px;margin-bottom:10px;cursor:pointer;background:#141416;width:100%;text-align:left;font:inherit;color:#fff}
-#kgk .opt.on{border-color:#f97316;background:#1f1208}
-#kgk .opt i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #52525b;position:relative}
+#kgk .sub{text-align:center;color:#6b7280;font-size:15px;line-height:1.45;margin:0 6px 20px}
+#kgk .info{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:10px 14px;font-size:14px;color:#78350f;margin-bottom:14px}
+#kgk .opt{display:flex;gap:14px;align-items:center;border:2px solid #e5e7eb;border-radius:18px;padding:13px 18px;margin-bottom:10px;cursor:pointer;background:#fff;width:100%;text-align:left;font:inherit;color:#111}
+#kgk .opt.on{border-color:#f97316;background:#fff7ed}
+#kgk .opt i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #d1d5db;position:relative}
 #kgk .opt.on i{border-color:#f97316}#kgk .opt.on i:after{content:"";position:absolute;inset:3px;border-radius:50%;background:#f97316}
-#kgk .opt b{display:block;font-size:16px}#kgk .opt span{display:block;font-size:13px;color:#a1a1aa;margin-top:2px}
-#kgk .err{color:#fca5a5;font-size:14px;font-weight:600;margin:4px 2px 10px}
-#kgk .fi{width:170px;height:170px;margin:6px auto 22px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #3f3f46}
-#kgk .fi svg{width:84px;height:84px;stroke:#fff;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#kgk .cam{width:224px;height:290px;margin:0 auto 16px;border-radius:50%;border:4px solid #3f3f46;position:relative;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;transition:border-color .25s,box-shadow .25s}
-#kgk .cam.go{border-color:#f59e0b}#kgk .cam.ok{border-color:#f97316;box-shadow:0 0 0 6px rgba(249,115,22,.25)}#kgk .cam.bad{border-color:#ef4444}
+#kgk .opt b{display:block;font-size:16px}#kgk .opt span{display:block;font-size:13px;color:#6b7280;margin-top:2px}
+#kgk .err{color:#dc2626;font-size:14px;font-weight:600;margin:4px 2px 10px}
+#kgk .fi{width:170px;height:170px;margin:6px auto 22px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fed7aa;background:#fffbeb}
+#kgk .fi svg{width:84px;height:84px;stroke:#f97316;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#kgk .cam{width:224px;height:290px;margin:0 auto 16px;border-radius:50%;border:4px solid #e5e7eb;position:relative;overflow:hidden;background:#f9fafb;display:flex;align-items:center;justify-content:center;transition:border-color .25s,box-shadow .25s}
+#kgk .cam.go{border-color:#f59e0b}#kgk .cam.ok{border-color:#f97316;box-shadow:0 0 0 6px rgba(249,115,22,.2)}#kgk .cam.bad{border-color:#ef4444}
 #kgk .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-#kgk .cam svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.8}
-#kgk .st{text-align:center;font-weight:800;font-size:23px;min-height:58px;margin-bottom:4px;color:#fff}
-#kgk .hn{text-align:center;color:#a1a1aa;font-size:14px;min-height:20px;margin-bottom:12px}
-#kgk .dots{display:flex;justify-content:center;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-#kgk .dots span{font-size:12px;padding:4px 10px;border-radius:99px;background:#27272a;color:#a1a1aa}
-#kgk .dots span.d{background:#f97316;color:#fff}#kgk .dots span.c{background:#451a03;color:#fdba74}
-#kgk ul{list-style:none;margin:0 2px 14px;padding:0}#kgk li{display:flex;gap:12px;align-items:center;font-size:15px;margin:10px 0;color:#e4e4e7}
+#kgk .cam svg{width:30px;height:30px;stroke:#111;fill:none;stroke-width:1.8}
+#kgk .st{text-align:center;font-weight:800;font-size:23px;min-height:58px;margin-bottom:4px;color:#111}
+#kgk .hn{text-align:center;color:#6b7280;font-size:14px;min-height:20px;margin-bottom:12px}
+#kgk .dots{display:none}
+#kgk ul{list-style:none;margin:0 2px 14px;padding:0}#kgk li{display:flex;gap:12px;align-items:center;font-size:15px;margin:10px 0;color:#374151}
 #kgk li svg{width:20px;height:20px;stroke:#f59e0b;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#kgk .cons{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;color:#d4d4d8;margin:4px 0 14px;cursor:pointer}
+#kgk .cons{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;color:#374151;margin:4px 0 14px;cursor:pointer}
 #kgk .cons input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#f97316}
-#kgk .bt{display:block;width:100%;border:0;border-radius:16px;background:linear-gradient(90deg,#f97316,#f59e0b);color:#fff;font:inherit;font-size:17px;font-weight:800;padding:15px;cursor:pointer}
-#kgk .bt:disabled{opacity:.35;cursor:not-allowed}
-#kgk .bt.ln{background:none;color:#a1a1aa;font-size:14.5px;font-weight:600;padding:12px 0 0}
-#kgk .nt{text-align:center;color:#71717a;font-size:13px;margin-top:12px}
+#kgk .bt{display:block;width:100%;border:0;border-radius:14px;background:#f97316;color:#fff;font:inherit;font-size:17px;font-weight:800;padding:15px;cursor:pointer;box-shadow:0 6px 16px rgba(249,115,22,.3)}
+#kgk .bt:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+#kgk .bt.ln{background:none;color:#6b7280;font-size:14.5px;font-weight:600;padding:12px 0 0;box-shadow:none}
+#kgk .nt{text-align:center;color:#9ca3af;font-size:13px;margin-top:12px}
 #kgk canvas{display:none}
+body.dark #kgk{background:#0c1628;color:#e8edf5}body.dark #kgk .st,body.dark #kgk h2,body.dark #kgk .opt{color:#e8edf5}body.dark #kgk .opt{background:#0c1628;border-color:#22304d}body.dark #kgk .opt.on{background:#1f1208}body.dark #kgk li,body.dark #kgk .cons{color:#cbd5e1}
 </style>
 <script id="kgk-js">
 /* ===== Сатушы тіркелуі: 1) түрі ↔ ЖСН, 2) рұқсат + камера арқылы тұлғаны растау (liveness) ===== */
@@ -8663,7 +8661,7 @@ window.kgKycStart=start;
  return b+' ('+c+')';};</script>
 <!-- ===== KG32: чат беті: «Kazakh Global» тақырыбы + «Әлемдік чат / Курьерлік чат» қойындылары (платформа теммасымен) ===== -->
 <style id="kgh-css">
-#tab-feed .kgh-old{display:none!important}
+#tab-feed .kgh-old,#tab-feed h2{display:none!important}#kgh .kgh-top{margin-top:14px}#kgh-tabs .kgc-badge{display:none!important}
 #kgh .kgh-top{display:flex;align-items:center;gap:10px}
 #kgh .kgh-back{width:36px;height:36px;border-radius:50%;border:1px solid var(--kgp-line,#e5e7eb);background:var(--kgp-feed,#fff);color:inherit;flex:none}
 #kgh .kgh-title{flex:1;font-size:22px;font-weight:900;letter-spacing:-.01em;color:#111827}
@@ -8712,7 +8710,7 @@ body.dark #kgh .kgh-title{color:var(--d-ink,#fff)}
   var o=$('kgc-tabs'),w=t.children[0],c=t.children[1];
   w.textContent=T('Әлемдік чат','Мировой чат','World chat');
   var badge=o&&o.children[1]?o.children[1].querySelector('.kgc-badge'):null;
-  c.innerHTML=T('Курьерлік чат','Курьерский чат','Courier chat')+(badge?' <span class="kgc-badge">'+badge.textContent+'</span>':'');
+  c.innerHTML=T('Курьерлік чат','Курьерский чат','Courier chat');
   var onC=o&&o.children[1]&&o.children[1].classList.contains('on');
   w.classList.toggle('on',!onC);c.classList.toggle('on',!!onC);
  }
@@ -8756,13 +8754,14 @@ var GEN={s:S1,q:['Жынысыңыз','Ваш пол','Your gender'],b:['Төм�
 var BIRTH={s:S1,q:['Туған күніңіз','Дата рождения','Date of birth'],b:['Күнді таңдаңыз','Выберите дату','Pick your date'],f:[{k:'bd',t:'date',p:['','','']}]};
 var PW1={s:S5,q:['Құпия сөз ойлап табыңыз','Придумайте пароль','Create a password'],b:['Кемінде 8 таңба, латын әріптері мен сандар','Минимум 8 символов, латиница и цифры','At least 8 characters, Latin letters and digits'],f:[{k:'p1',t:'password',p:['Құпия сөз','Пароль','Password']}],v:function(D){return D.p1.length>=8&&/^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+$/.test(D.p1)?'':T(['Құпия сөз кемінде 8 таңба, латын әріптері мен сандар болуы тиіс','Пароль: минимум 8 символов, латиница и цифры','Password: at least 8 Latin characters or digits']);}};
 var PW2={s:S5,q:['Құпия сөзді қайталаңыз','Повторите пароль','Repeat the password'],b:['Дәл сол құпия сөзді енгізіңіз','Введите тот же пароль','Enter the same password'],f:[{k:'p2',t:'password',p:['Қайталау','Повтор','Repeat']}],v:function(D){return D.p1===D.p2?'':T(['Құпия сөздер сәйкес келмейді','Пароли не совпадают','Passwords do not match']);}};
+var PWB={s:S5,q:['Құпия сөз ойлап табыңыз','Придумайте пароль','Create a password'],b:['Кемінде 8 таңба, латын әріптері мен сандар','Минимум 8 символов, латиница и цифры','At least 8 characters, Latin letters and digits'],f:[{k:'p1',t:'password',p:['Құпия сөз','Пароль','Password']},{k:'p2',t:'password',p:['Құпия сөзді қайталаңыз','Повторите пароль','Repeat the password']}],v:function(D){return PW1.v(D)||PW2.v(D);}};
 var FIN={s:S6,q:['Дерекқорды растаңыз','Подтвердите данные','Confirm your details'],b:['Соңғы қадам','Последний шаг','Last step'],o:'fin'};
 var IIN={s:S3,q:['ЖСН нөміріңіз','Ваш ИИН','Your IIN'],b:['ҚР азаматының 12 санды ЖСН-і','12-значный ИИН гражданина РК','12-digit Kazakhstan IIN'],f:[{k:'iin',t:'tel',p:['12 сан','12 цифр','12 digits'],m:12}],v:function(D){return /^\d{12}$/.test(D.iin)?'':T(['ЖСН 12 саннан тұруы тиіс','ИИН должен состоять из 12 цифр','IIN must be 12 digits']);}};
 var PDF={s:S3,q:['ЖСН куәлігі','Документ с ИИН','IIN document'],b:['PDF файлын жүктеңіз','Загрузите PDF-файл','Upload a PDF file'],o:'pdf'};
 var AT={s:S4,q:['Мекенжай түрі','Тип адреса','Address type'],b:['Қайда тұрасыз?','Где вы живёте?','Where do you live?'],o:'at',opts:[['Облыс (ауыл/аудан)','Область (село/район)','Region (village/district)','region'],['Қала','Город','City','city']]};
 var ADDR={s:S4,q:['Мекенжайыңыз','Ваш адрес','Your address'],b:['Қазақстан бойынша мекенжай','Адрес в Казахстане','Address in Kazakhstan'],o:'addr'};
 var W=null;
-function steps(r){return r==='buyer'?[NAME,EMAIL,GEN,BIRTH,PW1,PW2,FIN]:[NAME,IIN,PDF,EMAIL,GEN,BIRTH,AT,ADDR,PW1,PW2,FIN];}
+function steps(r){return r==='buyer'?[NAME,EMAIL,GEN,BIRTH,PWB,FIN]:[NAME,IIN,PDF,EMAIL,GEN,BIRTH,AT,ADDR,PWB,FIN];}
 function fields(st,D){if(st.o==='addr')return D.at==='city'?[{k:'c1',p:['Қала','Город','City']},{k:'c2',p:['Аудан / шағынаудан','Район / микрорайон','District']},{k:'c3',p:['Пәтер №','№ квартиры','Apartment №']}]:[{k:'r1',p:['Облыс','Область','Region']},{k:'r2',p:['Аудан','Район','District']},{k:'r3',p:['Үй №','№ дома','House №']}];return st.f||[];}
 function render(){
  var st=W.st[W.i],D=W.D,h='',fs=fields(st,D),n=W.st.length;
@@ -8816,5 +8815,22 @@ window.switchAuthView=function(v){if(v==='buyer'||v==='seller'){orig('role-selec
 var ag=$('auth-guard-container');if(ag)new MutationObserver(function(){if(ag.classList.contains('hidden'))close();}).observe(ag,{attributes:true,attributeFilter:['class']});
 })();
 </script>
+<style id="kgl-css">
+.kgl{display:flex;align-items:center;gap:8px}.kgl-dd{position:relative}
+.kgl-btn{display:flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:999px;border:1px solid #fed7aa;background:#fff7ed;color:#c2410c;font-size:12px;font-weight:800}
+.kgl-btn i{font-size:10px;transition:transform .2s}.kgl-dd.open .kgl-btn i{transform:rotate(180deg)}.kgl-r{width:32px;justify-content:center;padding:0}.kgl-r i{font-size:14px}
+.kgl-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:140px;background:#fff;border:1px solid #f3f4f6;border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.15);padding:4px;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s,transform .18s;z-index:5}
+.kgl-dd.open .kgl-menu{opacity:1;transform:none;pointer-events:auto}
+.kgl-menu button{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:10px;font-size:13px;font-weight:700;color:#374151}.kgl-menu button:hover,.kgl-menu button.on{background:#fff7ed;color:#c2410c}
+body.dark .kgl-btn{background:#16233b;border-color:#22304d;color:#fdba74}body.dark .kgl-menu{background:#16233b;border-color:#22304d}body.dark .kgl-menu button{color:#e8edf5}
+</style>
+<script id="kgl-js">(function(){var $=function(i){return document.getElementById(i);},dd=$('kgl-dd');if(!dd)return;
+function lab(){var l=(typeof currentLang!=='undefined'?currentLang:'kk');$('kgl-lab').textContent=l.toUpperCase();dd.querySelectorAll('[data-l]').forEach(function(b){b.classList.toggle('on',b.dataset.l===l);});}
+function ic(){$('kgl-th').firstChild.className='fa-solid '+(document.body.classList.contains('dark')?'fa-moon':'fa-sun');}
+$('kgl-cur').onclick=function(e){e.stopPropagation();dd.classList.toggle('open');};
+dd.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){changeAuthLanguage(b.dataset.l);dd.classList.remove('open');setTimeout(lab,50);};});
+document.addEventListener('click',function(){dd.classList.remove('open');});
+$('kgl-th').onclick=function(){toggleAppTheme();setTimeout(ic,50);};
+new MutationObserver(ic).observe(document.body,{attributes:true,attributeFilter:['class']});lab();ic();setInterval(lab,1000);})();</script>
 </body>
 </html>
