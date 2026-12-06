@@ -764,7 +764,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
     <div id="auth-guard-container" class="fixed inset-0 bg-gray-900 z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4 my-auto">
             
-            <div class="flex items-center justify-between mb-1"><button type="button" id="auth-support-btn" onclick="kgGuestSupport()" class="flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded border border-amber-300 text-orange-500 bg-transparent hover:bg-amber-50 transition"><i class="fa-solid fa-headset"></i><span id="auth-support-lbl">Қолдау</span></button><div class="kgl"><div style="display:none"><button type="button" onclick="changeAuthLanguage('kk')" id="lang-btn-kk" class="px-2 py-1 text-[10px] font-bold rounded bg-orange-500 text-white transition">KZ</button>
+            <div class="flex items-center justify-between mb-1"><button type="button" id="auth-support-btn" onclick="kgGuestSupport()" class="flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded border border-amber-300 text-orange-500 bg-transparent hover:bg-amber-50 transition"><i class="fa-solid fa-headset"></i><span id="auth-support-lbl">Қолдау</span></button><div class="kglx"><div style="display:none"><button type="button" onclick="changeAuthLanguage('kk')" id="lang-btn-kk" class="px-2 py-1 text-[10px] font-bold rounded bg-orange-500 text-white transition">KZ</button>
                 <button type="button" onclick="changeAuthLanguage('ru')" id="lang-btn-ru" class="px-2 py-1 text-[10px] font-bold rounded bg-gray-200 text-gray-700 transition">RU</button>
                 <button type="button" onclick="changeAuthLanguage('en')" id="lang-btn-en" class="px-2 py-1 text-[10px] font-bold rounded bg-gray-200 text-gray-700 transition">EN</button>
             </div><div class="kgl-dd" id="kgl-dd"><button type="button" class="kgl-btn" id="kgl-cur"><span id="kgl-lab">KZ</span><i class="fa-solid fa-chevron-down"></i></button><div class="kgl-menu"><button type="button" data-l="kk">KZ · Қазақша</button><button type="button" data-l="ru">RU · Русский</button><button type="button" data-l="en">EN · English</button></div></div><button type="button" class="kgl-btn kgl-r" id="kgl-th" aria-label="Theme"><i class="fa-solid fa-sun"></i></button></div></div>
@@ -7722,11 +7722,10 @@ function paintShip(){
  ['kgpd-h-del','kgpd-del1','kgpd-del2'].forEach(function(i){var e=$(i);if(e)e.style.display='none';});
  var open=box?Array.prototype.map.call(box.querySelectorAll('.kg29-sv.open'),function(e){return e.dataset.id;}):[];
  if(!box){box=document.createElement('div');box.id='kg29-ship';box.className='kg29-ship';pn.appendChild(box);
-  box.addEventListener('click',function(e){var b=e.target.closest('.kg29-sv>button');if(b)b.parentNode.classList.toggle('open');});}
+  box.addEventListener('click',function(e){var b=e.target.closest('.kg29-sv>button');if(b){var pp=b.parentNode,was=pp.classList.contains('open');box.querySelectorAll('.kg29-sv.open').forEach(function(x){x.classList.remove('open');});if(!was)pp.classList.add('open');}});}
  shipKey=key;
  box.innerHTML='<h2>'+E(L('Жеткізу қызметтері','Службы доставки','Delivery services'))+'</h2>'
-  +SV.map(function(s){return '<div class="kg29-sv'+(open.indexOf(s.id)>=0?' open':'')+'" data-id="'+s.id+'"><button type="button"><span class="kg29-ic"><i class="fa-solid '+s.ic+'"></i></span><span>'+E(s.n)+'</span><i class="fa-solid fa-chevron-down ch"></i></button><div class="kg29-info"><div>'+E(lang3(s.d))+'</div><div class="kg29-chips">'+chips(s.t)+'</div></div></div>';}).join('')
-  +'<h2 style="margin-top:18px">'+E(L('Байланыс түрлері','Способы связи','Contact options'))+'</h2>'+SV.map(contactCard).join('')
+  +SV.map(function(s){return '<div class="kg29-sv'+(open.indexOf(s.id)>=0?' open':'')+'" data-id="'+s.id+'"><button type="button"><span class="kg29-ic"><i class="fa-solid '+s.ic+'"></i></span><span>'+E(s.n)+'</span><i class="fa-solid fa-chevron-down ch"></i></button><div class="kg29-info"><div>'+E(lang3(s.d))+'</div><div class="kg29-chips">'+chips(s.t)+'</div><div style="margin-top:10px;font-size:12px;font-weight:800;color:#c2410c">'+E(L('Байланыс түрлері','Способы связи','Contact options'))+'</div>'+contactCard(s)+'</div></div>';}).join('')
   +'<p style="font-size:12px;color:#6b7280;margin-top:6px">'+E(L('Мерзімдер шамамен көрсетілген; нақты баға мен уақыт мекенжайға және салмаққа байланысты.','Сроки указаны ориентировочно; точные цена и время зависят от адреса и веса.','Times are approximate; exact price and time depend on the address and weight.'))+'</p>';
 }
 setInterval(function(){try{var p=document.querySelector('.kgpd-panel[data-panel="del"]');if(p&&!p.classList.contains('hidden'))paintShip();}catch(e){}},1200);
@@ -8661,7 +8660,7 @@ window.kgKycStart=start;
  return b+' ('+c+')';};</script>
 <!-- ===== KG32: чат беті: «Kazakh Global» тақырыбы + «Әлемдік чат / Курьерлік чат» қойындылары (платформа теммасымен) ===== -->
 <style id="kgh-css">
-#tab-feed .kgh-old,#tab-feed h2{display:none!important}#kgh .kgh-top{margin-top:14px}#kgh-tabs .kgc-badge{display:none!important}
+#tab-feed .kgh-old,#tab-feed h2{display:none!important}#kgh .kgh-top{margin-top:14px}.kg29-sv.open .kg29-info{max-height:none!important}#kgh-tabs .kgc-badge{display:none!important}#tab-feed button:has(.fa-arrow-left):not(.kgh-back){display:none!important}
 #kgh .kgh-top{display:flex;align-items:center;gap:10px}
 #kgh .kgh-back{width:36px;height:36px;border-radius:50%;border:1px solid var(--kgp-line,#e5e7eb);background:var(--kgp-feed,#fff);color:inherit;flex:none}
 #kgh .kgh-title{flex:1;font-size:22px;font-weight:900;letter-spacing:-.01em;color:#111827}
@@ -8720,7 +8719,7 @@ body.dark #kgh .kgh-title{color:var(--d-ink,#fff)}
 </script>
 
 <style id="kgw-css">
-#kgw{position:fixed;inset:0;z-index:99990;background:#fff;color:#111;display:flex;justify-content:center;font-family:inherit}
+#kgw{position:fixed;inset:0;z-index:9000;background:#fff;color:#111;display:flex;justify-content:center;font-family:inherit}
 #kgw .w{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;background:#fff}
 #kgw .th{position:relative;display:flex;align-items:center;justify-content:center;height:54px;padding-top:env(safe-area-inset-top);font-weight:700;font-size:16px;border-bottom:1px solid #f3f4f6}
 #kgw .th button{position:absolute;top:calc(env(safe-area-inset-top) + 8px);width:38px;height:38px;font-size:20px;color:#111;background:none}
@@ -8754,14 +8753,14 @@ var GEN={s:S1,q:['Жынысыңыз','Ваш пол','Your gender'],b:['Төм�
 var BIRTH={s:S1,q:['Туған күніңіз','Дата рождения','Date of birth'],b:['Күнді таңдаңыз','Выберите дату','Pick your date'],f:[{k:'bd',t:'date',p:['','','']}]};
 var PW1={s:S5,q:['Құпия сөз ойлап табыңыз','Придумайте пароль','Create a password'],b:['Кемінде 8 таңба, латын әріптері мен сандар','Минимум 8 символов, латиница и цифры','At least 8 characters, Latin letters and digits'],f:[{k:'p1',t:'password',p:['Құпия сөз','Пароль','Password']}],v:function(D){return D.p1.length>=8&&/^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+$/.test(D.p1)?'':T(['Құпия сөз кемінде 8 таңба, латын әріптері мен сандар болуы тиіс','Пароль: минимум 8 символов, латиница и цифры','Password: at least 8 Latin characters or digits']);}};
 var PW2={s:S5,q:['Құпия сөзді қайталаңыз','Повторите пароль','Repeat the password'],b:['Дәл сол құпия сөзді енгізіңіз','Введите тот же пароль','Enter the same password'],f:[{k:'p2',t:'password',p:['Қайталау','Повтор','Repeat']}],v:function(D){return D.p1===D.p2?'':T(['Құпия сөздер сәйкес келмейді','Пароли не совпадают','Passwords do not match']);}};
-var PWB={s:S5,q:['Құпия сөз ойлап табыңыз','Придумайте пароль','Create a password'],b:['Кемінде 8 таңба, латын әріптері мен сандар','Минимум 8 символов, латиница и цифры','At least 8 characters, Latin letters and digits'],f:[{k:'p1',t:'password',p:['Құпия сөз','Пароль','Password']},{k:'p2',t:'password',p:['Құпия сөзді қайталаңыз','Повторите пароль','Repeat the password']}],v:function(D){return PW1.v(D)||PW2.v(D);}};
+var PWB={s:S5,q:['Құпия сөз ойлап табыңыз','Придумайте пароль','Create a password'],b:['Кемінде 8 таңба, латын әріптері мен сандар','Минимум 8 символов, латиница и цифры','At least 8 characters, Latin letters and digits'],f:[{k:'p1',t:'password',p:['Құпия сөз','Пароль','Password']},{k:'p2',t:'password',p:['Құпия сөзді қайталаңыз','Повторите пароль','Repeat the password']}],o:'fin',v:function(D){return PW1.v(D)||PW2.v(D);}};
 var FIN={s:S6,q:['Дерекқорды растаңыз','Подтвердите данные','Confirm your details'],b:['Соңғы қадам','Последний шаг','Last step'],o:'fin'};
 var IIN={s:S3,q:['ЖСН нөміріңіз','Ваш ИИН','Your IIN'],b:['ҚР азаматының 12 санды ЖСН-і','12-значный ИИН гражданина РК','12-digit Kazakhstan IIN'],f:[{k:'iin',t:'tel',p:['12 сан','12 цифр','12 digits'],m:12}],v:function(D){return /^\d{12}$/.test(D.iin)?'':T(['ЖСН 12 саннан тұруы тиіс','ИИН должен состоять из 12 цифр','IIN must be 12 digits']);}};
 var PDF={s:S3,q:['ЖСН куәлігі','Документ с ИИН','IIN document'],b:['PDF файлын жүктеңіз','Загрузите PDF-файл','Upload a PDF file'],o:'pdf'};
 var AT={s:S4,q:['Мекенжай түрі','Тип адреса','Address type'],b:['Қайда тұрасыз?','Где вы живёте?','Where do you live?'],o:'at',opts:[['Облыс (ауыл/аудан)','Область (село/район)','Region (village/district)','region'],['Қала','Город','City','city']]};
 var ADDR={s:S4,q:['Мекенжайыңыз','Ваш адрес','Your address'],b:['Қазақстан бойынша мекенжай','Адрес в Казахстане','Address in Kazakhstan'],o:'addr'};
 var W=null;
-function steps(r){return r==='buyer'?[NAME,EMAIL,GEN,BIRTH,PWB,FIN]:[NAME,IIN,PDF,EMAIL,GEN,BIRTH,AT,ADDR,PWB,FIN];}
+function steps(r){return r==='buyer'?[NAME,EMAIL,GEN,BIRTH,PWB]:[NAME,IIN,PDF,EMAIL,GEN,BIRTH,AT,ADDR,PWB];}
 function fields(st,D){if(st.o==='addr')return D.at==='city'?[{k:'c1',p:['Қала','Город','City']},{k:'c2',p:['Аудан / шағынаудан','Район / микрорайон','District']},{k:'c3',p:['Пәтер №','№ квартиры','Apartment №']}]:[{k:'r1',p:['Облыс','Область','Region']},{k:'r2',p:['Аудан','Район','District']},{k:'r3',p:['Үй №','№ дома','House №']}];return st.f||[];}
 function render(){
  var st=W.st[W.i],D=W.D,h='',fs=fields(st,D),n=W.st.length;
@@ -8769,7 +8768,7 @@ function render(){
  fs.forEach(function(f){h+='<input id="kgw-'+f.k+'" type="'+(f.t||'text')+'" placeholder="'+E(T(f.p))+'" value="'+E(D[f.k]||'')+'"'+(f.m?' maxlength="'+f.m+'" inputmode="numeric"':'')+' autocomplete="off">';});
  if(st.opts)st.opts.forEach(function(o){h+='<button type="button" class="op'+(D[st.o]===o[3]?' on':'')+'" data-v="'+o[3]+'">'+E(T(o))+'</button>';});
  if(st.o==='pdf')h+='<label class="fl" for="kgw-f">📄 '+E(D.file?D.file.name:T(['PDF таңдау','Выбрать PDF','Choose PDF']))+'</label><input id="kgw-f" type="file" accept=".pdf,application/pdf" style="display:none">';
- if(st.o==='fin'){var c=document.querySelector('.kg-consent');h+='<label class="ck"><input type="checkbox" id="kgw-rb"'+(D.rb?' checked':'')+'><span>'+E(T(['Мен робот емеспін','Я не робот','I am not a robot']))+'</span></label><label class="ck"><input type="checkbox" id="kgw-cs"'+(D.cs?' checked':'')+'><span>'+(c?c.innerHTML:'')+'</span></label>';}
+ if(st.o==='fin'){var c=document.querySelector('.kg-consent');h+='<div style="text-align:right;margin:-4px 0 12px"><button type="button" id="kgw-eye" style="color:#c2410c;font-weight:700;font-size:14px">👁 '+E(T(['Құпия сөзді көрсету','Показать пароль','Show passwords']))+'</button></div><label class="ck"><input type="checkbox" id="kgw-rb"'+(D.rb?' checked':'')+'><span>'+E(T(['Мен робот емеспін','Я не робот','I am not a robot']))+'</span></label><label class="ck"><input type="checkbox" id="kgw-cs"'+(D.cs?' checked':'')+'><span>'+(c?c.innerHTML:'')+'</span></label>';}
  h+='<div class="er" id="kgw-e"></div></div><div class="ft"><button type="button" class="go" id="kgw-n">'+E(T(W.i===n-1?(W.role==='seller'?['Жалғастыру','Продолжить','Continue']:['Тіркелу','Зарегистрироваться','Sign up']):['Жалғастыру','Продолжить','Continue']))+'</button></div>';
  $('kgw').innerHTML='<div class="w">'+h+'</div>';
  var g=function(i){return $(i);};
@@ -8778,6 +8777,7 @@ function render(){
  fs.forEach(function(f){var el=g('kgw-'+f.k);el.oninput=function(){D[f.k]=el.value.trim();g('kgw-e').textContent='';};el.onkeydown=function(e){if(e.key==='Enter')next();};});
  $('kgw').querySelectorAll('.op').forEach(function(b){b.onclick=function(){D[st.o]=b.dataset.v;$('kgw').querySelectorAll('.op').forEach(function(x){x.classList.toggle('on',x===b);});g('kgw-e').textContent='';if(st.o!=='fin')setTimeout(next,180);};});
  if(g('kgw-f'))g('kgw-f').onchange=function(){D.file=this.files[0]||null;render();};
+ if(g('kgw-eye'))g('kgw-eye').onclick=function(){var a=g('kgw-p1'),b=g('kgw-p2'),t=a.type==='password'?'text':'password';a.type=b.type=t;};
  if(g('kgw-rb')){g('kgw-rb').onchange=function(){D.rb=this.checked;};g('kgw-cs').onchange=function(){D.cs=this.checked;};}
  var f0=fs[0]&&g('kgw-'+fs[0].k);if(f0&&f0.type!=='date')f0.focus();
 }
@@ -8816,7 +8816,7 @@ var ag=$('auth-guard-container');if(ag)new MutationObserver(function(){if(ag.cla
 })();
 </script>
 <style id="kgl-css">
-.kgl{display:flex;align-items:center;gap:8px}.kgl-dd{position:relative}
+.kglx{display:flex;align-items:center;gap:8px}.kgl-dd{position:relative}
 .kgl-btn{display:flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:999px;border:1px solid #fed7aa;background:#fff7ed;color:#c2410c;font-size:12px;font-weight:800}
 .kgl-btn i{font-size:10px;transition:transform .2s}.kgl-dd.open .kgl-btn i{transform:rotate(180deg)}.kgl-r{width:32px;justify-content:center;padding:0}.kgl-r i{font-size:14px}
 .kgl-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:140px;background:#fff;border:1px solid #f3f4f6;border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.15);padding:4px;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s,transform .18s;z-index:5}
