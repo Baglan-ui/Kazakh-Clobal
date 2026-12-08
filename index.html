@@ -8750,7 +8750,7 @@ if(typeof switchTab==='function'){var _sw=switchTab;switchTab=function(t){var r=
 /* ===== баннердегі бонусты жіберу ===== */
 function toast(t){var o=$('kg-toast2');if(o)o.remove();o=document.createElement('div');o.id='kg-toast2';o.textContent=t;document.body.appendChild(o);setTimeout(function(){if(o.parentNode)o.remove();},2200);}
 async function send(){
- var url=String(location.href).split('#')[0];
+ var url=(window.kgRefUrl&&window.kgRefUrl())||String(location.href).split('#')[0];
  var txt=T('Kazakh Global сайтына тіркел! Сайтқа 10 адам тартсаң — 35% жеңілдік аласың.','Присоединяйся к Kazakh Global! Приведи на сайт 10 человек — получи скидку 35%.','Join Kazakh Global! Bring 10 people to the site and get a 35% discount.');
  try{if(navigator.share){await navigator.share({title:'Kazakh Global',text:txt,url:url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  var all=txt+' '+url,ok=false;
@@ -8865,6 +8865,64 @@ body.dark .kg-rv-im{background:var(--d-card);border-color:var(--d-line)}
  try{var _r=renderProducts;renderProducts=window.renderProducts=function(){var r=_r.apply(this,arguments);try{render();}catch(e){}return r;};}catch(e){}
  try{if(typeof setLang==='function'){var _s=setLang;setLang=window.setLang=function(){var r=_s.apply(this,arguments);try{render();}catch(e){}return r;};}}catch(e){}
  render();setTimeout(render,600);setTimeout(render,2500);
+})();
+</script>
+
+<style id="kg-refp-css">
+.kg-ref-prog{display:inline-block;vertical-align:middle;margin:6px 0 0 8px;font-size:11px;font-weight:800;color:#fde68a;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.kg-ref-prog:empty{display:none}
+#kg-refp-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:10080;background:rgba(17,24,39,.94);color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:99px;max-width:90vw;text-align:center}
+</style>
+<script id="kg-refp-js">
+/* ===== Шақыру акциясы: нақты есептеу (ref сілтеме → тіркелу → 10/10) ===== */
+(function(){
+ var NEED=10,LSK='kg_ref',uid=null,busy=false;
+ function $(i){return document.getElementById(i);}
+ function T(k,r,e){var l;try{l=currentLang;}catch(x){l='kk';}return l==='ru'?r:l==='en'?e:k;}
+ function toast(t){var o=$('kg-refp-toast');if(o)o.remove();o=document.createElement('div');o.id='kg-refp-toast';o.textContent=t;document.body.appendChild(o);setTimeout(function(){if(o.parentNode)o.remove();},2600);}
+ /* 1) ?ref=... сілтемесінен кодты есте сақтау */
+ try{var m=/[?&]ref=([0-9a-f-]{36})/i.exec(location.search);if(m)localStorage.setItem(LSK,m[1].toLowerCase());}catch(e){}
+ /* 2) жеке шақыру сілтемесі */
+ window.kgRefUrl=function(){
+  if(!uid){toast(T('Жеке сілтеме алу үшін жүйеге кіріңіз','Войдите, чтобы получить личную ссылку','Sign in to get your personal link'));return null;}
+  return location.origin+location.pathname+'?ref='+uid;
+ };
+ /* 3) жаңа тіркелген адам шақырушыға есептеледі */
+ async function credit(user){
+  var inv=null;try{inv=localStorage.getItem(LSK);}catch(e){}
+  if(!inv||!user)return;
+  var done=function(){try{localStorage.removeItem(LSK);}catch(e){}};
+  if(inv===user.id){done();return;}                               /* өзін-өзі шақыра алмайды */
+  var age=Date.now()-new Date(user.created_at||0).getTime();
+  if(!(age>=0&&age<3*24*3600*1000)){done();return;}               /* тек жаңа тіркелгендер */
+  var r=await window.sb.from('site_content').insert({key:'ref:'+inv+':'+user.id,value:{inviter:inv,invitee:user.id,t:Date.now()},updated_at:new Date().toISOString()});
+  if(!r.error||r.error.code==='23505')done();else console.warn('ref credit',r.error);
+ }
+ /* 4) баннердегі прогресс */
+ async function paint(){
+  var btn=$('kg-ref-send');if(!btn)return;
+  var el=$('kg-ref-prog');if(!el){el=document.createElement('span');el.id='kg-ref-prog';el.className='kg-ref-prog';btn.insertAdjacentElement('afterend',el);}
+  if(!uid){el.textContent='';return;}
+  try{
+   var r=await window.sb.from('site_content').select('key',{count:'exact',head:true}).like('key','ref:'+uid+':%');
+   if(r.error||r.count==null){el.textContent='';return;}
+   el.textContent=r.count>=NEED?T('🎉 35% жеңілдік ашылды!','🎉 Скидка 35% открыта!','🎉 35% discount unlocked!'):T('Шақырылды: ','Приглашено: ','Invited: ')+r.count+'/'+NEED;
+  }catch(e){el.textContent='';}
+ }
+ async function sync(user){
+  uid=user?user.id:null;
+  if(busy)return;busy=true;
+  try{if(user)await credit(user);}catch(e){console.warn(e);}
+  try{await paint();}catch(e){}
+  busy=false;
+ }
+ function init(){
+  if(!window.sb||!window.sb.auth){return setTimeout(init,500);}
+  window.sb.auth.getSession().then(function(r){sync(r&&r.data&&r.data.session&&r.data.session.user);});
+  window.sb.auth.onAuthStateChange(function(ev,ses){setTimeout(function(){sync(ses&&ses.user);},300);});
+ }
+ init();
+ try{if(typeof setLang==='function'){var _s=setLang;setLang=window.setLang=function(){var r=_s.apply(this,arguments);try{paint();}catch(e){}return r;};}}catch(e){}
 })();
 </script>
 </body>
