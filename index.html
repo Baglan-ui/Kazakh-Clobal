@@ -1065,7 +1065,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
             </div>
 
             <div class="flex gap-2 mb-3 text-xs">
-<select id="sort-select" onchange="renderProducts()" class="flex-1 border rounded-xl px-2 py-2 bg-white"><option value="new">Жаңалар</option><option value="rate">Рейтинг</option><option value="disc">Жеңілдіктер</option></select>
+<select id="sort-select" onchange="renderProducts()" class="flex-1 border rounded-xl px-2 py-2 bg-white"><option value="new">Жаңалар</option><option value="rate">Рейтинг</option></select>
 
 
 <select id="lang-select" onchange="setLang(this.value)" class="border rounded-xl px-2 py-2 bg-white"><option value="kk">KZ</option><option value="ru">RU</option><option value="en">EN</option></select><select id="cur-select" onchange="setCurrency(this.value)" class="hidden border rounded-xl px-2 py-2 bg-white"><option value="USD">$</option><option value="EUR">€</option></select>
@@ -7064,7 +7064,7 @@ html[data-kg-site="main"] #kgv-card{display:none!important}
  async function loadDisc(){
   var c=sbc();if(!c)return;
   try{var r=await c.from('products').select('id,old_price_kzt,discount_pct,discount_left').not('old_price_kzt','is',null);
-   if(r.error)return;var m={};(r.data||[]).forEach(function(x){m[x.id]=x;});disc=m;window.__kgDisc=m;patch();try{var _ss=document.getElementById('sort-select');if(_ss&&_ss.value==='disc')renderProducts();}catch(e){}}catch(e){}
+   if(r.error)return;var m={};(r.data||[]).forEach(function(x){m[x.id]=x;});disc=m;window.__kgDisc=m;patch();try{var _ss=document.getElementById('sort-select');if(_ss){var _has=Object.keys(m).some(function(k){var x=m[k];return x&&(x.discount_left==null||Number(x.discount_left)>0);});var _o=_ss.querySelector('option[value=disc]');if(_has&&!_o){_o=document.createElement('option');_o.value='disc';_o.textContent=(typeof currentLang!=='undefined'&&currentLang==='ru')?'Скидки':(typeof currentLang!=='undefined'&&currentLang==='en')?'Discounts':'Жеңілдіктер';_ss.appendChild(_o);}if(!_has&&_o){var _w=_ss.value==='disc';_o.remove();if(_w){_ss.value='new';}}if(_ss.value==='disc'||(!_has))renderProducts();}}catch(e){}}catch(e){}
  }
  function oldTxt(d){try{return fmt(Number(d.old_price_kzt)/RATES.KZT);}catch(e){return Math.round(d.old_price_kzt).toLocaleString('ru')+' ₸';}}
  function patch(){
