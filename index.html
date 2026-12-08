@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html data-kg-site="main" lang="kk">
 <head>
+<script id="kg-perf-js">(function(){var si=window.setInterval;window.setInterval=function(f,t){var a=Array.prototype.slice.call(arguments,2);if(typeof f!=='function')return si.apply(window,arguments);return si.call(window,function(){if(document.hidden)return;f.apply(null,a);},t);};
+document.addEventListener('visibilitychange',function(){document.documentElement.classList.toggle('kg-hid',document.hidden);});})();</script>
     <meta charset="UTF-8">
 <script>(function(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){var m={};var st={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v);if(window.__userSync)window.__userSync(k,String(v));},removeItem:function(k){delete m[k]},clear:function(){m={}}};try{Object.defineProperty(window,'localStorage',{value:st,configurable:true});}catch(_){}}})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
@@ -1072,7 +1074,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
                 <span class="bg-orange-500 text-amber-100 text-[10px] px-3 py-1 rounded-full uppercase tracking-wider font-semibold" id="lbl-banner-ship">Халықаралық Жеткізу</span>
                 <h1 class="text-xl md:text-2xl font-bold mt-2 mb-1" id="lbl-banner-title">Қазақстанның Ең Үздік Өнімдері</h1>
                 <p class="text-amber-200 text-xs mb-3" id="lbl-banner-desc">Шетелге бұзылмай жететін табиғи құрт, бал, ұлттық киім және қолөнер бұйымдары</p>
-            </div></div><div class="kg-bn-slide"><div id="kg-ref-banner" class="kg-ref"><div class="kg-ref-fx"><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div><div class="kg-ref-txt"><span class="kg-ref-tag" data-kk="Шақыру акциясы">Шақыру акциясы</span><h2 class="kg-ref-t" data-kk="10 адам шақырыңыз!">10 адам шақырыңыз!</h2><p class="kg-ref-s" data-kk="Осы сайтқа 10 адам тартсаңыз — жеңілдік сізге">Осы сайтқа 10 адам тартсаңыз — жеңілдік сізге</p></div><div class="kg-ref-badge"><b>35%</b><small data-kk="ЖЕҢІЛДІК">ЖЕҢІЛДІК</small></div></div></div></div><div id="kg-bn-dots"><button type="button" class="on" aria-label="1"></button><button type="button" aria-label="2"></button></div></div>
+            </div></div><div class="kg-bn-slide"><div id="kg-ref-banner" class="kg-ref"><div class="kg-ref-fx"><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div><div class="kg-ref-txt"><span class="kg-ref-tag" data-kk="Шақыру акциясы">Шақыру акциясы</span><h2 class="kg-ref-t" data-kk="10 адам шақырыңыз!">10 адам шақырыңыз!</h2><p class="kg-ref-s" data-kk="Осы сайтқа 10 адам тартсаңыз — жеңілдік сізге">Осы сайтқа 10 адам тартсаңыз — жеңілдік сізге</p><button type="button" id="kg-ref-send" class="kg-ref-send"><i class="fa-solid fa-paper-plane"></i><span data-kk="Жіберу">Жіберу</span></button></div><div class="kg-ref-badge"><b>35%</b><small data-kk="ЖЕҢІЛДІК">ЖЕҢІЛДІК</small></div></div></div></div><div id="kg-bn-dots"><button type="button" class="on" aria-label="1"></button><button type="button" aria-label="2"></button></div></div>
 
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5" id="products-grid"></div>
         </div>
@@ -6250,9 +6252,9 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
   '</div>';
  }
  function kgcImgs(p){var a=(p.imgs&&p.imgs.length?p.imgs:[p.img]).filter(Boolean);
-  if(a.length<2)return '<div class="kgc-img"><img src="'+esc(p.img)+'" alt="" loading="lazy"></div>';
+  if(a.length<2)return '<div class="kgc-img"><img src="'+esc(p.img)+'" alt="" loading="lazy" decoding="async"></div>';
   a=a.slice(0,8);
-  return '<div class="kgc-img kgc-multi"><div class="kgc-trk">'+a.map(function(u){return '<div class="kgc-sl"><img src="'+esc(u)+'" alt="" loading="lazy" draggable="false"></div>';}).join('')+'</div><div class="kgc-dots">'+a.map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>';}).join('')+'</div></div>';}
+  return '<div class="kgc-img kgc-multi"><div class="kgc-trk">'+a.map(function(u){return '<div class="kgc-sl"><img src="'+esc(u)+'" alt="" loading="lazy" decoding="async" draggable="false"></div>';}).join('')+'</div><div class="kgc-dots">'+a.map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>';}).join('')+'</div></div>';}
  window.kgcAdd=function(id){
   try{var p=products.find(function(x){return x.id===id;});if(!p)return;currentSelectedProduct=p;addCurrentToCart();}catch(e){console.error(e);}
  };
@@ -8623,8 +8625,8 @@ document.addEventListener('click',function(e){if(mv&&e.target.closest&&e.target.
 /* Сатушы мәзірі: Басты бет · Табыс · Хабарлама (ортада) · Тауарлар · Профиль */
 body.seller-mode>nav #nav-btn-home{order:1}
 body.seller-mode>nav #nav-btn-income{order:2}
-body.seller-mode>nav #nav-btn-inbox{order:3;display:flex!important}
-body.seller-mode>nav #nav-btn-seller{order:4}
+body.seller-mode>nav #nav-btn-inbox{order:4;display:flex!important}
+body.seller-mode>nav #nav-btn-seller{order:3}
 body.seller-mode>nav #nav-btn-prof{order:5}
 @media (max-width:1023px){
  body.seller-mode>nav .nav-btn{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px}
@@ -8637,6 +8639,94 @@ var T=function(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';
 function lab(){var a=document.getElementById('nav-inbox-label');if(a)a.textContent=T('Хабарлама','Сообщения','Messages');}
 lab();setTimeout(lab,500);setTimeout(lab,2000);
 if(typeof setLang==='function'){var _s=setLang;setLang=function(){var r=_s.apply(this,arguments);try{lab();}catch(e){}return r;};window.setLang=setLang;}
+})();</script>
+<style id="kg-nav-v5">
+/* --- төменгі мәзір: сары төртбұрышсыз, тек белгі жанады --- */
+body:not(.support-mode) .nav-btn.active,body.dark:not(.support-mode) .nav-btn.active{background:transparent!important;color:#9ca3af!important}
+body:not(.support-mode) .nav-btn.active::before{display:none!important}
+body:not(.support-mode) .nav-btn.active i,body:not(.support-mode) .nav-btn.kg-hl i{color:#f97316;transform:translateY(-2px) scale(1.18);filter:drop-shadow(0 0 7px rgba(249,115,22,.6))}
+body.dark:not(.support-mode) .nav-btn.active i,body.dark:not(.support-mode) .nav-btn.kg-hl i{color:var(--d-gold,#f59e0b);filter:drop-shadow(0 0 7px rgba(245,158,11,.55))}
+body:not(.support-mode) .nav-btn.active span{font-weight:600}
+nav .kg-dragging .nav-btn.active:not(.kg-hl) i{color:inherit;filter:none;transform:none}
+body>nav.fixed>div{position:relative}
+body>nav.fixed>div{touch-action:none;-webkit-tap-highlight-color:transparent}
+/* --- саусақпен жылжытқанда шыны сопақ --- */
+#kg-nav-pill{position:absolute;left:0;top:0;width:60px;height:48px;border-radius:999px;pointer-events:none;opacity:0;z-index:0;
+ background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.12));border:1px solid rgba(249,115,22,.28);
+ -webkit-backdrop-filter:blur(5px) saturate(1.5);backdrop-filter:blur(5px) saturate(1.5);
+ box-shadow:0 6px 18px rgba(249,115,22,.22),inset 0 1px 1px rgba(255,255,255,.85);transition:opacity .16s,width .15s}
+#kg-nav-pill.on{opacity:1}
+#kg-nav-pill.snap{transition:opacity .16s,width .15s,transform .22s cubic-bezier(.3,.8,.3,1)}
+body.dark #kg-nav-pill{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border-color:rgba(245,158,11,.35);box-shadow:0 6px 18px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.25)}
+body>nav.fixed .nav-btn{position:relative;z-index:1}
+@media (min-width:1024px){#kg-nav-pill{display:none}}
+/* --- баннер: Жіберу батырмасы --- */
+.kg-ref-send{margin-top:10px;display:inline-flex;align-items:center;gap:7px;background:#fff;color:#065f46;font-weight:800;font-size:12px;padding:7px 14px;border-radius:99px;box-shadow:0 3px 10px rgba(0,0,0,.25);transition:transform .12s}
+.kg-ref-send:active{transform:scale(.94)}
+.kg-ref-send i{font-size:11px}
+#kg-toast2{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:400;background:rgba(17,24,39,.94);color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:99px;max-width:90vw;text-align:center}
+/* --- жылдамдық --- */
+.kgc{content-visibility:auto;contain-intrinsic-size:auto 280px}
+.kg-hid *,.kg-off .kg-bn-fx span,.kg-off .kg-ref-fx span{animation-play-state:paused!important}
+</style>
+<script id="kg-nav-v5-js">(function(){
+var $=function(i){return document.getElementById(i);};
+var T=function(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;};
+/* ===== шыны сопақ ===== */
+var nav=document.querySelector('body>nav.fixed'),row=nav&&nav.firstElementChild;
+if(row){
+ var pill=document.createElement('div');pill.id='kg-nav-pill';row.insertBefore(pill,row.firstChild);
+ var mq=window.matchMedia('(max-width:1023px)');
+ var drag=false,moved=false,startBtn=null,sx=0,hl=null,supp=false;
+ var btns=function(){return Array.prototype.filter.call(row.querySelectorAll('.nav-btn'),function(b){return b.offsetParent!==null;});};
+ function near(x){var best=null,bd=1e9;btns().forEach(function(b){var r=b.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-x);if(d<bd){bd=d;best=b;}});return best;}
+ function place(x,b){var rr=row.getBoundingClientRect(),br=b.getBoundingClientRect(),w=Math.min(br.width+6,96);
+  pill.style.width=w+'px';pill.style.height=br.height+'px';
+  var left=Math.max(0,Math.min(rr.width-w,x-rr.left-w/2));
+  pill.style.transform='translate3d('+left+'px,'+(br.top-rr.top)+'px,0)';}
+ function setHl(b){if(hl===b)return;if(hl)hl.classList.remove('kg-hl');hl=b;if(b)b.classList.add('kg-hl');}
+ row.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='mouse'||!mq.matches)return;
+  var b=e.target.closest&&e.target.closest('.nav-btn');if(!b)return;
+  drag=true;moved=false;startBtn=b;sx=e.clientX;});
+ row.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  if(!moved){if(Math.abs(e.clientX-sx)<8)return;moved=true;pill.classList.remove('snap');pill.classList.add('on');row.classList.add('kg-dragging');
+   var s0=startBtn.getBoundingClientRect();place(s0.left+s0.width/2,startBtn);}
+  var b=near(e.clientX);if(!b)return;place(e.clientX,b);setHl(b);});
+ function end(e,cancel){
+  if(!drag)return;drag=false;
+  if(!moved)return;
+  var b=cancel?startBtn:near(e.clientX);
+  if(b){var br=b.getBoundingClientRect();pill.classList.add('snap');place(br.left+br.width/2,b);}
+  row.classList.remove('kg-dragging');setHl(null);
+  setTimeout(function(){pill.classList.remove('on');},200);
+  setTimeout(function(){pill.classList.remove('snap');},500);
+  if(b&&!cancel&&b!==startBtn){try{b.click();}catch(err){}}
+  supp=true;setTimeout(function(){supp=false;},80);moved=false;}
+ row.addEventListener('pointerup',function(e){end(e,false);});
+ row.addEventListener('pointercancel',function(e){end(e,true);});
+ row.addEventListener('click',function(e){if(supp){e.stopPropagation();e.preventDefault();}},true);
+}
+/* чат ашылғанда (dm) Хабарлама белгісі жансын */
+if(typeof switchTab==='function'){var _sw=switchTab;switchTab=function(t){var r=_sw.apply(this,arguments);try{if(t==='dm'){var ib=$('nav-btn-inbox');document.querySelectorAll('nav .nav-btn').forEach(function(x){x.classList.toggle('active',x===ib);});}}catch(e){}return r;};window.switchTab=switchTab;}
+/* ===== баннердегі бонусты жіберу ===== */
+function toast(t){var o=$('kg-toast2');if(o)o.remove();o=document.createElement('div');o.id='kg-toast2';o.textContent=t;document.body.appendChild(o);setTimeout(function(){if(o.parentNode)o.remove();},2200);}
+async function send(){
+ var url=String(location.href).split('#')[0];
+ var txt=T('Kazakh Global сайтына тіркел! Сайтқа 10 адам тартсаң — 35% жеңілдік аласың.','Присоединяйся к Kazakh Global! Приведи на сайт 10 человек — получи скидку 35%.','Join Kazakh Global! Bring 10 people to the site and get a 35% discount.');
+ try{if(navigator.share){await navigator.share({title:'Kazakh Global',text:txt,url:url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+ var all=txt+' '+url,ok=false;
+ try{await navigator.clipboard.writeText(all);ok=true;}catch(e){
+  try{var ta=document.createElement('textarea');ta.value=all;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove();}catch(e2){}}
+ toast(ok?T('Сілтеме көшірілді — достарыңызға жіберіңіз','Ссылка скопирована — отправьте друзьям','Link copied — send it to your friends'):all);
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#kg-ref-send');if(b){e.preventDefault();e.stopPropagation();send();}},true);
+function lab(){var sp=document.querySelector('#kg-ref-send span');if(sp)sp.textContent=T('Жіберу','Отправить','Send');}
+lab();setTimeout(lab,500);setTimeout(lab,2000);
+if(typeof setLang==='function'){var _s=setLang;setLang=function(){var r=_s.apply(this,arguments);try{lab();}catch(e){}return r;};window.setLang=setLang;}
+/* ===== жылдамдық: көрінбейтін баннер анимациясын тоқтату ===== */
+try{var car=$('kg-bn-carousel');if(car&&'IntersectionObserver' in window){new IntersectionObserver(function(en){document.documentElement.classList.toggle('kg-off',!en[0].isIntersecting);},{threshold:0}).observe(car);}}catch(e){}
 })();</script>
 </body>
 </html>
