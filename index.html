@@ -8494,5 +8494,12 @@ function mv(){var t=document.getElementById('tab-dm'),b=document.getElementById(
 mv();document.addEventListener('DOMContentLoaded',mv);
 var _s=window.switchTab;if(typeof _s==='function'){switchTab=window.switchTab=function(x){mv();return _s.apply(this,arguments);};}
 })();</script>
+<style id="kg-full-css">
+/* ===== Басты бет: өнімдер бүкіл ені бойынша, артқы фон ақ (маркетплейс стилі) ===== */
+body:not(.dark):not(.support-mode):has(#tab-home:not(.hidden)){background:#fff!important}
+#tab-home #products-grid{margin-left:-12px;margin-right:-12px;gap:6px!important}
+@media (min-width:1024px){#tab-home #products-grid{margin-left:0;margin-right:0;gap:10px!important}}
+#tab-home .kgc{border-radius:16px!important}
+</style>
 </body>
 </html>
