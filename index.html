@@ -768,7 +768,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
             <div class="flex items-center justify-between mb-1"><button type="button" id="auth-support-btn" onclick="kgGuestSupport()" class="flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded border border-amber-300 text-orange-500 bg-transparent hover:bg-amber-50 transition"><i class="fa-solid fa-headset"></i><span id="auth-support-lbl">Қолдау</span></button><div class="kglx"><div style="display:none"><button type="button" onclick="changeAuthLanguage('kk')" id="lang-btn-kk" class="px-2 py-1 text-[10px] font-bold rounded bg-orange-500 text-white transition">KZ</button>
                 <button type="button" onclick="changeAuthLanguage('ru')" id="lang-btn-ru" class="px-2 py-1 text-[10px] font-bold rounded bg-gray-200 text-gray-700 transition">RU</button>
                 <button type="button" onclick="changeAuthLanguage('en')" id="lang-btn-en" class="px-2 py-1 text-[10px] font-bold rounded bg-gray-200 text-gray-700 transition">EN</button>
-            </div><div class="kgl-dd" id="kgl-dd"><button type="button" class="kgl-btn" id="kgl-cur"><span id="kgl-lab">KZ</span><i class="fa-solid fa-chevron-down"></i></button><div class="kgl-menu"><button type="button" data-l="kk">KZ · Қазақша</button><button type="button" data-l="ru">RU · Русский</button><button type="button" data-l="en">EN · English</button></div></div><button type="button" class="kgl-btn kgl-r" id="kgl-th" aria-label="Theme"><i class="fa-solid fa-sun"></i></button></div></div>
+            </div><div class="kgl-dd" id="kgl-dd"><button type="button" class="kgl-btn" id="kgl-cur"><span id="kgl-lab">KZ</span><i class="fa-solid fa-chevron-down"></i></button><div class="kgl-menu"><button type="button" data-l="kk">KZ · Қазақша</button><button type="button" data-l="ru">RU · Русский</button><button type="button" data-l="en">EN · English</button></div></div><button type="button" class="kgl-btn kgl-r" id="kgl-th" aria-label="Theme"><i class="fa-solid fa-circle-half-stroke"></i></button></div></div>
 
             <div class="text-center">
                 <span class="text-3xl font-black tracking-wider text-orange-500">Kazakh<span class="text-xs ml-1 bg-amber-100 text-orange-600 px-2 py-0.5 rounded-full font-bold">GLOBAL</span></span>
@@ -1081,8 +1081,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
         </div>
 
 <div id="tab-search" class="tab-content hidden"><div class="max-w-6xl mx-auto">
-<div class="flex items-center gap-2 mb-3 px-3 py-2.5 rounded-2xl shadow" style="background:#f97316;color:#fff"><button type="button" onclick="switchTab('home')" aria-label="Артқа" class="w-9 h-9 rounded-full" style="background:rgba(255,255,255,.18)"><i class="fa-solid fa-arrow-left"></i></button><h2 class="font-black text-lg">Іздеу</h2></div>
-<div class="bg-white p-3 rounded-2xl shadow-sm border mb-3 flex items-center space-x-2"><i class="fa-solid fa-magnifying-glass text-gray-400 pl-2"></i><input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Өнімдерді іздеу (Мысалы: Астау, Құрт, Шапан...)" autocomplete="off" class="w-full text-xs focus:outline-none bg-transparent"></div>
+<div id="srch-bar"><button type="button" onclick="switchTab('home')" aria-label="Артқа" class="srch-back"><i class="fa-solid fa-chevron-left"></i></button><label class="srch-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Өнімдерді іздеу (Мысалы: Астау, Құрт, Шапан...)" autocomplete="off" enterkeyhint="search"></label></div>
 
             <div class="flex space-x-2 overflow-x-auto no-scrollbar pb-3 mb-2" id="category-filter-buttons">
                 <button onclick="filterCategory('all')" id="cat-btn-all" class="px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white whitespace-nowrap shadow transition">Барлығы</button>
@@ -8271,7 +8270,7 @@ body.dark .kgl-btn{background:#16233b;border-color:#22304d;color:#fdba74}body.da
 </style>
 <script id="kgl-js">(function(){var $=function(i){return document.getElementById(i);},dd=$('kgl-dd');if(!dd)return;
 function lab(){var l=(typeof currentLang!=='undefined'?currentLang:'kk');$('kgl-lab').textContent=l.toUpperCase();dd.querySelectorAll('[data-l]').forEach(function(b){b.classList.toggle('on',b.dataset.l===l);});}
-function ic(){$('kgl-th').firstChild.className='fa-solid '+(document.body.classList.contains('dark')?'fa-moon':'fa-sun');}
+function ic(){$('kgl-th').firstChild.className='fa-solid fa-circle-half-stroke';}
 $('kgl-cur').onclick=function(e){e.stopPropagation();dd.classList.toggle('open');};
 dd.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){changeAuthLanguage(b.dataset.l);dd.classList.remove('open');setTimeout(lab,50);};});
 document.addEventListener('click',function(){dd.classList.remove('open');});
@@ -8413,6 +8412,65 @@ function sync(){var e=document.getElementById('dm-cap');if(!e)return;var l=(type
 setInterval(sync,400);sync();
 /* батырманы басқаннан кейін фокус қалмасын */
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('#profile-actions-box button');if(b&&b.blur)setTimeout(function(){b.blur();},0);},true);
+})();</script>
+<style id="kg-shop-css">
+/* ===== Өнім карточкалары: маркетплейс стилі (мәтін өзгермейді) ===== */
+#products-grid{gap:10px!important}
+.kgc{padding:0!important;border:1px solid #ececec!important;border-radius:16px!important;box-shadow:none!important;overflow:hidden;background:#fff}
+.kgc:hover{transform:none!important;box-shadow:none!important}
+.kgc-img{height:auto!important;aspect-ratio:1/1;border-radius:0!important;margin:0 0 10px!important;background:#f3f4f6!important}
+.kgc-img img{object-fit:cover!important}
+body .kgc .kgc-heart{top:10px!important;right:10px!important;width:32px!important;height:32px!important;background:transparent!important;box-shadow:none!important;color:#fff!important;font-size:22px!important;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9))}
+body .kgc .kgc-heart.on{color:#ef4444!important}
+.kgc-bot,.kgc-info{display:contents!important}
+.kgc-img{order:1}.kgc-price{order:2}.kgc-name{order:3}.kgc-rate{order:4}
+.kgc-price,.kgc-name,.kgc-rate{padding-left:12px;padding-right:12px}
+.kgc-price{margin-bottom:2px!important}
+.kgc-price b{font-size:19px!important;font-weight:900!important;letter-spacing:-.01em}
+.kgc-name{font-size:14px!important;font-weight:400!important;line-height:1.3!important;-webkit-line-clamp:2!important;margin-bottom:6px!important}
+.kgc-rate{padding-bottom:12px;padding-right:54px;font-size:13px!important;gap:4px}
+.kgc-rate .st{display:none}
+.kgc-rate b{order:1;font-size:13px;font-weight:700}
+.kgc-rate b::after{content:" \2605";color:#f97316;font-size:12px}
+.kgc-rate span:last-child{order:2;color:#6b7280;font-size:13px}
+.kgc-cart{position:absolute!important;right:10px;bottom:10px}
+body.dark .kgc{border-color:var(--d-line)!important}
+/* басты беттегі іздеу жолағы: сұр таблетка */
+#home-search-btn{background:#f1f2f4!important;border:0!important;box-shadow:none!important;border-radius:14px!important}
+body.dark #home-search-btn{background:var(--d-card)!important}
+
+/* ===== Іздеу беті: артқа + дөңгелек іздеу жолы, астында санаттар ===== */
+#tab-search{background:#f3f4f6;margin:-16px -16px 0;padding-bottom:90px;min-height:calc(100vh - 64px)}
+body.dark #tab-search{background:transparent}
+#srch-bar{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#fff;position:sticky;top:0;z-index:20}
+body.dark #srch-bar{background:var(--d-card)}
+.srch-back{width:40px;height:40px;flex:none;font-size:20px;color:#111827;display:flex;align-items:center;justify-content:center}
+body.dark .srch-back{color:var(--d-ink)}
+.srch-box{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:14px;background:#f1f2f4;border:1.5px solid transparent;color:#6b7280;margin:0}
+.srch-box:focus-within{background:#fff;border-color:#2f6fd6}
+body.dark .srch-box{background:#0c1628}
+.srch-box i{font-size:17px}
+#tab-search #search-input,#tab-search #search-input:focus{flex:1;min-width:0;border:0!important;box-shadow:none!important;outline:none!important;background:transparent;font-size:16px;caret-color:#2f6fd6;color:#111827}
+body.dark #tab-search #search-input{color:var(--d-ink)}
+#tab-search #category-filter-buttons{padding:12px 12px 8px!important;margin:0!important}
+#tab-search #search-grid-slot{padding:0 12px}
+
+/* ===== Кіру беті: тіл мен тема батырмалары қарапайым ===== */
+.kgl-btn{background:transparent!important;border:1px solid #e5e7eb!important;color:#374151!important}
+.kgl-r i{font-size:15px}
+body.dark .kgl-btn{background:transparent!important;border-color:#22304d!important;color:#e8edf5!important}
+</style>
+<script id="kg-shop-js">(function(){
+/* Хабарламалар беті бірден ашылады (дерекқор жүктелуін күтпейді) */
+var _oi=window.openInbox;
+window.openInbox=function(){
+  try{if(typeof currentUser==='undefined'||!currentUser)return;}catch(e){return;}
+  switchTab('inbox');
+  try{var r=_oi&&_oi.apply(this,arguments);if(r&&r.catch)r.catch(function(e){console.error(e);});}catch(e){console.error(e);}
+};
+/* Іздеу беті ашылғанда курсор іздеу жолына түседі */
+var _sw=switchTab;
+switchTab=function(t){var r=_sw.apply(this,arguments);if(t==='search'){setTimeout(function(){var i=document.getElementById('search-input');if(i){try{i.focus();}catch(e){}}},60);}return r;};
 })();</script>
 </body>
 </html>
