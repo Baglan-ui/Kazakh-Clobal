@@ -1065,7 +1065,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
             </div>
 
             <div class="flex gap-2 mb-3 text-xs">
-<select id="sort-select" onchange="renderProducts()" class="flex-1 border rounded-xl px-2 py-2 bg-white"><option value="new">Жаңалар</option><option value="asc">Баға: өсу</option><option value="desc">Баға: кему</option><option value="rate">Рейтинг</option></select>
+<select id="sort-select" onchange="renderProducts()" class="flex-1 border rounded-xl px-2 py-2 bg-white"><option value="new">Жаңалар</option><option value="rate">Рейтинг</option><option value="disc">Жеңілдіктер</option></select>
 
 
 <select id="lang-select" onchange="setLang(this.value)" class="border rounded-xl px-2 py-2 bg-white"><option value="kk">KZ</option><option value="ru">RU</option><option value="en">EN</option></select><select id="cur-select" onchange="setCurrency(this.value)" class="hidden border rounded-xl px-2 py-2 bg-white"><option value="USD">$</option><option value="EUR">€</option></select>
@@ -6261,7 +6261,8 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
   var max=parseFloat(($('max-price')||{}).value)||Infinity,so=($('sort-select')||{}).value||'new';
   var f=products.filter(function(p){return !(p.stock!=null&&Number(p.stock)<=0)&&(currentCategory==='all'||p.category===currentCategory)&&p.priceUSD*RATES[currency]<=max&&(p.name_kk+' '+(p.name_ru||'')+' '+(p.name_en||'')+' '+p.desc_kk).toLowerCase().indexOf(searchQuery)>-1;});
   if(so==='asc')f.sort(function(a,b){return a.priceUSD-b.priceUSD;});else if(so==='desc')f.sort(function(a,b){return b.priceUSD-a.priceUSD;});else if(so==='rate')f.sort(function(a,b){return avgRate(b)-avgRate(a);});else f.reverse();
-  if(f.length)g.innerHTML=f.map(kgcCard).join('');
+if(so==='disc'){var _d=window.__kgDisc||{};f=f.filter(function(p){var x=_d[p.id];return x&&(x.discount_left==null||Number(x.discount_left)>0);});}
+if(f.length)g.innerHTML=f.map(kgcCard).join('');else if(so==='disc')g.innerHTML='<p class="col-span-full text-center text-gray-400 text-sm py-10">'+({ru:'Скидок пока нет',en:'No discounts yet'}[currentLang]||'Әзірге жеңілдік жоқ')+'</p>';
  }
  var _prev=renderProducts;
  renderProducts=function(){var r=_prev.apply(this,arguments);try{rebuild();}catch(e){console.error('kgc',e);}return r;};
@@ -7063,7 +7064,7 @@ html[data-kg-site="main"] #kgv-card{display:none!important}
  async function loadDisc(){
   var c=sbc();if(!c)return;
   try{var r=await c.from('products').select('id,old_price_kzt,discount_pct,discount_left').not('old_price_kzt','is',null);
-   if(r.error)return;var m={};(r.data||[]).forEach(function(x){m[x.id]=x;});disc=m;patch();}catch(e){}
+   if(r.error)return;var m={};(r.data||[]).forEach(function(x){m[x.id]=x;});disc=m;window.__kgDisc=m;patch();try{var _ss=document.getElementById('sort-select');if(_ss&&_ss.value==='disc')renderProducts();}catch(e){}}catch(e){}
  }
  function oldTxt(d){try{return fmt(Number(d.old_price_kzt)/RATES.KZT);}catch(e){return Math.round(d.old_price_kzt).toLocaleString('ru')+' ₸';}}
  function patch(){
@@ -7785,8 +7786,8 @@ body.dark .kgd-out{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.4
  function addBtn(){
   if($('kg-btn-devices'))return;
   var cb=document.querySelector('#tab-profile button[onclick="openCashbackModal()"]');if(!cb)return;
-  var b=document.createElement('button');b.id='kg-btn-devices';b.type='button';b.className=cb.className;
-  b.innerHTML='<span id="kg-lbl-devices"></span><i class="fa-solid fa-chevron-right text-gray-400"></i>';
+  var b=document.createElement('button');b.id='kg-btn-devices';b.type='button';b.className='kgr-row';
+  b.innerHTML='<i class="fa-solid fa-mobile-screen-button kgr-ic"></i><span class="kgr-tx"><span id="kg-lbl-devices"></span><i class="fa-solid fa-chevron-right kgr-ch"></i></span>';
   b.onclick=openDev;cb.after(b);lbl();
  }
  function lbl(){var s=$('kg-lbl-devices');if(s)s.textContent=T('Құрылғылар','Устройства','Devices');}
@@ -8360,6 +8361,14 @@ body.dark .kgr-cap{color:var(--d-mut)}
  #tab-dm:not(.hidden)>div.max-w-2xl>div.sup-tools:first-child{position:static}
  #tab-dm:not(.hidden) #dm-topbar{margin-top:8px}
 }
+</style>
+<script id="kgr-js">try{Object.assign(DICT,{'Жеңілдіктер':['Скидки','Discounts']});TR.ru['Жеңілдіктер']='Скидки';TR.en['Жеңілдіктер']='Discounts';}catch(e){}</script>
+<style id="kgr-css2">
+/* төрт дөңгелек: ақ фон, қара белгіше */
+#profile-actions-box .grid>button>div,body.dark #profile-actions-box .grid>button>div{background:#fff!important;color:#000!important}
+#profile-actions-box .grid>button>div i{color:#000!important}
+/* әлемдік чат: қойынды тақырыбы жасырылды, «Kazakh Global» қалады */
+#kgh-tabs{display:none!important}
 </style>
 </body>
 </html>
