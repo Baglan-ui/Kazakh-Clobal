@@ -1059,7 +1059,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
         <div id="tab-home" class="tab-content">
 <button type="button" id="feed-fab" onclick="switchTab('feed')" aria-label="Әлемдік чат" class="fixed right-3 w-11 h-11 rounded-full bg-orange-500 text-white shadow-lg flex items-center justify-center z-30" style="bottom:84px"><i class="fa-solid fa-comment-dots text-lg"></i></button>
             <!-- Іздеу жолағы (бет ашады) -->
-            <div id="home-search-btn" role="button" tabindex="0" onclick="switchTab('search')" class="kg-sb flex items-center cursor-pointer"><span class="kg-sb-ic"><i class="fa-solid fa-magnifying-glass"></i></span><span id="home-search-ph" class="kg-sb-tx">Өнімдерді іздеу</span><span class="kg-sb-go">Іздеу</span></div>
+            <div id="home-search-btn" role="button" tabindex="0" onclick="switchTab('search')" class="kg-sb flex items-center cursor-pointer"><i class="fa-solid fa-magnifying-glass"></i><span id="home-search-ph" class="kg-sb-tx">Өнімдерді іздеу</span></div>
 
             <div class="flex gap-2 mb-3 text-xs">
 <select id="sort-select" onchange="renderProducts()" class="flex-1 border rounded-xl px-2 py-2 bg-white"><option value="new">Жаңалар</option><option value="rate">Рейтинг</option></select>
@@ -8515,18 +8515,11 @@ document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.targe
 document.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('.kgc'))e.preventDefault();},true);
 })();</script>
 <style id="kg-home-v2-css">
-/* ===== Басты бет: ерекше іздеу жолағы ===== */
-body #home-search-btn.kg-sb{position:relative;background:#fff!important;border:2px solid #f97316!important;border-radius:18px!important;padding:6px 6px 6px 6px!important;margin-bottom:16px!important;gap:10px;min-height:56px;box-shadow:0 6px 18px rgba(249,115,22,.28)!important;transition:transform .15s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
-body #home-search-btn.kg-sb:active{transform:scale(.985)}
-body #home-search-btn.kg-sb:hover{box-shadow:0 8px 24px rgba(249,115,22,.4)!important}
-.kg-sb-ic{flex:none;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;background:linear-gradient(135deg,#fb923c,#ea580c);box-shadow:0 4px 10px rgba(234,88,12,.4)}
-.kg-sb-tx{flex:1;min-width:0;font-size:15px!important;font-weight:600;color:#6b7280!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kg-sb-go{flex:none;height:42px;padding:0 18px;border-radius:14px;display:flex;align-items:center;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#f97316,#ea580c);letter-spacing:.02em}
-@keyframes kgSbGlow{0%,100%{box-shadow:0 6px 18px rgba(249,115,22,.28)}50%{box-shadow:0 6px 26px rgba(249,115,22,.5)}}
-body #home-search-btn.kg-sb{animation:kgSbGlow 3s ease-in-out infinite}
-body.dark #home-search-btn.kg-sb{background:var(--d-card,#111c33)!important}
-body.dark .kg-sb-tx{color:#9ca3af!important}
-@media (prefers-reduced-motion:reduce){body #home-search-btn.kg-sb{animation:none}}
+/* ===== Басты бет: іздеу жолағы (қарапайым, «Жаңалар» таңдауындай) ===== */
+body #home-search-btn.kg-sb{background:#fff!important;border:1px solid #e5e7eb!important;border-radius:12px!important;padding:9px 12px!important;margin-bottom:12px!important;gap:8px;box-shadow:none!important;animation:none;-webkit-tap-highlight-color:transparent}
+body #home-search-btn.kg-sb i{color:#9ca3af;font-size:13px}
+.kg-sb-tx{flex:1;min-width:0;font-size:12px!important;color:#6b7280!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dark #home-search-btn.kg-sb{background:var(--d-card,#111c33)!important;border-color:var(--d-line,#22304d)!important}
 /* ===== Баннер карусель ===== */
 #kg-bn-carousel{margin-bottom:16px}
 #kg-bn-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:16px;touch-action:pan-x pan-y;overscroll-behavior-x:contain;cursor:grab}
