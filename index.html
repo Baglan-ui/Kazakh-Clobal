@@ -8501,5 +8501,21 @@ body:not(.dark):not(.support-mode):has(#tab-home:not(.hidden)){background:#fff!i
 @media (min-width:1024px){#tab-home #products-grid{margin-left:0;margin-right:0;gap:10px!important}}
 #tab-home .kgc{border-radius:16px!important}
 </style>
+<style id="kg-card2-css">
+/* ===== Карточка: тек фото бөлек дөңгелек блок, мәтін (баға, ат) фонсыз, жақтаусыз ===== */
+body .kgc,body.dark .kgc,body #tab-home .kgc{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible}
+body .kgc .kgc-img{border-radius:16px!important;overflow:hidden;border:1px solid #ececec;margin-bottom:8px!important}
+body.dark .kgc .kgc-img{border-color:var(--d-line)}
+.kgc .kgc-price,.kgc .kgc-name,.kgc .kgc-rate{padding-left:4px!important;padding-right:4px!important}
+.kgc .kgc-rate{padding-right:50px!important}
+.kgc .kgc-cart{right:4px!important}
+/* фотоны басып ұстағанда браузер фотоны ашпасын (iOS/Android алдын ала қарау мәзірі) */
+.kgc img{-webkit-touch-callout:none!important;-webkit-user-select:none;user-select:none;pointer-events:none;-webkit-user-drag:none}
+.kgc{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+</style>
+<script id="kg-card2-js">(function(){
+document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.kgc'))e.preventDefault();},true);
+document.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('.kgc'))e.preventDefault();},true);
+})();</script>
 </body>
 </html>
