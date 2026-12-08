@@ -1098,7 +1098,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
 <div class="flex items-center gap-2 mb-3 px-3 py-2.5 rounded-2xl shadow" style="background:#f97316;color:#fff"><button type="button" onclick="switchTab('home')" aria-label="Артқа" class="w-9 h-9 rounded-full" style="background:rgba(255,255,255,.18)"><i class="fa-solid fa-arrow-left"></i></button><h2 class="font-black text-lg">Хаттар</h2></div>
 <div id="inbox-list" class="bg-white rounded-2xl border shadow-sm overflow-hidden"></div></div></div>
 <div id="tab-dm" class="tab-content hidden"><div class="max-w-2xl mx-auto" style="padding-bottom:110px">
-<div class="flex items-center gap-2 mb-2 px-2 py-2 rounded-2xl shadow" style="background:#f97316;color:#fff"><button type="button" onclick="switchTab('inbox')" aria-label="Артқа" class="w-9 h-9 rounded-full shrink-0" style="background:rgba(255,255,255,.18)"><i class="fa-solid fa-arrow-left"></i></button><div id="dm-head" class="flex items-center gap-2 min-w-0 flex-1"></div></div>
+<div id="dm-topbar" class="flex items-center gap-2 mb-2 px-2 py-2 rounded-2xl shadow" style="background:#f97316;color:#fff"><button type="button" onclick="switchTab('inbox')" aria-label="Артқа" class="w-9 h-9 rounded-full shrink-0" style="background:rgba(255,255,255,.18)"><i class="fa-solid fa-arrow-left"></i></button><div id="dm-head" class="flex items-center gap-2 min-w-0 flex-1"></div></div>
 <div id="dm-prod"></div>
 <div id="dm-list" class="space-y-1.5 rounded-2xl p-2.5 min-h-[55vh]" style="background:transparent"></div></div>
 <div id="dm-composer" class="fixed left-0 right-0 z-30 border-t p-2" style="bottom:64px;background:#fffbeb"><div id="dm-preview" class="max-w-2xl mx-auto"></div><div class="max-w-2xl mx-auto flex items-end gap-2"><button type="button" onclick="document.getElementById('dm-file').click()" aria-label="Фото" class="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style="background:#fde68a;color:#f97316"><i class="fa-solid fa-image"></i></button><input type="file" id="dm-file" accept="image/*" class="hidden" onchange="dmPickPhoto(event)">
@@ -1157,22 +1157,22 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
                 </div><!-- /profile-glass -->
 
                 <!-- Заказы, Поддержка, Адрес, Тема -->
-                <div id="profile-actions-box" class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+                <div id="profile-actions-box" class="kgr-circles rounded-2xl p-2">
                     <div class="grid grid-cols-4 gap-2 text-center">
                         <button onclick="openOrdersModal()" class="flex flex-col items-center group">
-                            <div class="w-12 h-12 rounded-full bg-amber-50 group-hover:bg-amber-100 text-orange-500 border border-amber-200 flex items-center justify-center text-base shadow-sm transition"><i class="fa-solid fa-clock"></i></div>
+                            <div class="kgr-c w-12 h-12 rounded-full bg-amber-50 group-hover:bg-amber-100 text-orange-500 border border-amber-200 flex items-center justify-center text-base shadow-sm transition"><i class="fa-solid fa-clock"></i></div>
                             <span class="text-[10px] font-bold text-gray-700 mt-1" id="lbl-btn-orders">Тапсырыстар</span>
                         </button>
                         <button onclick="openSupportModal()" class="flex flex-col items-center group">
-                            <div class="w-12 h-12 rounded-full bg-blue-50 group-hover:bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center text-base shadow-sm transition"><i class="fa-solid fa-headset"></i></div>
+                            <div class="kgr-c w-12 h-12 rounded-full bg-blue-50 group-hover:bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center text-base shadow-sm transition"><i class="fa-solid fa-headset"></i></div>
                             <span class="text-[10px] font-bold text-gray-700 mt-1" id="lbl-btn-support">Қолдау қызметі</span>
                         </button>
                         <button onclick="openAddressModal()" class="flex flex-col items-center group">
-                            <div class="w-12 h-12 rounded-full bg-green-50 group-hover:bg-green-100 text-green-700 border border-green-200 flex items-center justify-center text-base shadow-sm transition"><i class="fa-solid fa-location-dot"></i></div>
+                            <div class="kgr-c w-12 h-12 rounded-full bg-green-50 group-hover:bg-green-100 text-green-700 border border-green-200 flex items-center justify-center text-base shadow-sm transition"><i class="fa-solid fa-location-dot"></i></div>
                             <span class="text-[10px] font-bold text-gray-700 mt-1" id="lbl-btn-address">Мекенжай</span>
                         </button>
                         <button onclick="toggleAppTheme()" class="flex flex-col items-center group">
-                            <div id="theme-circle-bg" class="w-12 h-12 rounded-full bg-gray-100 group-hover:bg-gray-200 text-gray-800 border border-gray-300 flex items-center justify-center text-base shadow-sm transition"><i class="fa-solid fa-circle-half-stroke"></i></div>
+                            <div id="theme-circle-bg" class="kgr-c w-12 h-12 rounded-full bg-gray-100 group-hover:bg-gray-200 text-gray-800 border border-gray-300 flex items-center justify-center text-base shadow-sm transition"><i class="fa-solid fa-circle-half-stroke"></i></div>
                             <span class="text-[10px] font-bold text-gray-700 mt-1" id="lbl-btn-theme">Тақырып</span>
                         </button>
                     </div>
@@ -1181,67 +1181,40 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
                 </div><!-- /kg-pcol left -->
                 <div class="kg-pcol space-y-4">
                 <!-- Хабарламалар және Тілдер -->
-                <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm space-y-3 text-xs">
-                    <div class="flex items-center justify-between py-2 border-b">
-                        <span class="font-bold text-gray-700" id="lbl-notif-text">Хабарламалар</span>
+                <div class="kgr-g">
+                    <div class="kgr-row"><i class="fa-solid fa-bell kgr-ic"></i><span class="kgr-tx">
+                        <span id="lbl-notif-text">Хабарламалар</span>
                         <button type="button" id="notif-toggle-btn" onclick="toggleNotification()" class="w-11 h-6 bg-green-500 rounded-full p-1 transition duration-200 ease-in-out relative shadow-inner">
                             <div id="notif-toggle-circle" class="w-4 h-4 bg-white rounded-full shadow-md transform translate-x-5 transition duration-200 ease-in-out"></div>
-                        </button>
-                    </div>
-
-                    <div class="flex items-center justify-between py-2">
-                        <span class="font-bold text-gray-700" id="lbl-lang-text">Тілдер</span>
-                        <div class="flex items-center gap-1"><select id="prof-lang-select" onchange="setLang(this.value)" class="border rounded-xl px-2 py-1.5 bg-white text-xs font-bold"><option value="kk">KZ</option><option value="ru">RU</option><option value="en">EN</option></select><select id="prof-cur-select" onchange="setCurrency(this.value)" class="hidden border rounded-xl px-2 py-1.5 bg-white text-xs font-bold"><option value="USD">$</option><option value="EUR">€</option></select></div>
-                    </div>
+                        </button></span></div>
+                    <div class="kgr-row"><i class="fa-solid fa-globe kgr-ic"></i><span class="kgr-tx kgr-nb">
+                        <span id="lbl-lang-text">Тілдер</span>
+                        <span class="flex items-center gap-1"><select id="prof-lang-select" onchange="setLang(this.value)" class="border rounded-xl px-2 py-1.5 bg-white text-xs font-bold"><option value="kk">KZ</option><option value="ru">RU</option><option value="en">EN</option></select><select id="prof-cur-select" onchange="setCurrency(this.value)" class="hidden border rounded-xl px-2 py-1.5 bg-white text-xs font-bold"><option value="USD">$</option><option value="EUR">€</option></select></span></span></div>
                 </div>
 
                 <!-- Қауіпсіздік бөлімі -->
-                <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm space-y-2 text-xs">
-                    <h4 class="font-bold text-gray-400 uppercase text-[10px] tracking-wider mb-2" id="lbl-sec-header">Қауіпсіздік</h4>
-                    <button onclick="openEditProfileModal()" class="w-full flex items-center justify-between p-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl font-bold text-gray-700 transition border">
-                        <span id="lbl-btn-edit-prof">Профильді өзгерту</span>
-                        <i class="fa-solid fa-chevron-right text-gray-400"></i>
-                    </button>
-                    <button onclick="openRepublicModal()" class="w-full flex items-center justify-between p-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl font-bold text-gray-700 transition border">
-                        <span id="lbl-btn-republic">Республика</span>
-                        <span class="flex items-center gap-2"><img id="republic-btn-flag" alt="" class="hidden" style="width:24px;height:17px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)"><i class="fa-solid fa-chevron-right text-gray-400"></i></span>
-                    </button>
-                    <button onclick="openChangePhoneModal()" class="w-full flex items-center justify-between p-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl font-bold text-gray-700 transition border">
-                        <span id="lbl-btn-change-phone">Email ауыстыру</span>
-                        <i class="fa-solid fa-chevron-right text-gray-400"></i>
-                    </button>
-                    <button onclick="openCashbackModal()" class="w-full flex items-center justify-between p-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl font-bold text-gray-700 transition border">
-                        <span id="lbl-btn-cashback">Кэшбэк және жеңілдіктер</span>
-                        <i class="fa-solid fa-chevron-right text-gray-400"></i>
-                    </button>
+                <div>
+                    <h4 class="kgr-cap" id="lbl-sec-header">Қауіпсіздік</h4>
+                    <div class="kgr-g">
+                        <button type="button" onclick="openEditProfileModal()" class="kgr-row"><i class="fa-solid fa-user-pen kgr-ic"></i><span class="kgr-tx"><span id="lbl-btn-edit-prof">Профильді өзгерту</span><i class="fa-solid fa-chevron-right kgr-ch"></i></span></button>
+                        <button type="button" onclick="openRepublicModal()" class="kgr-row"><i class="fa-solid fa-flag kgr-ic"></i><span class="kgr-tx"><span id="lbl-btn-republic">Республика</span><span class="flex items-center gap-2"><img id="republic-btn-flag" alt="" class="hidden" style="width:24px;height:17px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)"><i class="fa-solid fa-chevron-right kgr-ch"></i></span></span></button>
+                        <button type="button" onclick="openChangePhoneModal()" class="kgr-row"><i class="fa-solid fa-envelope kgr-ic"></i><span class="kgr-tx"><span id="lbl-btn-change-phone">Email ауыстыру</span><i class="fa-solid fa-chevron-right kgr-ch"></i></span></button>
+                        <button type="button" onclick="openCashbackModal()" class="kgr-row"><i class="fa-solid fa-percent kgr-ic"></i><span class="kgr-tx"><span id="lbl-btn-cashback">Кэшбэк және жеңілдіктер</span><i class="fa-solid fa-chevron-right kgr-ch"></i></span></button>
+                    </div>
                 </div>
 
                 <!-- Ақпарат бөлімі -->
-                <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm space-y-2 text-xs">
-                    <button onclick="toggleInfoSection()" class="w-full flex items-center justify-between p-2.5 bg-amber-50 hover:bg-amber-100 rounded-xl font-bold text-orange-600 transition border border-amber-200">
-                        <span id="lbl-info-header" class="text-xs uppercase tracking-wider">Ақпарат</span>
-                        <i id="info-chevron-icon" class="fa-solid fa-chevron-down transition-transform"></i>
-                    </button>
-                    <div id="info-dropdown-box" class="space-y-2 pt-2 hidden">
-                        <button onclick="openPartnersModal()" class="w-full flex items-center justify-between p-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl font-bold text-gray-700 transition border">
-                            <span id="lbl-btn-partners">Серіктестер</span>
-                            <i class="fa-solid fa-chevron-right text-gray-400"></i>
-                        </button>
-                        <button onclick="openTariffsModal()" class="w-full flex items-center justify-between p-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl font-bold text-gray-700 transition border">
-                            <span id="lbl-btn-tariffs">Тарифтер</span>
-                            <i class="fa-solid fa-chevron-right text-gray-400"></i>
-                        </button>
-                        <button onclick="openAboutModal()" class="w-full flex items-center justify-between p-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl font-bold text-gray-700 transition border">
-                            <span id="lbl-btn-about">Қосымша туралы</span>
-                            <i class="fa-solid fa-chevron-right text-gray-400"></i>
-                        </button>
+                <div class="kgr-g">
+                    <button type="button" onclick="toggleInfoSection()" class="kgr-row"><i class="fa-solid fa-circle-info kgr-ic"></i><span class="kgr-tx kgr-nb"><span id="lbl-info-header" class="kgr-or">Ақпарат</span><i id="info-chevron-icon" class="fa-solid fa-chevron-down kgr-ch transition-transform"></i></span></button>
+                    <div id="info-dropdown-box" class="hidden">
+                        <button type="button" onclick="openPartnersModal()" class="kgr-row"><i class="fa-solid fa-handshake kgr-ic"></i><span class="kgr-tx"><span id="lbl-btn-partners">Серіктестер</span><i class="fa-solid fa-chevron-right kgr-ch"></i></span></button>
+                        <button type="button" onclick="openTariffsModal()" class="kgr-row"><i class="fa-solid fa-tags kgr-ic"></i><span class="kgr-tx"><span id="lbl-btn-tariffs">Тарифтер</span><i class="fa-solid fa-chevron-right kgr-ch"></i></span></button>
+                        <button type="button" onclick="openAboutModal()" class="kgr-row"><i class="fa-solid fa-file-lines kgr-ic"></i><span class="kgr-tx"><span id="lbl-btn-about">Қосымша туралы</span><i class="fa-solid fa-chevron-right kgr-ch"></i></span></button>
                     </div>
                 </div>
 
                 <!-- Жүйеден шығу -->
-                <div class="bg-white rounded-2xl p-3 border border-gray-200 shadow-sm text-center cursor-pointer hover:bg-red-50 transition" onclick="handleLogout()">
-                    <span id="lbl-logout" class="text-red-600 font-bold text-xs">Жүйеден шығу</span>
-                </div>
+                <div class="kgr-g kgr-logout" onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket"></i><span id="lbl-logout">Жүйеден шығу</span></div>
                 </div><!-- /kg-pcol right -->
             </div>
         </div>
@@ -8357,5 +8330,41 @@ new MutationObserver(ic).observe(document.body,{attributes:true,attributeFilter:
  };
 })();
 </script>
+<style id="kgr-css">
+/* ===== Профиль: тізім стилі (топтастырылған жолдар: белгіше · атау · көрсеткі) ===== */
+.kgr-g{background:#fff;border:1px solid #e5e7eb;border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+body.dark .kgr-g{background:var(--d-card);border-color:var(--d-line);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.kgr-row{display:flex;align-items:center;width:100%;padding:0 16px;background:none;border:0;text-align:left;font-size:15px;font-weight:700;color:#374151;cursor:pointer}
+body.dark .kgr-row{color:var(--d-ink)}
+.kgr-row:active{background:rgba(249,115,22,.08)}
+.kgr-ic{flex:none;width:28px;margin-right:14px;text-align:center;font-size:18px;color:#f97316}
+body.dark .kgr-ic{color:var(--d-gold)}
+.kgr-tx{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 0;border-bottom:1px solid #eceef2}
+body.dark .kgr-tx{border-bottom-color:var(--d-line)}
+.kgr-g .kgr-row:last-child>.kgr-tx,.kgr-tx.kgr-nb{border-bottom:0}
+.kgr-ch{color:#9ca3af;font-size:13px}
+body.dark .kgr-ch{color:var(--d-mut)}
+.kgr-or{color:#ea580c}body.dark .kgr-or{color:var(--d-gold)}
+#info-dropdown-box{border-top:1px solid #eceef2}body.dark #info-dropdown-box{border-top-color:var(--d-line)}
+#user-profile button.sel.kgr-row{background:#fef3c7!important}
+body.dark #user-profile button.sel.kgr-row{background:rgba(232,176,74,.12)!important}
+.kgr-cap{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9ca3af;margin:0 0 8px 14px}
+body.dark .kgr-cap{color:var(--d-mut)}
+.kgr-logout{display:flex;align-items:center;padding:15px 16px;cursor:pointer;font-size:15px;font-weight:700;color:#dc2626}
+.kgr-logout i{width:28px;margin-right:14px;text-align:center;font-size:18px}
+.kgr-logout:active{background:rgba(220,38,38,.08)}
+/* тіл таңдағыш: ықшам */
+#prof-lang-select,#prof-cur-select{width:auto!important;min-width:0!important;height:30px!important;padding:0 8px!important;font-size:13px!important;line-height:1!important;border-radius:999px!important}
+/* төрт дөңгелек: арнайы фонсыз, тек шеңбер */
+#profile-actions-box.kgr-circles,body.dark #profile-actions-box.kgr-circles{background:transparent!important;border:0!important;box-shadow:none!important}
+#profile-actions-box .kgr-c{background:transparent!important;box-shadow:none!important;border-width:1.5px!important}
+/* ===== Чат: клиент аты мен артқа батырмасы жоғалмайды ===== */
+#tab-dm #dm-topbar{position:sticky;top:0;z-index:25}
+@media (min-width:1024px){#tab-dm #dm-topbar{top:calc(var(--hh,64px) + 8px)}body.chat-split #tab-dm #dm-topbar{margin-top:12px}}
+@media (max-width:1023.98px){
+ #tab-dm:not(.hidden)>div.max-w-2xl>div.sup-tools:first-child{position:static}
+ #tab-dm:not(.hidden) #dm-topbar{margin-top:8px}
+}
+</style>
 </body>
 </html>
