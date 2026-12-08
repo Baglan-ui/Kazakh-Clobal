@@ -1095,7 +1095,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
 </div></div>
 
         <div id="tab-inbox" class="tab-content hidden"><div class="max-w-2xl mx-auto">
-<div class="flex items-center gap-2 mb-3 px-3 py-2.5 rounded-2xl shadow" style="background:#f97316;color:#fff"><button type="button" onclick="switchTab('home')" aria-label="Артқа" class="w-9 h-9 rounded-full" style="background:rgba(255,255,255,.18)"><i class="fa-solid fa-arrow-left"></i></button><h2 class="font-black text-lg">Хаттар</h2></div>
+<div id="inbox-topbar" class="flex items-center gap-3 mb-2"><button type="button" onclick="switchTab('home')" aria-label="Артқа" class="kgi-back"><i class="fa-solid fa-arrow-left"></i></button><h2 class="kgi-title"><span id="kgi-title-t">Хабарламалар</span></h2></div>
 <div id="inbox-list" class="bg-white rounded-2xl border shadow-sm overflow-hidden"></div></div></div>
 <div id="tab-dm" class="tab-content hidden"><div class="max-w-2xl mx-auto" style="padding-bottom:110px">
 <div id="dm-topbar" class="flex items-center gap-2 mb-2 px-2 py-2 rounded-2xl shadow" style="background:#f97316;color:#fff"><button type="button" onclick="switchTab('inbox')" aria-label="Артқа" class="w-9 h-9 rounded-full shrink-0" style="background:rgba(255,255,255,.18)"><i class="fa-solid fa-arrow-left"></i></button><div id="dm-head" class="flex items-center gap-2 min-w-0 flex-1"></div></div>
@@ -8369,6 +8369,30 @@ body.dark .kgr-cap{color:var(--d-mut)}
 #profile-actions-box .grid>button>div i{color:#000!important}
 /* әлемдік чат: қойынды тақырыбы жасырылды, «Kazakh Global» қалады */
 #kgh-tabs{display:none!important}
+</style>
+<script id="kgi-js">(function(){function sync(){var e=document.getElementById('kgi-title-t');if(!e)return;var l=(typeof currentLang!=='undefined')?currentLang:'kk';var t=l==='ru'?'Сообщения':l==='en'?'Messages':'Хабарламалар';if(e.textContent!==t)e.textContent=t;}setInterval(sync,400);sync();})();</script>
+<style id="kgi-css">
+/* ===== Хабарламалар беті: үлкен тақырып + артқа батырмасы, жолдар тізімі (фото стилінде) ===== */
+.kgi-back{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid #e5e7eb;background:#fff;color:#374151;font-size:16px}
+body.dark .kgi-back{background:var(--d-card);border-color:var(--d-line);color:var(--d-ink)}
+.kgi-title{font-size:30px;line-height:1.1;font-weight:900;letter-spacing:-.02em;color:#111827}
+body.dark .kgi-title{color:var(--d-ink)}
+body.support-mode .kgi-title{color:#f3f4f6}
+body.support-mode .kgi-back{background:#1f2937;border-color:#374151;color:#f3f4f6}
+body:not(.support-mode) #tab-inbox #inbox-list{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0}
+body.dark:not(.support-mode) #tab-inbox #inbox-list{background:transparent!important}
+#inbox-list>div{position:relative;border-bottom:0!important;padding:14px 12px!important;gap:14px!important;align-items:center}
+#inbox-list>div:hover{background:rgba(249,115,22,.06)}
+body.dark #inbox-list>div:hover{background:rgba(232,176,74,.08)}
+#inbox-list>div::after{content:'';position:absolute;left:84px;right:12px;bottom:0;height:1px;background:#e5e7eb}
+body.dark #inbox-list>div::after{background:var(--d-line)}
+body.support-mode #inbox-list>div::after{background:#1f2937}
+#inbox-list>div:last-child::after{display:none}
+#inbox-list>div>:first-child{width:56px!important;height:56px!important;flex:none}
+#inbox-list>div>:first-child img{width:100%;height:100%;object-fit:cover}
+#inbox-list b{font-size:17px!important;font-weight:700}
+#inbox-list .ml-auto{font-size:12px!important}
+#inbox-list span.text-xs{font-size:14px!important}
 </style>
 </body>
 </html>
