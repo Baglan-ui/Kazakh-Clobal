@@ -1098,7 +1098,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
 <div id="inbox-topbar" class="flex items-center gap-3 mb-2"><button type="button" onclick="switchTab('home')" aria-label="Артқа" class="kgi-back"><i class="fa-solid fa-arrow-left"></i></button><h2 class="kgi-title"><span id="kgi-title-t">Хабарламалар</span></h2></div>
 <div id="inbox-list" class="bg-white rounded-2xl border shadow-sm overflow-hidden"></div></div></div>
 <div id="tab-dm" class="tab-content hidden"><div class="max-w-2xl mx-auto" style="padding-bottom:110px">
-<div id="dm-topbar" class="flex items-center gap-2 mb-2 px-2 py-2 rounded-2xl shadow" style="background:#f97316;color:#fff"><button type="button" onclick="switchTab('inbox')" aria-label="Артқа" class="w-9 h-9 rounded-full shrink-0" style="background:rgba(255,255,255,.18)"><i class="fa-solid fa-arrow-left"></i></button><div id="dm-head" class="flex items-center gap-2 min-w-0 flex-1"></div></div>
+<div id="dm-topbar" class="flex items-center gap-2 mb-2 px-2 py-2 rounded-2xl shadow" style="background:#f97316;color:#fff"><button type="button" onclick="switchTab('inbox')" aria-label="Артқа" class="w-9 h-9 rounded-full shrink-0" style="background:rgba(255,255,255,.18)"><i class="fa-solid fa-arrow-left"></i></button><div class="dm-hwrap"><span id="dm-cap">Хабарламалар</span><div id="dm-head" class="flex items-center gap-2 min-w-0 flex-1"></div></div></div>
 <div id="dm-prod"></div>
 <div id="dm-list" class="space-y-1.5 rounded-2xl p-2.5 min-h-[55vh]" style="background:transparent"></div></div>
 <div id="dm-composer" class="fixed left-0 right-0 z-30 border-t p-2" style="bottom:64px;background:#fffbeb"><div id="dm-preview" class="max-w-2xl mx-auto"></div><div class="max-w-2xl mx-auto flex items-end gap-2"><button type="button" onclick="document.getElementById('dm-file').click()" aria-label="Фото" class="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style="background:#fde68a;color:#f97316"><i class="fa-solid fa-image"></i></button><input type="file" id="dm-file" accept="image/*" class="hidden" onchange="dmPickPhoto(event)">
@@ -8394,5 +8394,25 @@ body.support-mode #inbox-list>div::after{background:#1f2937}
 #inbox-list .ml-auto{font-size:12px!important}
 #inbox-list span.text-xs{font-size:14px!important}
 </style>
+<style id="kg-dmhead-css">
+/* ===== Жеке чат тақырыбы: шығу батырмасы + «Хабарламалар» + аватар мен аты (WhatsApp стилінде, қоңырау батырмасыз) ===== */
+#tab-dm #dm-topbar{border-radius:0 0 20px 20px!important;padding:10px 12px!important;gap:10px!important;box-shadow:0 2px 10px rgba(0,0,0,.12)!important}
+#tab-dm #dm-topbar>button{width:40px!important;height:40px!important;border-radius:50%!important;font-size:16px;color:#fff;background:rgba(255,255,255,.2)!important}
+#tab-dm .dm-hwrap{display:flex;flex-direction:column;min-width:0;flex:1;gap:2px}
+#tab-dm #dm-cap{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);line-height:1}
+#tab-dm #dm-head{gap:10px!important}
+#tab-dm #dm-head b{color:#fff;font-size:16px!important;font-weight:800}
+#tab-dm #dm-head img{object-fit:cover}
+body.dark #tab-dm #dm-topbar,body.support-mode #tab-dm #dm-topbar{background:#1f2937!important}
+/* ===== Профильдегі 4 батырма: басқанда сары төртбұрыш (фокус жақтауы) шықпайды, бірақ жұмыс істей береді ===== */
+#profile-actions-box button,#profile-actions-box button:focus,#profile-actions-box button:focus-visible,#profile-actions-box button:active{outline:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+#profile-actions-box button::-moz-focus-inner{border:0}
+</style>
+<script id="kg-dmhead-js">(function(){
+function sync(){var e=document.getElementById('dm-cap');if(!e)return;var l=(typeof currentLang!=='undefined')?currentLang:'kk';var t=l==='ru'?'Сообщения':l==='en'?'Messages':'Хабарламалар';if(e.textContent!==t)e.textContent=t;}
+setInterval(sync,400);sync();
+/* батырманы басқаннан кейін фокус қалмасын */
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('#profile-actions-box button');if(b&&b.blur)setTimeout(function(){b.blur();},0);},true);
+})();</script>
 </body>
 </html>
