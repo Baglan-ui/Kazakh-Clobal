@@ -1076,6 +1076,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
                 <p class="text-amber-200 text-xs mb-3" id="lbl-banner-desc">Шетелге бұзылмай жететін табиғи құрт, бал, ұлттық киім және қолөнер бұйымдары</p>
             </div></div><div class="kg-bn-slide"><div id="kg-ref-banner" class="kg-ref"><div class="kg-ref-fx"><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div><div class="kg-ref-txt"><span class="kg-ref-tag" data-kk="Шақыру акциясы">Шақыру акциясы</span><h2 class="kg-ref-t" data-kk="10 адам шақырыңыз!">10 адам шақырыңыз!</h2><p class="kg-ref-s" data-kk="Осы сайтқа 10 адам тартсаңыз — жеңілдік сізге">Осы сайтқа 10 адам тартсаңыз — жеңілдік сізге</p><button type="button" id="kg-ref-send" class="kg-ref-send"><i class="fa-solid fa-paper-plane"></i><span data-kk="Жіберу">Жіберу</span></button></div><div class="kg-ref-badge"><b>35%</b><small data-kk="ЖЕҢІЛДІК">ЖЕҢІЛДІК</small></div></div></div></div><div id="kg-bn-dots"><button type="button" class="on" aria-label="1"></button><button type="button" aria-label="2"></button></div></div>
 
+            <section id="kg-recent" class="kg-rv hidden" aria-label="Recently viewed"><div class="kg-rv-h"><h2 id="kg-rv-t"></h2></div><div id="kg-rv-track" class="kg-rv-track"></div></section>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5" id="products-grid"></div>
         </div>
 
@@ -8764,5 +8765,102 @@ if(typeof setLang==='function'){var _s=setLang;setLang=function(){var r=_s.apply
 /* ===== жылдамдық: көрінбейтін баннер анимациясын тоқтату ===== */
 try{var car=$('kg-bn-carousel');if(car&&'IntersectionObserver' in window){new IntersectionObserver(function(en){document.documentElement.classList.toggle('kg-off',!en[0].isIntersecting);},{threshold:0}).observe(car);}}catch(e){}
 })();</script>
+
+<style id="kg-rv-css">
+.kg-rv{margin:2px 0 16px}
+.kg-rv.hidden{display:none}
+.kg-rv-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.kg-rv-h h2{font-size:15px;font-weight:900;color:#111827;letter-spacing:-.01em}
+.kg-rv-track{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding:2px 2px 6px;cursor:grab}
+.kg-rv-track::-webkit-scrollbar{display:none}
+.kg-rv-track.drag{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.kg-rv-c{flex:0 0 112px;scroll-snap-align:start;background:#fff;border:1px solid #fde7c7;border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:0 2px 8px rgba(194,65,12,.07)}
+.kg-rv-c img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#f3f4f6;pointer-events:none;-webkit-user-drag:none}
+.kg-rv-i{padding:6px 8px 8px}
+.kg-rv-p{font-size:13px;font-weight:900;color:#111827;line-height:1.1}
+.kg-rv-n{font-size:11px;font-weight:600;color:#6b7280;margin-top:2px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+@media (min-width:768px){.kg-rv-c{flex-basis:140px}.kg-rv-h h2{font-size:17px}}
+@media (min-width:1024px){.kg-rv-c{flex-basis:156px}}
+body.dark .kg-rv-h h2,body.dark .kg-rv-p{color:var(--d-ink)}
+body.dark .kg-rv-n{color:var(--d-mut)}
+body.dark .kg-rv-c{background:var(--d-card);border-color:var(--d-line);box-shadow:none}
+body.dark .kg-rv-c img{background:#0c1628}
+</style>
+<script>
+/* ===== Жақында қарағандарыңыз: кіріп шыққан өнімдер (ең көбі 10) ===== */
+(function(){
+ var KEY='kg_recent_viewed',MAX=10,sig='';
+ function $(i){return document.getElementById(i);}
+ function LG(){try{return currentLang;}catch(e){return 'kk';}}
+ function T(k,r,e){var l=LG();return l==='ru'?r:l==='en'?e:k;}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+ function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){}}
+ function nm(p){var l=LG();return (l==='ru'&&p.name_ru)||(l==='en'&&p.name_en)||p.name_kk||p.name_ru||p.name_en||'';}
+ function price(p){try{return fmt(p.priceUSD);}catch(e){return '$'+p.priceUSD;}}
+ function list(){
+  var all;try{all=products;}catch(e){all=[];}
+  var out=[];load().forEach(function(id){
+   var p=all.filter(function(x){return String(x.id)===String(id);})[0];
+   if(p)out.push(p);
+  });
+  return out;
+ }
+ function render(force){
+  var box=$('kg-recent'),tr=$('kg-rv-track');if(!box||!tr)return;
+  var arr=list();
+  var s=LG()+'|'+(typeof currency!=='undefined'?currency:'')+'|'+arr.map(function(p){return p.id+':'+p.priceUSD+':'+nm(p)+':'+(p.img||'');}).join(',');
+  if(!force&&s===sig)return;sig=s;
+  if(!arr.length){box.classList.add('hidden');tr.innerHTML='';return;}
+  $('kg-rv-t').textContent=T('Жақында қарағандарыңыз','Недавно просмотренные','Recently viewed');
+  tr.innerHTML=arr.map(function(p){
+   return '<div class="kg-rv-c" data-id="'+esc(p.id)+'"><img src="'+esc(p.img||'')+'" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.style.visibility=\'hidden\'">'+
+    '<div class="kg-rv-i"><div class="kg-rv-p">'+esc(price(p))+'</div><div class="kg-rv-n">'+esc(nm(p))+'</div></div></div>';
+  }).join('');
+  tr.scrollLeft=0;
+  box.classList.remove('hidden');
+ }
+ function record(p){
+  if(!p||p.id==null)return;
+  var a=load().filter(function(x){return String(x)!==String(p.id);});
+  a.unshift(p.id);          /* ең жаңасы — басында */
+  if(a.length>MAX)a=a.slice(0,MAX); /* 10-нан асса ең ескілері жойылады */
+  save(a);
+  try{render();}catch(e){}
+ }
+ /* өнімге кіргенде жазып алу */
+ try{
+  var _o=openProductDetail;
+  openProductDetail=window.openProductDetail=function(){
+   var r=_o.apply(this,arguments);
+   try{record(currentSelectedProduct);}catch(e){console.error('recent',e);}
+   return r;
+  };
+ }catch(e){console.error(e);}
+ /* басу + тышқышпен сүйреп жылжыту */
+ var tr=$('kg-rv-track');
+ if(tr){
+  var dn=false,sx=0,sl=0,moved=false;
+  tr.addEventListener('mousedown',function(e){if(e.button!==0)return;dn=true;moved=false;sx=e.pageX;sl=tr.scrollLeft;});
+  window.addEventListener('mousemove',function(e){
+   if(!dn)return;var dx=e.pageX-sx;
+   if(Math.abs(dx)>4){moved=true;tr.classList.add('drag');}
+   if(moved)tr.scrollLeft=sl-dx;
+  });
+  window.addEventListener('mouseup',function(){dn=false;tr.classList.remove('drag');});
+  tr.addEventListener('click',function(e){
+   if(moved){moved=false;e.preventDefault();e.stopPropagation();return;}
+   var c=e.target.closest&&e.target.closest('.kg-rv-c');if(!c)return;
+   var id=c.getAttribute('data-id'),p=list().filter(function(x){return String(x.id)===id;})[0];
+   if(p)openProductDetail(p.id);
+  },true);
+ }
+ /* өнімдер жүктелгенде / тіл мен валюта ауысқанда жаңарту */
+ try{var _p=window.__onProducts;window.__onProducts=function(){try{if(_p)_p.apply(this,arguments);}finally{try{render();}catch(e){}}};}catch(e){}
+ try{var _r=renderProducts;renderProducts=window.renderProducts=function(){var r=_r.apply(this,arguments);try{render();}catch(e){}return r;};}catch(e){}
+ try{if(typeof setLang==='function'){var _s=setLang;setLang=window.setLang=function(){var r=_s.apply(this,arguments);try{render();}catch(e){}return r;};}}catch(e){}
+ render();setTimeout(render,600);setTimeout(render,2500);
+})();
+</script>
 </body>
 </html>
