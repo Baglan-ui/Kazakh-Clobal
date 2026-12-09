@@ -3169,6 +3169,42 @@ function openMsgMenu(m){closeMsgMenu();menuAt=Date.now();const mine=m.f===uid&&!
  Lst.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))clear();});
  Lst.addEventListener('contextmenu',e=>{if(e.target.closest('.dm-msg'))e.preventDefault();});
  window.addEventListener('scroll',clear,true);})();
+/* --- «Хабарламалар» бетінде: чаттың үстін басып тұрсаң — чатты өшіру (тек өзіңнен) --- */
+Object.assign(DICT,{'Чатты өшіру':['Удалить чат','Delete chat'],'Чат тек сізде өшеді, қарсы жақта сақталады':['Чат удалится только у вас, у собеседника останется','The chat is deleted only for you; the other person keeps it']});
+function hideChat(o){
+ const ids=dms.filter(x=>(x.f===uid&&x.to===o)||(x.f===o&&x.to===uid)).map(x=>String(x.id));
+ if(!ids.length)return;
+ ids.forEach(i=>hiddenIds.add(i));
+ try{localStorage.setItem(hidKey(),JSON.stringify([...hiddenIds].slice(-5000)));}catch(e){}
+ if(srvHid){try{sb.from('dm_hidden').insert(ids.map(i=>({user_id:uid,message_id:i}))).then(r=>{if(r&&r.error)srvHid=false;},()=>{srvHid=false;});}catch(e){srvHid=false;}}
+ const set=new Set(ids);dms=dms.filter(x=>!set.has(String(x.id)));
+ if(typeof dmWith!=='undefined'&&dmWith===o&&!$('tab-dm').classList.contains('hidden')){try{switchTab('inbox');}catch(e){}}
+ renderInbox();dmBadge();}
+function openChatMenu(o){closeMsgMenu();menuAt=Date.now();
+ const u=userById(o),nm=esc((u&&u.name)||'?');
+ const bs='display:block;width:100%;text-align:center;padding:14px 10px;font-weight:700;font-size:14px;border-radius:12px;';
+ const m=document.createElement('div');m.id='dm-menu';m.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px';
+ m.innerHTML='<div style="background:#fff;border-radius:18px;width:100%;max-width:360px;padding:8px;box-shadow:0 10px 40px rgba(0,0,0,.35)">'
+  +'<div style="text-align:center;padding:10px 10px 6px"><b style="font-size:14px;color:#111827">'+nm+'</b><div style="font-size:11px;color:#6b7280;margin-top:3px">Чат тек сізде өшеді, қарсы жақта сақталады</div></div>'
+  +'<button type="button" id="ch-del" style="'+bs+'color:#dc2626;border-top:1px solid #f3f4f6">Чатты өшіру</button>'
+  +'<button type="button" id="ch-x" style="'+bs+'color:#6b7280;border-top:1px solid #f3f4f6">Болдырмау</button></div>';
+ document.body.appendChild(m);
+ m.addEventListener('click',e=>{if(e.target===m&&Date.now()-menuAt>400)closeMsgMenu();});
+ $('ch-del').addEventListener('click',()=>{closeMsgMenu();hideChat(o);});
+ $('ch-x').addEventListener('click',closeMsgMenu);
+ if(typeof currentLang!=='undefined'&&currentLang!=='kk'&&typeof trTree==='function')trTree(m);}
+(function(){const Lst=$('inbox-list');if(!Lst)return;let tm=null,sx=0,sy=0,el=null,fired=0;
+ const st=document.createElement('style');st.textContent='#inbox-list>div{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}';document.head.appendChild(st);
+ const idOf=r=>{const m=(r.getAttribute('onclick')||'').match(/openDM\('([^']*)'\)/);return m?m[1]:'';};
+ const clear=()=>{if(tm){clearTimeout(tm);tm=null;}if(el){el.style.transition='transform .15s';el.style.transform='';el=null;}};
+ Lst.addEventListener('pointerdown',e=>{const r=e.target.closest('#inbox-list>div');if(!r||!Lst.contains(r))return;if(e.pointerType==='mouse'&&e.button!==0)return;
+  const o=idOf(r);if(!o)return;clear();sx=e.clientX;sy=e.clientY;el=r;r.style.transition='transform .4s linear';r.style.transform='scale(.97)';
+  tm=setTimeout(()=>{tm=null;r.style.transition='transform .15s';r.style.transform='';el=null;fired=Date.now();try{if(navigator.vibrate)navigator.vibrate(15);}catch(_){}openChatMenu(o);},450);});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>Lst.addEventListener(t,clear));
+ Lst.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))clear();});
+ Lst.addEventListener('contextmenu',e=>{if(e.target.closest('#inbox-list>div'))e.preventDefault();});
+ Lst.addEventListener('click',e=>{if(Date.now()-fired<700){e.stopPropagation();e.preventDefault();}},true);
+ window.addEventListener('scroll',clear,true);})();
 
 /* --- дауыс: мәтін жоқ кезде микрофон батырмасы (WhatsApp сияқты), жазып болған соң оның орнына «жіберу» --- */
 (function(){const btn=$('dm-mic-btn'),snd=$('dm-send-btn'),inp=$('dm-input');if(!btn||!snd||!inp)return;btn.title='Дауыс жазу үшін ұстап тұрыңыз';
