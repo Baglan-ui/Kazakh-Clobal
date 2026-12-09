@@ -3184,10 +3184,10 @@ function openChatMenu(o){closeMsgMenu();menuAt=Date.now();
  const u=userById(o),nm=esc((u&&u.name)||'?');
  const bs='display:block;width:100%;text-align:center;padding:14px 10px;font-weight:700;font-size:14px;border-radius:12px;';
  const m=document.createElement('div');m.id='dm-menu';m.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px';
- m.innerHTML='<div style="background:#fff;border-radius:18px;width:100%;max-width:360px;padding:8px;box-shadow:0 10px 40px rgba(0,0,0,.35)">'
-  +'<div style="text-align:center;padding:10px 10px 6px"><b style="font-size:14px;color:#111827">'+nm+'</b><div style="font-size:11px;color:#6b7280;margin-top:3px">Чат тек сізде өшеді, қарсы жақта сақталады</div></div>'
-  +'<button type="button" id="ch-del" style="'+bs+'color:#dc2626;border-top:1px solid #f3f4f6">Чатты өшіру</button>'
-  +'<button type="button" id="ch-x" style="'+bs+'color:#6b7280;border-top:1px solid #f3f4f6">Болдырмау</button></div>';
+ m.innerHTML='<div style="background:transparent;border-radius:18px;width:100%;max-width:360px;padding:8px;box-shadow:none;text-shadow:0 1px 6px rgba(0,0,0,.6)">'
+  +'<div style="text-align:center;padding:10px 10px 6px"><b style="font-size:14px;color:#fff">'+nm+'</b><div style="font-size:11px;color:rgba(255,255,255,.8);margin-top:3px">Чат тек сізде өшеді, қарсы жақта сақталады</div></div>'
+  +'<button type="button" id="ch-del" style="'+bs+'background:transparent;color:#ff6b6b;border-top:1px solid rgba(255,255,255,.3)">Чатты өшіру</button>'
+  +'<button type="button" id="ch-x" style="'+bs+'background:transparent;color:#fff;border-top:1px solid rgba(255,255,255,.3)">Болдырмау</button></div>';
  document.body.appendChild(m);
  m.addEventListener('click',e=>{if(e.target===m&&Date.now()-menuAt>400)closeMsgMenu();});
  $('ch-del').addEventListener('click',()=>{closeMsgMenu();hideChat(o);});
