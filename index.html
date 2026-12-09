@@ -1096,7 +1096,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
 <div id="inbox-topbar" class="flex items-center gap-3 mb-2"><button type="button" onclick="switchTab('home')" aria-label="Артқа" class="kgi-back"><i class="fa-solid fa-arrow-left"></i></button><h2 class="kgi-title"><span id="kgi-title-t">Хабарламалар</span></h2></div>
 <div id="inbox-list" class="bg-white rounded-2xl border shadow-sm overflow-hidden"></div></div></div>
 <div id="tab-dm" class="tab-content hidden"><div class="max-w-2xl mx-auto" style="padding-bottom:110px">
-<div id="dm-topbar" class="flex items-center gap-2 mb-2 px-2 py-2 rounded-2xl shadow" style="background:#f97316;color:#fff"><button type="button" onclick="switchTab('inbox')" aria-label="Артқа" class="w-9 h-9 rounded-full shrink-0" style="background:rgba(255,255,255,.18)"><i class="fa-solid fa-arrow-left"></i></button><div class="dm-hwrap"><span id="dm-cap">Хабарламалар</span><div id="dm-head" class="flex items-center gap-2 min-w-0 flex-1"></div></div></div>
+<div id="dm-topbar" class="flex items-center gap-2 mb-2 px-2 py-2 rounded-2xl shadow" style="background:#f97316;color:#fff"><button type="button" onclick="switchTab('inbox')" aria-label="Артқа" class="w-9 h-9 rounded-full shrink-0" style="background:rgba(255,255,255,.18)"><i class="fa-solid fa-arrow-left"></i></button><div class="dm-hwrap"><div id="dm-head" class="flex items-center gap-2 min-w-0 flex-1"></div></div></div>
 <div id="dm-prod"></div>
 <div id="dm-list" class="space-y-1.5 rounded-2xl p-2.5 min-h-[55vh]" style="background:transparent"></div></div>
 <div id="dm-composer" class="fixed left-0 right-0 z-30 border-t p-2" style="bottom:64px;background:#fffbeb"><div id="dm-preview" class="max-w-2xl mx-auto"></div><div class="max-w-2xl mx-auto flex items-end gap-2"><button type="button" onclick="document.getElementById('dm-file').click()" aria-label="Фото" class="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style="background:#fde68a;color:#f97316"><i class="fa-solid fa-image"></i></button><input type="file" id="dm-file" accept="image/*" class="hidden" onchange="dmPickPhoto(event)">
@@ -3180,26 +3180,43 @@ function hideChat(o){
  const set=new Set(ids);dms=dms.filter(x=>!set.has(String(x.id)));
  if(typeof dmWith!=='undefined'&&dmWith===o&&!$('tab-dm').classList.contains('hidden')){try{switchTab('inbox');}catch(e){}}
  renderInbox();dmBadge();}
-function openChatMenu(o){closeMsgMenu();menuAt=Date.now();
+function openChatMenu(o,row){closeMsgMenu();menuAt=Date.now();
  const u=userById(o),nm=esc((u&&u.name)||'?');
- const bs='display:block;width:100%;text-align:center;padding:14px 10px;font-weight:700;font-size:14px;border-radius:12px;';
- const m=document.createElement('div');m.id='dm-menu';m.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px';
- m.innerHTML='<div style="background:transparent;border-radius:18px;width:100%;max-width:360px;padding:8px;box-shadow:none;text-shadow:0 1px 6px rgba(0,0,0,.6)">'
-  +'<div style="text-align:center;padding:10px 10px 6px"><b style="font-size:14px;color:#fff">'+nm+'</b><div style="font-size:11px;color:rgba(255,255,255,.8);margin-top:3px">Чат тек сізде өшеді, қарсы жақта сақталады</div></div>'
-  +'<button type="button" id="ch-del" style="'+bs+'background:transparent;color:#ff6b6b;border-top:1px solid rgba(255,255,255,.3)">Чатты өшіру</button>'
-  +'<button type="button" id="ch-x" style="'+bs+'background:transparent;color:#fff;border-top:1px solid rgba(255,255,255,.3)">Болдырмау</button></div>';
- document.body.appendChild(m);
- m.addEventListener('click',e=>{if(e.target===m&&Date.now()-menuAt>400)closeMsgMenu();});
+ if(!document.getElementById('kg-cm-css')){const st=document.createElement('style');st.id='kg-cm-css';
+  st.textContent='#dm-menu{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}'
+  +'#dm-menu .cm-row{position:absolute;display:flex;align-items:center;gap:14px;padding:14px 12px;box-sizing:border-box;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);box-shadow:0 8px 30px rgba(0,0,0,.35);margin:0;cursor:default}'
+  +'#dm-menu .cm-row *{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.5)}'
+  +'#dm-menu .cm-row>:first-child{width:56px;height:56px;flex:none}#dm-menu .cm-row>:first-child img{width:100%;height:100%;object-fit:cover}'
+  +'#dm-menu .cm-row b{font-size:17px;font-weight:700}#dm-menu .cm-row .ml-auto{font-size:12px}#dm-menu .cm-row span.text-xs{font-size:14px}'
+  +'#dm-menu .cm-box{position:absolute;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.4);overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.35);text-shadow:0 1px 5px rgba(0,0,0,.6)}'
+  +'#dm-menu .cm-box button{display:block;width:100%;text-align:center;padding:14px 10px;font-weight:800;font-size:15px;background:transparent}'
+  +'#dm-menu .cm-box button+button{border-top:1px solid rgba(255,255,255,.3)}';
+  document.head.appendChild(st);}
+ const m=document.createElement('div');m.id='dm-menu';
+ let rc=null;try{rc=row&&row.getBoundingClientRect();}catch(e){}
+ if(rc){const c=row.cloneNode(true);c.removeAttribute('onclick');c.className='cm-row';c.removeAttribute('style');
+  c.style.left=rc.left+'px';c.style.top=rc.top+'px';c.style.width=rc.width+'px';m.appendChild(c);}
+ const b=document.createElement('div');b.className='cm-box';
+ b.innerHTML='<div style="text-align:center;padding:10px 10px 6px"><b style="font-size:14px;color:#fff">'+nm+'</b><div style="font-size:11px;color:rgba(255,255,255,.85);margin-top:3px">Чат тек сізде өшеді, қарсы жақта сақталады</div></div>'
+  +'<button type="button" id="ch-del" style="color:#ff6b6b;border-top:1px solid rgba(255,255,255,.3)">Чатты өшіру</button>'
+  +'<button type="button" id="ch-x" style="color:#fff">Болдырмау</button>';
+ m.appendChild(b);document.body.appendChild(m);
+ const vw=window.innerWidth,vh=window.innerHeight,bw=Math.min(rc?Math.max(rc.width,260):320,vw-24,340),bh=b.offsetHeight;
+ let left=rc?rc.left+(rc.width-bw)/2:(vw-bw)/2;left=Math.max(12,Math.min(left,vw-bw-12));
+ let top=rc?rc.bottom+8:(vh-bh)/2;
+ if(rc&&top+bh>vh-12){top=rc.top-bh-8;if(top<12){top=Math.max(12,vh-bh-12);}}
+ b.style.width=bw+'px';b.style.left=left+'px';b.style.top=top+'px';
+ m.addEventListener('click',e=>{if((e.target===m)&&Date.now()-menuAt>400)closeMsgMenu();});
  $('ch-del').addEventListener('click',()=>{closeMsgMenu();hideChat(o);});
  $('ch-x').addEventListener('click',closeMsgMenu);
- if(typeof currentLang!=='undefined'&&currentLang!=='kk'&&typeof trTree==='function')trTree(m);}
+ if(typeof currentLang!=='undefined'&&currentLang!=='kk'&&typeof trTree==='function')trTree(b);}
 (function(){const Lst=$('inbox-list');if(!Lst)return;let tm=null,sx=0,sy=0,el=null,fired=0;
  const st=document.createElement('style');st.textContent='#inbox-list>div{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}';document.head.appendChild(st);
  const idOf=r=>{const m=(r.getAttribute('onclick')||'').match(/openDM\('([^']*)'\)/);return m?m[1]:'';};
  const clear=()=>{if(tm){clearTimeout(tm);tm=null;}if(el){el.style.transition='transform .15s';el.style.transform='';el=null;}};
  Lst.addEventListener('pointerdown',e=>{const r=e.target.closest('#inbox-list>div');if(!r||!Lst.contains(r))return;if(e.pointerType==='mouse'&&e.button!==0)return;
   const o=idOf(r);if(!o)return;clear();sx=e.clientX;sy=e.clientY;el=r;r.style.transition='transform .4s linear';r.style.transform='scale(.97)';
-  tm=setTimeout(()=>{tm=null;r.style.transition='transform .15s';r.style.transform='';el=null;fired=Date.now();try{if(navigator.vibrate)navigator.vibrate(15);}catch(_){}openChatMenu(o);},450);});
+  tm=setTimeout(()=>{tm=null;r.style.transition='transform .15s';r.style.transform='';el=null;fired=Date.now();try{if(navigator.vibrate)navigator.vibrate(15);}catch(_){}openChatMenu(o,r);},450);});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>Lst.addEventListener(t,clear));
  Lst.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))clear();});
  Lst.addEventListener('contextmenu',e=>{if(e.target.closest('#inbox-list>div'))e.preventDefault();});
@@ -3590,7 +3607,7 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
  const supportName=()=>T('Қолдау қызметі','Служба поддержки','Support');
  const supportRole=()=>T('Ресми','Официально','Official');
  /* қолдау қызметінің тұрақты авасы */
- const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fde68a'/><stop offset='1' stop-color='#f97316'/></linearGradient></defs><circle cx='50' cy='50' r='50' fill='#0b1220'/><circle cx='50' cy='50' r='46' fill='none' stroke='url(#g)' stroke-width='3'/><path d='M27 56V50a23 23 0 0 1 46 0v6' fill='none' stroke='url(#g)' stroke-width='6' stroke-linecap='round'/><rect x='20' y='53' width='13' height='22' rx='6' fill='url(#g)'/><rect x='67' y='53' width='13' height='22' rx='6' fill='url(#g)'/><path d='M74 72q0 12-17 12' fill='none' stroke='url(#g)' stroke-width='4' stroke-linecap='round'/><circle cx='53' cy='84' r='4.5' fill='url(#g)'/></svg>";
+ const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ffffff'/><stop offset='1' stop-color='#e5e7eb'/></linearGradient></defs><circle cx='50' cy='50' r='50' fill='#0b1220'/><circle cx='50' cy='50' r='46' fill='none' stroke='url(#g)' stroke-width='3'/><path d='M27 56V50a23 23 0 0 1 46 0v6' fill='none' stroke='url(#g)' stroke-width='6' stroke-linecap='round'/><rect x='20' y='53' width='13' height='22' rx='6' fill='url(#g)'/><rect x='67' y='53' width='13' height='22' rx='6' fill='url(#g)'/><path d='M74 72q0 12-17 12' fill='none' stroke='url(#g)' stroke-width='4' stroke-linecap='round'/><circle cx='53' cy='84' r='4.5' fill='url(#g)'/></svg>";
  const SUPPORT_AVATAR='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
  window.supportUser=()=>({name:supportName(),role:supportRole(),avatar:SUPPORT_AVATAR,support:true});
 
@@ -8776,7 +8793,7 @@ try{var car=$('kg-bn-carousel');if(car&&'IntersectionObserver' in window){new In
 #kg-sc .ls{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f3f4f6}
 #kg-sc .m{max-width:82%;padding:8px 12px;border-radius:16px;font-size:13px;word-break:break-word;white-space:pre-wrap;line-height:1.35}
 #kg-sc .m.o{align-self:flex-start;background:#fff;border:1px solid #e5e7eb;color:#111827;border-bottom-left-radius:4px}
-#kg-sc .m.me{align-self:flex-end;background:#000;color:#fff;border-bottom-right-radius:4px}
+#kg-sc .m.me{align-self:flex-end;background:#fff;color:#111827;border:1px solid #d1d5db;border-bottom-right-radius:4px}
 #kg-sc .m small{display:block;font-size:10px;opacity:.65;margin-top:3px;white-space:normal}
 #kg-sc .m img{max-width:100%;max-height:200px;border-radius:10px;display:block;margin-top:4px}
 #kg-sc .m audio{max-width:100%;height:34px}
@@ -8786,7 +8803,7 @@ try{var car=$('kg-bn-carousel');if(car&&'IntersectionObserver' in window){new In
 #kg-sc .ft textarea{flex:1;resize:none;border:1px solid #d1d5db;border-radius:14px;padding:9px 12px;font:inherit;font-size:13px;outline:0;max-height:90px;background:#fff;color:#111827}
 #kg-sc .ft textarea:focus{border-color:#000}
 #kg-sc .ft button{width:42px;height:42px;border-radius:50%;border:0;background:#000;color:#fff;cursor:pointer;font-size:15px;flex:none}
-body.dark #kg-sc{background:#111827}body.dark #kg-sc .hd{border-bottom:1px solid #374151}body.dark #kg-sc .m.me{background:#000;border:1px solid #374151}body.dark #kg-sc .ft button{border:1px solid #374151}body.dark #kg-sc .box{background:#111827}body.dark #kg-sc .ls{background:#0b1220}
+body.dark #kg-sc{background:#111827}body.dark #kg-sc .hd{border-bottom:1px solid #374151}body.dark #kg-sc .m.me{background:#fff;color:#111827;border:1px solid #374151}body.dark #kg-sc .ft button{border:1px solid #374151}body.dark #kg-sc .box{background:#111827}body.dark #kg-sc .ls{background:#0b1220}
 body.dark #kg-sc .m.o{background:#1f2937;border-color:#374151;color:#f3f4f6}
 body.dark #kg-sc .ft{background:#111827;border-color:#1f2937}body.dark #kg-sc .ft textarea{background:#1f2937;border-color:#374151;color:#f3f4f6}
 </style>
