@@ -1076,7 +1076,6 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
                 <p class="text-amber-200 text-xs mb-3" id="lbl-banner-desc">Шетелге бұзылмай жететін табиғи құрт, бал, ұлттық киім және қолөнер бұйымдары</p>
             </div></div><div class="kg-bn-slide"><div id="kg-ref-banner" class="kg-ref"><div class="kg-ref-fx"><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div><div class="kg-ref-txt"><span class="kg-ref-tag" data-kk="Шақыру акциясы">Шақыру акциясы</span><h2 class="kg-ref-t" data-kk="10 адам шақырыңыз!">10 адам шақырыңыз!</h2><p class="kg-ref-s" data-kk="Осы сайтқа 10 адам тартсаңыз — жеңілдік сізге">Осы сайтқа 10 адам тартсаңыз — жеңілдік сізге</p><button type="button" id="kg-ref-send" class="kg-ref-send"><i class="fa-solid fa-paper-plane"></i><span data-kk="Жіберу">Жіберу</span></button></div><div class="kg-ref-badge"><b>35%</b><small data-kk="ЖЕҢІЛДІК">ЖЕҢІЛДІК</small></div></div></div></div><div id="kg-bn-dots"><button type="button" class="on" aria-label="1"></button><button type="button" aria-label="2"></button></div></div>
 
-            <section id="kg-recent" class="kg-rv hidden" aria-label="Recently viewed"><div class="kg-rv-h"><h2 id="kg-rv-t"></h2></div><div id="kg-rv-track" class="kg-rv-track"></div></section>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5" id="products-grid"></div>
         </div>
 
@@ -8557,42 +8556,6 @@ body.dark #kg-bn-dots button{background:#374151}body.dark #kg-bn-dots button.on{
 @media (min-width:768px){.kg-ref{padding:28px 40px;min-height:160px}.kg-ref-t{font-size:30px}.kg-ref-s{font-size:14px}.kg-ref-badge{width:120px;height:120px}.kg-ref-badge b{font-size:40px}.kg-ref-badge small{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.kg-ref-fx span{animation:none}}
 
-/* ===== Баннерді кішірейту (сәл ықшам) ===== */
-#kg-bn-carousel{margin-bottom:12px!important}
-#main-banner-box{padding:.9rem 1.1rem!important;border-radius:14px!important}
-#main-banner-box[data-holiday]{min-height:98px!important}
-#lbl-banner-title{font-size:1.1rem!important}
-#lbl-banner-desc{font-size:.7rem!important;margin-bottom:.15rem!important}
-.kg-bn-t{font-size:16px!important;margin:5px 0 2px!important}
-.kg-bn-s{font-size:11px!important}
-.kg-bn-p{font-size:9px!important;padding:2px 10px!important}
-.kg-ref{padding:14px 16px!important;min-height:98px!important;border-radius:14px!important}
-.kg-ref-t{font-size:17px!important;margin:5px 0 2px!important}
-.kg-ref-s{font-size:11px!important}
-.kg-ref-tag{font-size:9px!important;padding:3px 10px!important}
-.kg-ref-badge{width:70px!important;height:70px!important}
-.kg-ref-badge b{font-size:23px!important}
-.kg-ref-badge small{font-size:8.5px!important}
-.kg-ref-send{margin-top:6px!important;font-size:11px!important;padding:5px 12px!important}
-@media (min-width:768px){
- #main-banner-box{padding:1.1rem 1.6rem!important}
- #main-banner-box[data-holiday]{min-height:120px!important}
- #lbl-banner-title{font-size:1.4rem!important}
- #lbl-banner-desc{font-size:.8rem!important}
- .kg-bn-t{font-size:21px!important}.kg-bn-s{font-size:12.5px!important}
- .kg-ref{padding:18px 30px!important;min-height:120px!important}
- .kg-ref-t{font-size:23px!important}.kg-ref-s{font-size:12.5px!important}
- .kg-ref-badge{width:88px!important;height:88px!important}
- .kg-ref-badge b{font-size:29px!important}.kg-ref-badge small{font-size:10px!important}
-}
-@media (min-width:1024px){
- #main-banner-box{padding:1.4rem 2rem!important}
- #main-banner-box[data-holiday]{min-height:140px!important}
- #lbl-banner-title{font-size:1.75rem!important}
- #lbl-banner-desc{font-size:.9rem!important}
- .kg-bn-t{font-size:25px!important}.kg-bn-s{font-size:13.5px!important}
-}
-
 /* ===== Карточкадағы фото жылжыту ===== */
 .kgc .kgc-multi{position:relative}
 .kgc-trk{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
@@ -8750,7 +8713,7 @@ if(typeof switchTab==='function'){var _sw=switchTab;switchTab=function(t){var r=
 /* ===== баннердегі бонусты жіберу ===== */
 function toast(t){var o=$('kg-toast2');if(o)o.remove();o=document.createElement('div');o.id='kg-toast2';o.textContent=t;document.body.appendChild(o);setTimeout(function(){if(o.parentNode)o.remove();},2200);}
 async function send(){
- var url=(window.kgRefUrl&&window.kgRefUrl())||String(location.href).split('#')[0];
+ var url=String(location.href).split('#')[0];
  var txt=T('Kazakh Global сайтына тіркел! Сайтқа 10 адам тартсаң — 35% жеңілдік аласың.','Присоединяйся к Kazakh Global! Приведи на сайт 10 человек — получи скидку 35%.','Join Kazakh Global! Bring 10 people to the site and get a 35% discount.');
  try{if(navigator.share){await navigator.share({title:'Kazakh Global',text:txt,url:url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  var all=txt+' '+url,ok=false;
@@ -8766,164 +8729,107 @@ if(typeof setLang==='function'){var _s=setLang;setLang=function(){var r=_s.apply
 try{var car=$('kg-bn-carousel');if(car&&'IntersectionObserver' in window){new IntersectionObserver(function(en){document.documentElement.classList.toggle('kg-off',!en[0].isIntersecting);},{threshold:0}).observe(car);}}catch(e){}
 })();</script>
 
-<style id="kg-rv-css">
-.kg-rv{margin:4px 0 26px;padding-bottom:22px;border-bottom:2px solid #e9ecf0}
-.kg-rv.hidden{display:none}
-.kg-rv-h{margin-bottom:10px}
-.kg-rv-h h2{font-size:20px;font-weight:900;color:#111827;letter-spacing:-.01em;line-height:1.2}
-.kg-rv-track{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding:2px 0 6px;cursor:grab}
-.kg-rv-track::-webkit-scrollbar{display:none}
-.kg-rv-track.drag{scroll-snap-type:none;cursor:grabbing;user-select:none}
-.kg-rv-c{flex:0 0 calc((100% - 12px)/2.35);min-width:128px;max-width:200px;scroll-snap-align:start;background:transparent;cursor:pointer}
-.kg-rv-im{border:1px solid #ececec;border-radius:16px;overflow:hidden;background:#fff}
-.kg-rv-im img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
-.kg-rv-p{font-size:18px;font-weight:900;color:#111827;margin-top:8px;line-height:1.15;white-space:nowrap}
-.kg-rv-n{font-size:13px;font-weight:500;color:#1f2937;margin-top:4px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kg-rv-r{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:13px;color:#6b7280}
-.kg-rv-r b{color:#111827;font-weight:800}
-.kg-rv-r i{color:#f97316;font-size:12px}
-@media (min-width:768px){.kg-rv-c{flex-basis:170px}.kg-rv-h h2{font-size:22px}}
-@media (min-width:1024px){.kg-rv-c{flex-basis:185px}}
-body.dark .kg-rv{border-bottom-color:var(--d-line)}
-body.dark .kg-rv-h h2,body.dark .kg-rv-p,body.dark .kg-rv-r b{color:var(--d-ink)}
-body.dark .kg-rv-n{color:var(--d-ink)}body.dark .kg-rv-r{color:var(--d-mut)}
-body.dark .kg-rv-im{background:var(--d-card);border-color:var(--d-line)}
+<style id="kg-supchat-css">
+#kg-sc{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.5)}
+#kg-sc.on{display:flex}
+#kg-sc .box{background:#fff;width:100%;max-width:440px;height:min(600px,88vh);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#kg-sc .hd{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(180deg,#fb923c,#f97316);color:#fff}
+#kg-sc .hd img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#000;flex:none}
+#kg-sc .hd b{display:block;font-size:14px;line-height:1.2}#kg-sc .hd small{font-size:11px;opacity:.9}
+#kg-sc .x{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:18px;cursor:pointer}
+#kg-sc .ls{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f3f4f6}
+#kg-sc .m{max-width:82%;padding:8px 12px;border-radius:16px;font-size:13px;word-break:break-word;white-space:pre-wrap;line-height:1.35}
+#kg-sc .m.o{align-self:flex-start;background:#fff;border:1px solid #e5e7eb;color:#111827;border-bottom-left-radius:4px}
+#kg-sc .m.me{align-self:flex-end;background:#f97316;color:#fff;border-bottom-right-radius:4px}
+#kg-sc .m small{display:block;font-size:10px;opacity:.65;margin-top:3px;white-space:normal}
+#kg-sc .m img{max-width:100%;max-height:200px;border-radius:10px;display:block;margin-top:4px}
+#kg-sc .m audio{max-width:100%;height:34px}
+#kg-sc .m.del{opacity:.6;font-style:italic}
+#kg-sc .em{margin:auto;text-align:center;color:#6b7280;font-size:12px;padding:20px}
+#kg-sc .ft{display:flex;gap:8px;padding:10px;border-top:1px solid #e5e7eb;background:#fff;align-items:flex-end}
+#kg-sc .ft textarea{flex:1;resize:none;border:1px solid #d1d5db;border-radius:14px;padding:9px 12px;font:inherit;font-size:13px;outline:0;max-height:90px;background:#fff;color:#111827}
+#kg-sc .ft textarea:focus{border-color:#f97316}
+#kg-sc .ft button{width:42px;height:42px;border-radius:50%;border:0;background:#f97316;color:#fff;cursor:pointer;font-size:15px;flex:none}
+body.dark #kg-sc .box{background:#111827}body.dark #kg-sc .ls{background:#0b1220}
+body.dark #kg-sc .m.o{background:#1f2937;border-color:#374151;color:#f3f4f6}
+body.dark #kg-sc .ft{background:#111827;border-color:#1f2937}body.dark #kg-sc .ft textarea{background:#1f2937;border-color:#374151;color:#f3f4f6}
 </style>
-<script>
-/* ===== Жақында қарағандарыңыз: кіріп шыққан өнімдер (ең көбі 10) ===== */
+<script id="kg-supchat-js">
+/* Қолдау қызметіне жазу: чат ашылған жерде (модал) қалады, «Хабарламалар» бетіне өтпейді */
 (function(){
- var KEY='kg_recent_viewed',MAX=10,sig='';
- function $(i){return document.getElementById(i);}
- function LG(){try{return currentLang;}catch(e){return 'kk';}}
- function T(k,r,e){var l=LG();return l==='ru'?r:l==='en'?e:k;}
+ var DEL='\ud83d\udeab'+'deleted|',VOI='\ud83c\udfa4'+'voice|';
+ var el,ls,ta,isOpen=false,poll=null,chan=null,sending=false,lastSend=0,seen='';
+ function SU(){return window.SUPPORT_UID||'';}
+ function me(){try{return (currentUser&&(currentUser.authId||currentUser.salt))||'';}catch(e){return '';}}
+ function tt(a,b,c){var l='kk';try{l=(typeof currentLang!=='undefined'&&currentLang)||'kk';}catch(e){}return l==='ru'?b:l==='en'?c:a;}
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
- function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
- function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){}}
- function nm(p){var l=LG();return (l==='ru'&&p.name_ru)||(l==='en'&&p.name_en)||p.name_kk||p.name_ru||p.name_en||'';}
- function price(p){try{return fmt(p.priceUSD);}catch(e){return '$'+p.priceUSD;}}
- function list(){
-  var all;try{all=products;}catch(e){all=[];}
-  var out=[];load().forEach(function(id){
-   var p=all.filter(function(x){return String(x.id)===String(id);})[0];
-   if(p)out.push(p);
-  });
-  return out;
+ function sup(){try{return window.supportUser?window.supportUser():{};}catch(e){return {};}}
+ function build(){
+  if(el)return;
+  el=document.createElement('div');el.id='kg-sc';
+  el.innerHTML='<div class="box" role="dialog" aria-modal="true"><div class="hd"><img id="kg-sc-av" alt=""><div><b id="kg-sc-nm"></b><small id="kg-sc-rl"></small></div><button type="button" class="x" id="kg-sc-x" aria-label="Close">✕</button></div><div class="ls" id="kg-sc-ls"></div><div class="ft"><textarea id="kg-sc-ta" rows="1" maxlength="500"></textarea><button type="button" id="kg-sc-send" aria-label="Send">➤</button></div></div>';
+  document.body.appendChild(el);
+  ls=el.querySelector('#kg-sc-ls');ta=el.querySelector('#kg-sc-ta');
+  el.addEventListener('click',function(e){if(e.target===el)close();});
+  el.querySelector('#kg-sc-x').addEventListener('click',close);
+  el.querySelector('#kg-sc-send').addEventListener('click',send);
+  ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)close();});
  }
- function render(force){
-  var box=$('kg-recent'),tr=$('kg-rv-track');if(!box||!tr)return;
-  var arr=list();
-  var s=LG()+'|'+(typeof currency!=='undefined'?currency:'')+'|'+arr.map(function(p){return p.id+':'+p.priceUSD+':'+nm(p)+':'+(p.img||'');}).join(',');
-  if(!force&&s===sig)return;sig=s;
-  if(!arr.length){box.classList.add('hidden');tr.innerHTML='';return;}
-  $('kg-rv-t').textContent=T('Жақында қарағаныңыз','Недавно просмотренные','Recently viewed');
-  tr.innerHTML=arr.map(function(p){
-   var rt=0,n=0;try{rt=avgRate(p);n=(p.reviews||[]).length;}catch(e){}
-   return '<div class="kg-rv-c" data-id="'+esc(p.id)+'"><div class="kg-rv-im"><img src="'+esc(p.img||'')+'" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.style.visibility=\'hidden\'"></div>'+
-    '<div class="kg-rv-p">'+esc(price(p))+'</div><div class="kg-rv-n">'+esc(nm(p))+'</div>'+
-    '<div class="kg-rv-r"><b>'+(rt?Number(rt).toFixed(1):'–')+'</b><i class="fa-solid fa-star"></i><span>('+n+')</span></div></div>';
-  }).join('');
-  tr.scrollLeft=0;
-  box.classList.remove('hidden');
+ function head(){
+  var u=sup();el.querySelector('#kg-sc-nm').textContent=u.name||tt('Қолдау қызметі','Служба поддержки','Support');
+  el.querySelector('#kg-sc-rl').textContent=u.role||tt('Ресми','Официально','Official');
+  var im=el.querySelector('#kg-sc-av');if(u.avatar)im.src=u.avatar;else im.style.display='none';
+  ta.placeholder=tt('Хабарлама жазыңыз…','Напишите сообщение…','Write a message…');
  }
- function record(p){
-  if(!p||p.id==null)return;
-  var a=load().filter(function(x){return String(x)!==String(p.id);});
-  a.unshift(p.id);          /* ең жаңасы — басында */
-  if(a.length>MAX)a=a.slice(0,MAX); /* 10-нан асса ең ескілері жойылады */
-  save(a);
-  try{render();}catch(e){}
+ function fmt(t){try{return new Date(t).toLocaleString([], {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+ function body(m){
+  var b=String(m.body||'');
+  if(b.indexOf(DEL)===0)return '<div class="m '+(m.sender_id===me()?'me':'o')+' del">'+esc(tt('Хабарлама өшірілді','Сообщение удалено','Message deleted'))+'</div>';
+  var h='';
+  if(b.indexOf(VOI)===0){var r=b.slice(VOI.length),i=r.indexOf('|'),u=r.slice(i+1).trim();if(i>=0&&/^https:\/\//.test(u))h='<audio controls preload="none" src="'+esc(u)+'"></audio>';}
+  else h=esc(b.replace(/^🛒order\|\d+\|/,''));
+  if(m.image_url&&/^(https:|data:image)/.test(m.image_url))h+='<img src="'+esc(m.image_url)+'" alt="">';
+  return '<div class="m '+(m.sender_id===me()?'me':'o')+'">'+h+'<small>'+esc(fmt(m.created_at))+'</small></div>';
  }
- /* өнімге кіргенде жазып алу */
- try{
-  var _o=openProductDetail;
-  openProductDetail=window.openProductDetail=function(){
-   var r=_o.apply(this,arguments);
-   try{record(currentSelectedProduct);}catch(e){console.error('recent',e);}
-   return r;
-  };
- }catch(e){console.error(e);}
- /* басу + тышқышпен сүйреп жылжыту */
- var tr=$('kg-rv-track');
- if(tr){
-  var dn=false,sx=0,sl=0,moved=false;
-  tr.addEventListener('mousedown',function(e){if(e.button!==0)return;dn=true;moved=false;sx=e.pageX;sl=tr.scrollLeft;});
-  window.addEventListener('mousemove',function(e){
-   if(!dn)return;var dx=e.pageX-sx;
-   if(Math.abs(dx)>4){moved=true;tr.classList.add('drag');}
-   if(moved)tr.scrollLeft=sl-dx;
-  });
-  window.addEventListener('mouseup',function(){dn=false;tr.classList.remove('drag');});
-  tr.addEventListener('click',function(e){
-   if(moved){moved=false;e.preventDefault();e.stopPropagation();return;}
-   var c=e.target.closest&&e.target.closest('.kg-rv-c');if(!c)return;
-   var id=c.getAttribute('data-id'),p=list().filter(function(x){return String(x.id)===id;})[0];
-   if(p)openProductDetail(p.id);
-  },true);
+ async function load(){
+  var u=me(),s=SU();if(!u||!s||!window.sb||!isOpen)return;
+  var r=await window.sb.from('direct_messages').select('id,sender_id,recipient_id,body,created_at,image_url,read_at')
+   .or('and(sender_id.eq.'+u+',recipient_id.eq.'+s+'),and(sender_id.eq.'+s+',recipient_id.eq.'+u+')').order('created_at',{ascending:false}).limit(200);
+  if(r.error){ls.innerHTML='<div class="em">'+esc(r.error.message)+'</div>';return;}
+  var a=(r.data||[]).reverse(),sig=a.map(function(m){return m.id+(String(m.body).indexOf(DEL)===0?'d':'');}).join(',');
+  if(sig!==seen){
+   seen=sig;var near=ls.scrollHeight-ls.scrollTop-ls.clientHeight<80;
+   ls.innerHTML=a.length?a.map(body).join(''):'<div class="em">'+esc(tt('Хабарлама жазыңыз — қолдау қызметі жауап береді','Напишите сообщение — служба поддержки ответит','Write a message — support will reply'))+'</div>';
+   if(near||!ls.dataset.init){ls.scrollTop=ls.scrollHeight;ls.dataset.init='1';}
+  }
+  if(a.some(function(m){return m.sender_id===s&&m.recipient_id===u&&!m.read_at;})){try{window.sb.rpc('mark_dm_read',{other:s}).then(function(){});}catch(e){}}
  }
- /* өнімдер жүктелгенде / тіл мен валюта ауысқанда жаңарту */
- try{var _p=window.__onProducts;window.__onProducts=function(){try{if(_p)_p.apply(this,arguments);}finally{try{render();}catch(e){}}};}catch(e){}
- try{var _r=renderProducts;renderProducts=window.renderProducts=function(){var r=_r.apply(this,arguments);try{render();}catch(e){}return r;};}catch(e){}
- try{if(typeof setLang==='function'){var _s=setLang;setLang=window.setLang=function(){var r=_s.apply(this,arguments);try{render();}catch(e){}return r;};}}catch(e){}
- render();setTimeout(render,600);setTimeout(render,2500);
+ async function send(){
+  var v=ta.value.trim();if(!v||sending||Date.now()-lastSend<800)return;
+  sending=true;lastSend=Date.now();ta.value='';
+  try{
+   var r=await window.sb.from('direct_messages').insert({sender_id:me(),recipient_id:SU(),body:v.slice(0,500)});
+   if(r.error)throw r.error;
+  }catch(e){ta.value=v;alert(tt('Жіберілмеді: ','Не отправлено: ','Not sent: ')+(e.message||e));}
+  sending=false;load();
+ }
+ function open(){
+  if(!me()){alert(tt('Қолдау қызметіне жазу үшін алдымен жүйеге кіріңіз','Чтобы написать в поддержку, сначала войдите','Please log in to write to support'));return;}
+  build();head();isOpen=true;seen='';ls.dataset.init='';el.classList.add('on');
+  load();clearInterval(poll);poll=setInterval(function(){if(!document.hidden)load();},6000);
+  if(!chan&&window.sb&&window.sb.channel){try{chan=window.sb.channel('kg-supchat').on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},function(){if(isOpen)load();}).subscribe();}catch(e){}}
+  setTimeout(function(){try{ta.focus();}catch(e){}},50);
+ }
+ function close(){isOpen=false;clearInterval(poll);poll=null;if(el)el.classList.remove('on');}
+ window.kgOpenSupportChat=open;
+ var _od=window.openDM;
+ window.openDM=function(id){
+  if(SU()&&id===SU()&&me()&&me()!==SU()){open();return;}
+  return _od&&_od.apply(this,arguments);
+ };
 })();
 </script>
 
-<style id="kg-refp-css">
-.kg-ref-prog{display:inline-block;vertical-align:middle;margin:6px 0 0 8px;font-size:11px;font-weight:800;color:#fde68a;text-shadow:0 1px 3px rgba(0,0,0,.35)}
-.kg-ref-prog:empty{display:none}
-#kg-refp-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:10080;background:rgba(17,24,39,.94);color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:99px;max-width:90vw;text-align:center}
-</style>
-<script id="kg-refp-js">
-/* ===== Шақыру акциясы: нақты есептеу (ref сілтеме → тіркелу → 10/10) ===== */
-(function(){
- var NEED=10,LSK='kg_ref',uid=null,busy=false;
- function $(i){return document.getElementById(i);}
- function T(k,r,e){var l;try{l=currentLang;}catch(x){l='kk';}return l==='ru'?r:l==='en'?e:k;}
- function toast(t){var o=$('kg-refp-toast');if(o)o.remove();o=document.createElement('div');o.id='kg-refp-toast';o.textContent=t;document.body.appendChild(o);setTimeout(function(){if(o.parentNode)o.remove();},2600);}
- /* 1) ?ref=... сілтемесінен кодты есте сақтау */
- try{var m=/[?&]ref=([0-9a-f-]{36})/i.exec(location.search);if(m)localStorage.setItem(LSK,m[1].toLowerCase());}catch(e){}
- /* 2) жеке шақыру сілтемесі */
- window.kgRefUrl=function(){
-  if(!uid){toast(T('Жеке сілтеме алу үшін жүйеге кіріңіз','Войдите, чтобы получить личную ссылку','Sign in to get your personal link'));return null;}
-  return location.origin+location.pathname+'?ref='+uid;
- };
- /* 3) жаңа тіркелген адам шақырушыға есептеледі */
- async function credit(user){
-  var inv=null;try{inv=localStorage.getItem(LSK);}catch(e){}
-  if(!inv||!user)return;
-  var done=function(){try{localStorage.removeItem(LSK);}catch(e){}};
-  if(inv===user.id){done();return;}                               /* өзін-өзі шақыра алмайды */
-  var age=Date.now()-new Date(user.created_at||0).getTime();
-  if(!(age>=0&&age<3*24*3600*1000)){done();return;}               /* тек жаңа тіркелгендер */
-  var r=await window.sb.from('site_content').insert({key:'ref:'+inv+':'+user.id,value:{inviter:inv,invitee:user.id,t:Date.now()},updated_at:new Date().toISOString()});
-  if(!r.error||r.error.code==='23505')done();else console.warn('ref credit',r.error);
- }
- /* 4) баннердегі прогресс */
- async function paint(){
-  var btn=$('kg-ref-send');if(!btn)return;
-  var el=$('kg-ref-prog');if(!el){el=document.createElement('span');el.id='kg-ref-prog';el.className='kg-ref-prog';btn.insertAdjacentElement('afterend',el);}
-  if(!uid){el.textContent='';return;}
-  try{
-   var r=await window.sb.from('site_content').select('key',{count:'exact',head:true}).like('key','ref:'+uid+':%');
-   if(r.error||r.count==null){el.textContent='';return;}
-   el.textContent=r.count>=NEED?T('🎉 35% жеңілдік ашылды!','🎉 Скидка 35% открыта!','🎉 35% discount unlocked!'):T('Шақырылды: ','Приглашено: ','Invited: ')+r.count+'/'+NEED;
-  }catch(e){el.textContent='';}
- }
- async function sync(user){
-  uid=user?user.id:null;
-  if(busy)return;busy=true;
-  try{if(user)await credit(user);}catch(e){console.warn(e);}
-  try{await paint();}catch(e){}
-  busy=false;
- }
- function init(){
-  if(!window.sb||!window.sb.auth){return setTimeout(init,500);}
-  window.sb.auth.getSession().then(function(r){sync(r&&r.data&&r.data.session&&r.data.session.user);});
-  window.sb.auth.onAuthStateChange(function(ev,ses){setTimeout(function(){sync(ses&&ses.user);},300);});
- }
- init();
- try{if(typeof setLang==='function'){var _s=setLang;setLang=window.setLang=function(){var r=_s.apply(this,arguments);try{paint();}catch(e){}return r;};}}catch(e){}
-})();
-</script>
 </body>
 </html>
