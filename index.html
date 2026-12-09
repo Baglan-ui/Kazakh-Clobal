@@ -178,7 +178,7 @@ header.sticky{padding-top:env(safe-area-inset-top,0px)}
 }
 /* --- ЧАТ: компьютерде екі панель (сол жақта чаттар, оң жақта ашық чат) --- */
 #chat-placeholder{display:none}
-#nav-btn-inbox{display:none}
+#nav-btn-inbox{display:flex}
 @media (min-width:1024px){
   #nav-btn-inbox{display:flex}
   body.chat-split main.max-w-6xl{max-width:none;margin:0;padding:0!important}
@@ -1039,6 +1039,13 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
     </div>
 
     <!-- HEADER -->
+<style id="kg-wa-hdr">
+#lbl-header-prof{display:none!important}
+#header-mini-nickname{font-size:15px}
+#hdr-cart-btn{position:relative;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff7ed;color:#f97316;font-size:18px;box-shadow:inset 0 0 0 1px #fed7aa;flex:none}
+#hdr-cart-btn #cart-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode #hdr-cart-btn{display:none!important}
+</style>
     <header class="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
             <div id="header-user-badge" class="flex items-center space-x-2 cursor-pointer" onclick="switchTab('profile')">
@@ -1049,7 +1056,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
                 </div>
             </div>
             <div class="flex items-center space-x-2">
-                <span id="dm-badge" class="hidden" style="display:none!important">0</span><button type="button" id="hdr-income-btn" onclick="switchTab('income')" aria-label="Табыс" class="hidden items-center gap-1.5 h-9 px-3 bg-orange-500 text-white rounded-full font-bold text-xs shadow-sm transition active:scale-95"><i class="fa-solid fa-wallet text-sm"></i><span id="hdr-income-lbl">Табыс</span></button></div>
+                <span id="dm-badge" class="hidden" style="display:none!important">0</span><button type="button" id="hdr-income-btn" onclick="switchTab('income')" aria-label="Табыс" class="hidden items-center gap-1.5 h-9 px-3 bg-orange-500 text-white rounded-full font-bold text-xs shadow-sm transition active:scale-95"><i class="fa-solid fa-wallet text-sm"></i><span id="hdr-income-lbl">Табыс</span></button><button type="button" id="hdr-cart-btn" onclick="switchTab('cart')" aria-label="Себет"><i class="fa-solid fa-cart-shopping"></i><span id="cart-badge" class="hidden">0</span></button></div>
         </div>
     </header>
 
@@ -1672,11 +1679,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
                 <i class="fa-solid fa-heart text-lg"></i>
                 <span class="text-[10px] font-semibold">Таңдаулы</span>
             </button>
-            <button onclick="switchTab('cart')" id="nav-btn-cart" class="nav-btn flex flex-col items-center text-gray-400 relative">
-                <i class="fa-solid fa-cart-shopping text-lg"></i>
-                <span id="cart-badge" class="absolute -top-1 right-2 bg-red-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
-                <span class="text-[10px] font-semibold">Себет</span>
-            </button>
+            <button onclick="switchTab('cart')" id="nav-btn-cart" class="nav-btn hidden flex-col items-center text-gray-400"><i class="fa-solid fa-cart-shopping text-lg"></i><span class="text-[10px] font-semibold">Себет</span></button>
             <button onclick="switchTab('seller')" id="nav-btn-seller" class="nav-btn hidden flex-col items-center text-gray-400"><i class="fa-solid fa-store text-lg"></i><span class="text-[10px] font-semibold">Сатушы</span></button>
             <button onclick="switchTab('profile')" id="nav-btn-prof" class="nav-btn flex flex-col items-center text-gray-400">
                 <i class="fa-solid fa-user text-lg"></i>
@@ -3087,7 +3090,7 @@ window.renderDM=function(sc){const l=$('dm-list'),u=userById(dmWith);if(!l||!u||
  const list=dms.filter(x=>(x.f===uid&&x.to===dmWith)||(x.f===dmWith&&x.to===uid));let last='';
  const av=id=>'<span class="shrink-0">'+avh(userById(id)||{name:'?'},'w-7 h-7')+'</span>';
  l.innerHTML=list.length?list.map(x=>{const d=dayLbl(x.t),sep=d!==last?(last=d,`<div class="text-center my-2"><span class="text-[10px] px-2.5 py-0.5 rounded-full shadow-sm" style="background:rgba(255,255,255,.85);color:#f97316">${esc(d)}</span></div>`):'';const mine=x.f===uid;
-  return sep+`<div class="flex items-end gap-1.5 ${mine?'justify-end':'justify-start'}">${mine?'':av(x.f)}<div data-mid="${esc(String(x.id))}" data-ord="${esc(x.ord||'')}" class="dm-msg ${mine?'dm-mine':'dm-theirs'} max-w-[72%] px-3 py-1.5 text-[13px] break-words rounded-2xl shadow-sm" style="${mine?'background:#f97316;color:#fff;border-bottom-right-radius:4px':'background:#fff;color:#1f2937;border:1px solid #fde68a;border-bottom-left-radius:4px'}">${x.im?'<img src="'+esc(x.im)+'" class="rounded-lg mb-1 max-h-60 w-full object-cover cursor-pointer" onclick="window.open(this.src)" alt="">':''}${x.d?'<i style="opacity:.75">🚫 Хабарлама өшірілді</i>':''}${x.v?voiceHTML(x.v,x.id):''}${x.x?nl(x.x):''}<div class="text-[9px] text-right mt-0.5" style="opacity:.7">${hm(x.t)}${mine?(x.rd?' ✓✓':' ✓'):''}</div></div>${mine?av(x.f):''}</div>`;}).join(''):'<p class="text-center text-xs py-10" style="color:#f97316">Хабарлама жазып, әңгіме бастаңыз</p>';
+  return sep+`<div class="flex items-end gap-1.5 ${mine?'justify-end':'justify-start'}">${(mine||x.v)?'':av(x.f)}<div data-mid="${esc(String(x.id))}" data-ord="${esc(x.ord||'')}" class="dm-msg ${mine?'dm-mine':'dm-theirs'}${x.v?' dm-voice':''} max-w-[72%] px-3 py-1.5 text-[13px] break-words rounded-2xl shadow-sm" style="${mine?'background:#f97316;color:#fff;border-bottom-right-radius:4px':'background:#fff;color:#1f2937;border:1px solid #fde68a;border-bottom-left-radius:4px'}">${x.im?'<img src="'+esc(x.im)+'" class="rounded-lg mb-1 max-h-60 w-full object-cover cursor-pointer" onclick="window.open(this.src)" alt="">':''}${x.d?'<i style="opacity:.75">🚫 Хабарлама өшірілді</i>':''}${x.v?voiceHTML(x.v,x.id,mine,avh(userById(x.f)||{name:'?'},'vp-avi')):''}${x.x?nl(x.x):''}<div class="text-[9px] text-right mt-0.5" style="opacity:.7">${hm(x.t)}${mine?(x.rd?' ✓✓':' ✓'):''}</div></div>${(mine&&!x.v)?av(x.f):''}</div>`;}).join(''):'<p class="text-center text-xs py-10" style="color:#f97316">Хабарлама жазып, әңгіме бастаңыз</p>';
  if(dms.some(x=>x.f===dmWith&&x.to===uid&&!x.rd)){dms.forEach(x=>{if(x.f===dmWith&&x.to===uid)x.rd=true;});sb.rpc('mark_dm_read',{other:dmWith}).then(()=>{});dmBadge();}
  if(sc)requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}));};
 window.openInbox=async function(){if(!currentUser||!uid)return;await loadDMs();switchTab('inbox');};
@@ -3115,28 +3118,41 @@ window.openSellerChatModal=function(){const p=currentSelectedProduct;if(!p)retur
 const VOICE_PREFIX='🎤voice|';
 function parseVoice(b){if(typeof b!=='string'||b.indexOf(VOICE_PREFIX)!==0)return null;const r=b.slice(VOICE_PREFIX.length),i=r.indexOf('|');if(i<0)return null;const sec=parseInt(r.slice(0,i),10)||0,u=r.slice(i+1).trim();return /^https:\/\//.test(u)?{s:sec,u:u}:null;}
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
-const VP_N=26;
-function vpBars(id){let h=0;const q=String(id);for(let i=0;i<q.length;i++)h=(h*31+q.charCodeAt(i))>>>0;let o='';for(let i=0;i<VP_N;i++){h=(h*1103515245+12345)>>>0;o+='<i style="height:'+(25+(h>>>16)%75)+'%;--i:'+i+'"></i>';}return o;}
-function voiceHTML(v,id){return '<div class="vp" data-vid="'+esc(String(id))+'"><button type="button" class="vp-btn" aria-label="Тыңдау"><span class="vp-ic"><i class="fa-solid fa-play" style="margin-left:2px"></i></span></button><div class="vp-wave">'+vpBars(id)+'</div><span class="vp-t">'+mmss(v.s)+'</span></div>';}
+const VP_N=34;
+function vpBars(id){let h=0;const q=String(id);for(let i=0;i<q.length;i++)h=(h*31+q.charCodeAt(i))>>>0;let o='';for(let i=0;i<VP_N;i++){h=(h*1103515245+12345)>>>0;o+='<i style="height:'+(18+(h>>>16)%82)+'%;--i:'+i+'"></i>';}return o;}
+function voiceHTML(v,id,mine,av){const side='<span class="vp-side"><span class="vp-av">'+(av||'')+'<i class="fa-solid fa-microphone vp-mic"></i></span><button type="button" class="vp-spd" aria-label="Жылдамдық">1×</button></span>';return '<div class="vp" data-vid="'+esc(String(id))+'">'+(mine?side:'')+'<button type="button" class="vp-btn" aria-label="Тыңдау"><span class="vp-ic"><i class="fa-solid fa-play"></i></span></button><div class="vp-mid"><div class="vp-wave"><b class="vp-knob"></b>'+vpBars(id)+'</div><span class="vp-t">'+mmss(v.s)+'</span></div>'+(mine?'':side)+'</div>';}
 const _dmStyle=document.createElement('style');
 _dmStyle.textContent='.dm-msg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#dm-list div.text-center>span{background:#f3f4f6!important;color:#6b7280!important}@keyframes recp{50%{opacity:.25}}.vp{display:flex;align-items:center;gap:8px;width:165px;max-width:100%}.vp-btn{width:30px;height:30px;border-radius:99px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.14);font-size:11px;color:inherit}.vp-wave{flex:1;height:26px;display:flex;align-items:center;gap:2px}.vp-wave i{flex:1;min-width:2px;border-radius:2px;background:currentColor;opacity:.4;transition:opacity .15s}.vp-wave i.on{opacity:1}.vp.playing .vp-wave i{animation:vpw .7s ease-in-out infinite;animation-delay:calc(var(--i)*45ms)}@keyframes vpw{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}.vp-t{font-size:10px;opacity:.75;flex:none;min-width:28px;text-align:right}';
 document.head.appendChild(_dmStyle);
 const _dmStyle2=document.createElement('style');
-_dmStyle2.textContent='.vp{display:flex;align-items:center;gap:10px;width:204px;max-width:100%;padding:2px 0}'
-+'.vp-btn{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:transform .15s,box-shadow .2s}'
-+'.vp-btn:active{transform:scale(.9)}'
-+'.dm-mine .vp-btn{background:#fff;color:#f97316;--pc:255,255,255}.dm-theirs .vp-btn{background:linear-gradient(135deg,#fb923c,#f97316);color:#fff;--pc:249,115,22}'
-+'.vp-wave{flex:1;height:30px;display:flex;align-items:center;gap:2px}'
-+'.vp-wave i{flex:1;min-width:2px;max-width:4px;border-radius:3px;opacity:.38;transition:opacity .15s}'
-+'.dm-mine .vp-wave i{background:#fff}.dm-theirs .vp-wave i{background:#f97316}'
-+'.vp-wave i.on{opacity:1}'
-+'.vp.playing .vp-btn{animation:vpPulse 1.2s ease-out infinite}'
-+'@keyframes vpPulse{0%{box-shadow:0 0 0 0 rgba(var(--pc),.6)}100%{box-shadow:0 0 0 11px rgba(var(--pc),0)}}'
-+'.vp.playing .vp-wave i{animation:vpw .8s ease-in-out infinite;animation-delay:calc(var(--i)*45ms)}'
-+'.vp.playing .vp-wave i:not(.on){opacity:.5}'
-+'.vp-t{font-size:11px;font-weight:600;opacity:.8;flex:none;min-width:30px;text-align:right;font-variant-numeric:tabular-nums}.vp.playing .vp-t{opacity:1;font-weight:800}'
-+'.dm-msg{transition:box-shadow .25s}.dm-msg.vp-active{box-shadow:0 0 0 2px rgba(249,115,22,.45),0 8px 22px rgba(249,115,22,.3)!important}'
-+'.dm-theirs.vp-active{background:#fff7ed!important}';
+_dmStyle2.textContent=`
+.dm-msg.dm-voice{position:relative;width:min(88%,320px);max-width:88%!important;padding:9px 12px 8px!important;border:0!important;border-radius:20px!important}
+body #dm-list .dm-msg.dm-voice.dm-mine{background:#144d37!important;color:#e9edef!important;border-bottom-right-radius:5px!important}
+html body #dm-list .dm-msg.dm-voice.dm-theirs{background:#242626!important;color:#e9edef!important;border-bottom-left-radius:5px!important}
+html body #dm-list .dm-msg.dm-voice.vp-active{box-shadow:none!important}
+.dm-voice>div:last-child{position:absolute;bottom:8px;right:14px;margin:0!important;font-size:11px!important;line-height:1;color:rgba(233,237,239,.65);display:flex;align-items:center;gap:4px;opacity:1!important}
+.dm-voice.dm-theirs>div:last-child{right:74px}
+.dm-voice>div:last-child span{opacity:1!important}
+.dm-voice .tk{color:rgba(233,237,239,.6)}.dm-voice .tk.rd{color:#53bdeb}
+.vp{display:flex;align-items:center;gap:10px;width:100%}
+.vp-side{position:relative;flex:none;width:52px;height:46px;display:flex;align-items:center;justify-content:center}
+.vp-av{position:relative;display:block;width:46px;height:46px}
+.vp-avi{width:46px!important;height:46px!important;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:18px!important}
+.vp-mic{position:absolute;bottom:-3px;font-size:17px;color:#53bdeb;filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
+.dm-mine .vp-mic{right:-7px}.dm-theirs .vp-mic{left:-7px}
+.vp-btn{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;background:none!important;box-shadow:none!important;border-radius:0;color:#aeb6b9;font-size:22px;animation:none!important}
+.vp-btn:active{transform:scale(.9)}
+.vp-mid{flex:1;min-width:0}
+.vp-wave{position:relative;height:30px;display:flex;align-items:center;justify-content:space-between;gap:2px;padding-left:16px}
+.vp-wave i{flex:1;min-width:2px;max-width:3px;border-radius:2px;background:rgba(255,255,255,.36)!important;opacity:1!important;animation:none!important;transition:background .15s}
+.vp-wave i.on{background:#fff!important}
+.vp-knob{position:absolute;left:0;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#53a6ff;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:left .25s linear}
+.vp-t{display:block;font-size:12px;font-weight:400;line-height:1.2;color:rgba(233,237,239,.7);opacity:1;text-align:left;min-width:0;margin-top:1px;font-variant-numeric:tabular-nums}
+.vp.playing .vp-t{font-weight:400;opacity:1}
+.vp-spd{display:none;width:52px;height:34px;border-radius:17px;align-items:center;justify-content:center;background:#0c2b1f;color:#fff;font-weight:700;font-size:14px}
+.dm-theirs .vp-spd{background:#141515}
+.vp.playing .vp-av{display:none}.vp.playing .vp-spd{display:flex}
+`;
 document.head.appendChild(_dmStyle2);
 Object.assign(DICT,{'Менен өшіру':['Удалить у меня','Delete for me'],'Барлығынан өшіру':['Удалить у всех','Delete for everyone'],'Болдырмау':['Отмена','Cancel'],'Хабарлама өшірілді':['Сообщение удалено','Message deleted'],'Жіберу үшін микрофонды басыңыз':['Нажмите микрофон для отправки','Press the mic to send'],'Босатсаңыз жіберіледі':['Отпустите — отправится','Release to send'],'Жіберу үшін батырманы басыңыз':['Нажмите кнопку отправки','Press the send button']});
 
@@ -3291,23 +3307,24 @@ function openChatMenu(o,row){closeMsgMenu();menuAt=Date.now();
 })();
 
 /* --- дауыс ойнатқыш: толқын эффектісі, ықшам --- */
-const vp={a:null,id:null};
+const vp={a:null,id:null,rate:1};
 function vpPaint(){document.querySelectorAll('#dm-list .vp').forEach(el=>{const m=dms.find(x=>String(x.id)===el.dataset.vid);if(!m||!m.v)return;
  const on=!!vp.a&&String(vp.id)===el.dataset.vid,pl=on&&!vp.a.paused;
  el.classList.toggle('playing',pl);const ic=el.querySelector('.vp-ic');if(ic)ic.innerHTML=pl?'<i class="fa-solid fa-pause"></i>':'<i class="fa-solid fa-play" style="margin-left:2px"></i>';const bb=el.closest('.dm-msg');if(bb)bb.classList.toggle('vp-active',pl);
  const bars=el.querySelectorAll('.vp-wave i'),dur=(on&&isFinite(vp.a.duration)&&vp.a.duration>0)?vp.a.duration:(m.v.s||1),p=on?Math.min(1,vp.a.currentTime/dur):0;
  bars.forEach((b,i)=>b.classList.toggle('on',on&&i<Math.round(p*bars.length)));
- const t=el.querySelector('.vp-t');if(t)t.textContent=on?mmss(Math.floor(vp.a.currentTime)):mmss(m.v.s);});}
+ const t=el.querySelector('.vp-t');if(t)t.textContent=on?mmss(Math.floor(vp.a.currentTime)):mmss(m.v.s);
+ const kn=el.querySelector('.vp-knob');if(kn)kn.style.left='calc((100% - 14px)*'+p+')';const sp=el.querySelector('.vp-spd');if(sp)sp.textContent=String(vp.rate).replace('.',',')+'×';});}
 function vpToggle(id){const m=dms.find(x=>String(x.id)===String(id));if(!m||!m.v)return;
  if(vp.a&&String(vp.id)===String(id)){if(vp.a.paused)vp.a.play().catch(()=>{});else vp.a.pause();vpPaint();return;}
  if(vp.a)vp.a.pause();
- const a=new Audio(m.v.u);vp.a=a;vp.id=id;
+ const a=new Audio(m.v.u);a.playbackRate=vp.rate;vp.a=a;vp.id=id;
  const reset=()=>{if(vp.a===a){vp.a=null;vp.id=null;}vpPaint();};
  a.addEventListener('timeupdate',vpPaint);a.addEventListener('play',vpPaint);a.addEventListener('pause',vpPaint);a.addEventListener('ended',reset);
  a.addEventListener('error',()=>{reset();alert('Дауыстық хабарламаны ойнату мүмкін болмады');});
  a.play().catch(()=>{});vpPaint();}
 (function(){const Lst=$('dm-list');if(!Lst)return;
- Lst.addEventListener('click',e=>{const b=e.target.closest('.vp-btn');if(!b)return;const w=b.closest('.vp');if(w)vpToggle(w.dataset.vid);});
+ Lst.addEventListener('click',e=>{const sp=e.target.closest('.vp-spd');if(sp){vp.rate=vp.rate===1?1.5:(vp.rate===1.5?2:1);if(vp.a)vp.a.playbackRate=vp.rate;vpPaint();return;}const b=e.target.closest('.vp-btn');if(!b)return;const w=b.closest('.vp');if(w)vpToggle(w.dataset.vid);});
  const _rd=window.renderDM;window.renderDM=function(){const r=_rd.apply(this,arguments);vpPaint();return r;};})();
 
 /* ---------- нақты уақыт + қосалқы сұрау ---------- */
@@ -8693,7 +8710,7 @@ document.addEventListener('click',function(e){if(mv&&e.target.closest&&e.target.
 <style id="kg-nav-v4">
 /* Сатушы мәзірі: Басты бет · Табыс · Хабарлама (ортада) · Тауарлар · Профиль */
 body.seller-mode>nav #nav-btn-home{order:1}
-body.seller-mode>nav #nav-btn-cart{order:2;display:flex!important}
+body.seller-mode>nav #nav-btn-cart{display:none!important}
 body.seller-mode>nav #nav-btn-inbox{order:4;display:flex!important}
 body.seller-mode>nav #nav-btn-seller{order:3}
 body.seller-mode>nav #nav-btn-prof{order:5}
