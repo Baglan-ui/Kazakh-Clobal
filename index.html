@@ -764,10 +764,10 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
 </div>
 
     <!-- AUTHENTICATION & REGISTRATION MODAL/GUARD SCREEN -->
-    <div id="auth-guard-container" class="fixed inset-0 bg-gray-900 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div id="auth-guard-container" class="hidden fixed inset-0 bg-gray-900 z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4 my-auto">
             
-            <div class="flex items-center justify-between mb-1"><button type="button" id="auth-support-btn" onclick="kgGuestSupport()" class="flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded border border-amber-300 text-orange-500 bg-transparent hover:bg-amber-50 transition"><i class="fa-solid fa-headset"></i><span id="auth-support-lbl">Қолдау</span></button><div class="kglx"><div style="display:none"><button type="button" onclick="changeAuthLanguage('kk')" id="lang-btn-kk" class="px-2 py-1 text-[10px] font-bold rounded bg-orange-500 text-white transition">KZ</button>
+            <div class="flex items-center justify-between mb-1"><div class="flex items-center gap-2"><button type="button" onclick="closeAuthGuard()" aria-label="Жабу" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold">✕</button><button type="button" id="auth-support-btn" onclick="kgGuestSupport()" class="flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded border border-amber-300 text-orange-500 bg-transparent hover:bg-amber-50 transition"><i class="fa-solid fa-headset"></i><span id="auth-support-lbl">Қолдау</span></button></div><div class="kglx"><div style="display:none"><button type="button" onclick="changeAuthLanguage('kk')" id="lang-btn-kk" class="px-2 py-1 text-[10px] font-bold rounded bg-orange-500 text-white transition">KZ</button>
                 <button type="button" onclick="changeAuthLanguage('ru')" id="lang-btn-ru" class="px-2 py-1 text-[10px] font-bold rounded bg-gray-200 text-gray-700 transition">RU</button>
                 <button type="button" onclick="changeAuthLanguage('en')" id="lang-btn-en" class="px-2 py-1 text-[10px] font-bold rounded bg-gray-200 text-gray-700 transition">EN</button>
             </div><div class="kgl-dd" id="kgl-dd"><button type="button" class="kgl-btn" id="kgl-cur"><span id="kgl-lab">KZ</span><i class="fa-solid fa-chevron-down"></i></button><div class="kgl-menu"><button type="button" data-l="kk">KZ · Қазақша</button><button type="button" data-l="ru">RU · Русский</button><button type="button" data-l="en">EN · English</button></div></div><button type="button" class="kgl-btn kgl-r" id="kgl-th" aria-label="Theme"><i class="fa-solid fa-circle-half-stroke"></i></button></div></div>
@@ -791,7 +791,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
                 <div>
                     <label id="lbl-log-pass" class="block text-xs font-bold text-gray-700 mb-1">Құпия сөз (кемінде 8 таңба)</label>
                     <div class="relative">
-                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full border border-gray-300 rounded-xl px-3 py-2 pr-9 text-xs focus:outline-none focus:border-orange-500">
+                        <input type="password" id="login-password" required placeholder="" class="w-full border border-gray-300 rounded-xl px-3 py-2 pr-9 text-xs focus:outline-none focus:border-orange-500">
                         <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3 top-2.5 text-gray-400 hover:text-orange-500">
                             <i class="fa-solid fa-eye"></i>
                         </button>
@@ -1048,8 +1048,9 @@ body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode
 </style>
     <header class="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <style>#header-user-badge:not(.kg-in) #header-mini-nickname{display:none}</style>
             <div id="header-user-badge" class="flex items-center space-x-2 cursor-pointer" onclick="switchTab('profile')">
-                <div id="header-mini-avatar" class="w-9 h-9 bg-orange-500 text-white rounded-full flex items-center justify-center font-bold text-sm shadow overflow-hidden">U</div>
+                <div id="header-mini-avatar" class="w-9 h-9 bg-orange-500 text-white rounded-full flex items-center justify-center font-bold text-sm shadow overflow-hidden"><i class="fa-solid fa-user"></i></div>
                 <div class="flex flex-col">
                     <span id="header-mini-nickname" class="font-bold text-sm text-gray-900 leading-tight">Қолданушы</span>
                     <span class="text-[10px] text-orange-500 font-semibold" id="lbl-header-prof">Профиль</span>
@@ -1248,7 +1249,7 @@ body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode
                         <h1 id="detail-product-title" class="kgpd-title">Тауар атауы</h1>
                         <div class="kgpd-rating" onclick="kgpdTab('rev');kgpdToTabs()">
                             <span id="detail-stars-container" class="kgpd-stars"></span>
-                            <b id="detail-rating-text">0.0 (0)</b>
+                            <b id="detail-rating-text"></b>
                         </div>
                         <div class="kgpd-price-row">
                             <span id="detail-product-price" class="kgpd-price">$0</span>
@@ -1423,7 +1424,7 @@ body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode
                 </div>
                 <p class="text-[10px] text-gray-500">Банк сайты жаңа терезеде ашылды. Тауар мен жеткізу сомасын аударыңыз да, чекті осы жерде растаңыз. Растаған соң тапсырыс қабылданады.</p>
                 <input id="ch-receipt" type="text" maxlength="40" placeholder="Чек нөмірі (міндетті емес)" class="w-full border rounded-xl p-2.5">
-                <button id="bank-confirm-btn" type="button" onclick="confirmBankTransfer()" class="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow transition">Төледім, чекті растаймын</button>
+                <button id="bank-confirm-btn" type="button" onclick="confirmBankTransfer()" class="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow transition">Төледім, сатушыға хабарлау</button>
                 <button type="button" onclick="cancelBankTransfer()" class="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition">Бас тарту</button>
             </div>
 
@@ -2314,7 +2315,7 @@ body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode
             closeAuthGuard();
             renderProfile();
         } else {
-            openAuthGuard();
+            /* қонақ: каталог ашық */
         }
     </script>
 
@@ -2594,13 +2595,13 @@ isValidKazakhstanIIN=s=>{s=String(s||'');if(!/^\d{12}$/.test(s))return false;con
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19C5.6 19 2 12 2 12a18 18 0 0 1 5.1-5.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function togglePasswordVisibility(id,btn){const i=document.getElementById(id);if(!i)return;const show=i.type==='password';i.type=show?'text':'password';
- if(btn){btn.innerHTML=show?EYE_OFF:EYE;btn.setAttribute('aria-pressed',String(show));btn.setAttribute('aria-label',show?'Hide password':'Show password');}}
+ if(btn){btn.innerHTML=show?EYE:EYE_OFF;btn.setAttribute('aria-pressed',String(show));btn.setAttribute('aria-label',show?'Hide password':'Show password');}}
 function enhancePasswordFields(){document.querySelectorAll('input[type=password],input[data-pw]').forEach((inp,n)=>{if(!inp.id)inp.id='pw-auto-'+n;inp.dataset.pw='1';
  let wrap=inp.parentElement;if(!wrap.classList.contains('relative')){const w=document.createElement('div');w.className='relative';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);wrap=w;}
  wrap.style.position='relative';inp.style.paddingRight='2.6rem';
  let b=[...wrap.querySelectorAll('button')].find(x=>/togglePasswordVisibility/.test(x.getAttribute('onclick')||''));
  if(!b){b=document.createElement('button');b.type='button';wrap.appendChild(b);}
- b.className='pw-eye';b.removeAttribute('style');b.setAttribute('onclick',`togglePasswordVisibility('${inp.id}',this)`);b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Show password');b.innerHTML=inp.type==='password'?EYE:EYE_OFF;});}
+ b.className='pw-eye';b.removeAttribute('style');b.setAttribute('onclick',`togglePasswordVisibility('${inp.id}',this)`);b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Show password');b.innerHTML=inp.type==='password'?EYE_OFF:EYE;});}
 /* ---------- seller chat photo ---------- */
 sendSellerPhoto=async function(ev){const f=ev.target.files[0];ev.target.value='';const c=document.getElementById('seller-chat-messages');if(!f||!c||!f.type.startsWith('image/'))return;
  try{const s=await readImg(f,500);c.innerHTML+=`<div class="flex items-end justify-end"><div class="bg-amber-100 p-1.5 rounded-2xl shadow max-w-[75%]"><img src="${esc(s)}" class="rounded-xl" alt=""></div></div>`;c.scrollTop=c.scrollHeight;}catch(e){alert('Сурет оқылмады');}};
@@ -2608,7 +2609,7 @@ sendSellerPhoto=async function(ev){const f=ev.target.files[0];ev.target.value=''
 function toast(msg){let t=document.getElementById('app-toast');if(!t){t=document.createElement('div');t.id='app-toast';document.body.appendChild(t);}t.innerHTML='<span></span><button type="button" aria-label="Close">✕</button>';t.firstChild.textContent=msg;t.lastChild.onclick=()=>t.remove();}
 window.addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message))toast('⚠ '+e.message);});
 window.addEventListener('unhandledrejection',e=>toast('⚠ '+((e.reason&&e.reason.message)||e.reason)));
-setTimeout(()=>{const pr=document.createElement('div');pr.className='p-4';pr.style.cssText='position:absolute;visibility:hidden';document.body.appendChild(pr);const ok=getComputedStyle(pr).paddingTop==='16px';pr.remove();if(!ok)toast(trStr('Дизайн жүктелмеді: интернетті тексеріп, бетті жаңартыңыз',currentLang));},2500);
+setTimeout(()=>{const pr=document.createElement('div');pr.className='p-4';pr.style.cssText='position:absolute;visibility:hidden';document.body.appendChild(pr);const ok=parseFloat(getComputedStyle(pr).paddingTop)>0;pr.remove();if(!ok)toast(trStr('Дизайн жүктелмеді: интернетті тексеріп, бетті жаңартыңыз',currentLang));},2500);
 enhancePasswordFields();
 paintNotif();setActiveNav('home');setLang(currentLang);
 </script>
@@ -2886,7 +2887,7 @@ sb.auth.onAuthStateChange((ev)=>{
  if(pend&&ses){try{await sb.auth.signOut();localStorage.removeItem('kg_otp_pending');}catch(e){}ses=null;}
  if(ses&&gNew(ses.user))gPending(ses.user);
  else if(ses)applySession(ses);
- else{currentUser=null;localStorage.removeItem('otanic_user');openAuthGuard();}
+ else{currentUser=null;localStorage.removeItem('otanic_user');}
 }catch(e){console.error(e);}})();
 })();
 </script>
@@ -3355,7 +3356,7 @@ async function refreshReviews(){
 renderProductReviews=function(){const p=currentSelectedProduct;if(!p)return;
  const r=p.reviews||[],l=$('product-reviews-list'),a=r.length?r.reduce((s,x)=>s+x.stars,0)/r.length:0;
  $('detail-stars-container').innerHTML=[1,2,3,4,5].map(i=>`<i class="fa-solid fa-star ${i<=Math.round(a)?'text-amber-500':'text-gray-300'}"></i>`).join('');
- $('detail-rating-text').innerText=`${a.toFixed(1)} / 5.0 (${r.length})`;
+ $('detail-rating-text').innerText=r.length?`${a.toFixed(1)} / 5.0 (${r.length})`:({ru:'Отзывов пока нет',en:'No reviews yet'}[currentLang]||'Әзірге пікір жоқ');
  l.innerHTML=r.length?r.slice().reverse().map(x=>`<div class="bg-gray-50 p-2.5 rounded-xl border text-[11px] space-y-1"><div class="flex justify-between font-bold"><span>${esc(x.user)}</span><span class="text-amber-500">${'★'.repeat(x.stars)}${'☆'.repeat(5-x.stars)}${x.uid&&x.uid===uid?` <button type="button" aria-label="Өшіру" onclick="delReview(${x.id})" class="text-red-500 ml-1"><i class="fa-solid fa-trash"></i></button>`:''}</span></div><p class="text-gray-600 break-words">${esc(x.text)}</p></div>`).join(''):'<p class="text-gray-400 text-[11px]">—</p>';};
 window.submitReview=async function(){
  const t=$('review-text-input'),text=t?t.value.trim():'';
@@ -3363,7 +3364,7 @@ window.submitReview=async function(){
  const p=currentSelectedProduct;if(!p||!uid)return;
  if(p.sellerUid&&p.sellerUid===uid){alert('Өз өніміңізге пікір жаза алмайсыз');return;}
  const {error}=await sb.from('reviews').insert({product_id:p.id,user_id:uid,user_name:nameOf(currentUser),stars:selectedReviewRating,text:text.slice(0,500)});
- if(error){console.error(error);alert('Пікір жіберілмеді');return;}
+ if(error){console.error(error);alert(error.code==='42501'?'Пікірді тек тауарды сатып алғаннан кейін, бір рет қалдыруға болады':'Пікір жіберілмеді');return;}
  if(t)t.value='';closeModal('modal-review');await refreshReviews();alert('Пікіріңіз қосылды!');};
 window.delReview=async function(id){const {error}=await sb.from('reviews').delete().eq('id',id);if(error){console.error(error);return;}await refreshReviews();};
 
@@ -3524,7 +3525,7 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
  const di=$('dm-input');if(di)di.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();sendDM();}});
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+
 <script>
 /* v13: банк таңдау, робот тексеру, бастапқы жүктеу */
 (function(){
@@ -3546,12 +3547,12 @@ const _rpf=renderProfile;renderProfile=function(){_rpf();dmBadge();};
    $('bank-head').style.background=ui.c;$('bank-name').textContent=ui.n;
    $('bank-recipient').textContent=names.length?names.join(', '):'Kazakh Global';
    $('bank-amount').textContent=fmt(total);
-   const bb=$('bank-confirm-btn');bb.disabled=false;bb.textContent='Төледім, чекті растаймын';
+   const bb=$('bank-confirm-btn');bb.disabled=false;bb.textContent='Төледім, сатушыға хабарлау';
    $('checkout-step-1').classList.add('hidden');$('checkout-step-2').classList.remove('hidden');
   };
   /* 2-қадам: клиент аударымды растайды, сонда ғана тапсырыс жазылады */
   window.confirmBankTransfer=function(){
-   const bb=$('bank-confirm-btn');if(bb.disabled)return;bb.disabled=true;bb.textContent='✓ Чек расталды!';
+   const bb=$('bank-confirm-btn');if(bb.disabled)return;bb.disabled=true;bb.textContent='✓ Жіберілуде…';
    _pcf();
   };
   window.cancelBankTransfer=function(){closeModal('modal-checkout');};
@@ -4504,6 +4505,15 @@ document.addEventListener('change',e=>{
  });
 
  /* ---- сатушы / сатып алушы: тек Қолдау қызметі жасаған кодтар ---- */
+ async function syncGifts(){
+  const me=who(),c=sb();if(!me||!c)return;
+  try{const {data,error}=await c.from('site_content').select('value').like('key','promo_use:%:'+me);
+   if(error||!data||!data.length)return;
+   const g=data.map(r=>r.value).filter(Boolean),old=JSON.stringify(ld('otanic_gifts_'+me,[]));
+   sv('otanic_bonus_'+me,g.reduce((a,x)=>a+(Number(x.bonus)||0),0));
+   if(JSON.stringify(g)!==old){sv('otanic_gifts_'+me,g);renderGifts();}
+  }catch(e){console.error(e);}
+ }
  function renderGifts(){
   const m=$('promo-msg');if(!m)return;
   let box=$('promo-gifts');
@@ -4534,6 +4544,7 @@ document.addEventListener('change',e=>{
     const {error}=await c.from('site_content').insert({key:rowKey,value:{u:me,code:p.code,items:p.items||[],bonus:p.bonus||0,t:Date.now()},updated_at:new Date().toISOString()});
     if(error){
      if(error.code==='23505'||/duplicate|unique/i.test(error.message||'')){show('⚠️ '+T('Бұл промокод бұрын қолданылған','Этот промокод уже использован','This promo code was already used'),false);return;}
+     if(/promo_full/.test(error.message||'')){show('⚠️ '+T('Бұл промокодтың орны таусылды','У этого промокода закончились места','This promo code has no spots left'),false);return;}
      show('❌ '+T('Промокодты қолдану мүмкін болмады','Не удалось применить промокод','Could not apply the promo code')+(error.message?' ('+error.message+')':''),false);return;
     }
     const n2=await countUsed(p.id);
@@ -4551,7 +4562,7 @@ document.addEventListener('change',e=>{
   }finally{if(btn)btn.disabled=false;}
  };
  const mc=$('modal-cashback');
- if(mc)new MutationObserver(()=>{if(!mc.classList.contains('hidden'))renderGifts();}).observe(mc,{attributes:true,attributeFilter:['class']});
+ if(mc)new MutationObserver(()=>{if(!mc.classList.contains('hidden')){renderGifts();syncGifts();}}).observe(mc,{attributes:true,attributeFilter:['class']});
 
  /* ---- навигация ---- */
  const _swPm=switchTab;
@@ -4577,7 +4588,7 @@ document.addEventListener('change',e=>{
 <script>
 /* ===== v18: дизайн жүктелмесе қосымша резерв (кеш кейін тексеру) ===== */
 (function(){
- function ok(){const d=document.createElement('div');d.className='p-4';d.style.cssText='position:absolute;visibility:hidden';document.body.appendChild(d);const r=getComputedStyle(d).paddingTop==='16px';d.remove();return r;}
+ function ok(){const d=document.createElement('div');d.className='p-4';d.style.cssText='position:absolute;visibility:hidden';document.body.appendChild(d);const r=parseFloat(getComputedStyle(d).paddingTop)>0;d.remove();return r;}
  function tryFix(step){
   if(ok())return;
   if(step===0){const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4';document.head.appendChild(sc);setTimeout(()=>tryFix(1),2500);}
@@ -6333,14 +6344,14 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
    '<div class="kgc-name">'+esc(pname(p))+'</div>'+
    '<div class="kgc-bot"><div class="kgc-info">'+
     '<div class="kgc-price"><b>'+esc(fmt(p.priceUSD))+'</b>'+(p.stock>0?'<small>'+p.stock+' '+esc(T('дана','шт','pcs'))+'</small>':'')+'</div>'+
-    '<div class="kgc-rate"><span class="st">'+stars(r)+'</span><b>'+r.toFixed(1)+'</b><span>('+n+')</span></div></div>'+
+    (n?'<div class="kgc-rate"><span class="st">'+stars(r)+'</span><b>'+r.toFixed(1)+'</b><span>('+n+')</span></div></div>':'<div class="kgc-rate"><span>'+esc(T('Жаңа','Новинка','New'))+'</span></div></div>')+
    '<button type="button" class="kgc-cart" aria-label="Себетке қосу"'+(out?' disabled':'')+' onclick="event.stopPropagation();kgcAdd('+p.id+')"><i class="fa-solid fa-cart-shopping"></i></button></div>'+
   '</div>';
  }
  function kgcImgs(p){var a=(p.imgs&&p.imgs.length?p.imgs:[p.img]).filter(Boolean);
-  if(a.length<2)return '<div class="kgc-img"><img src="'+esc(p.img)+'" alt="" loading="lazy" decoding="async"></div>';
+  if(a.length<2)return '<div class="kgc-img"><img src="'+esc(p.img)+'" alt="'+esc(pname(p))+'" loading="lazy" decoding="async"></div>';
   a=a.slice(0,8);
-  return '<div class="kgc-img kgc-multi"><div class="kgc-trk">'+a.map(function(u){return '<div class="kgc-sl"><img src="'+esc(u)+'" alt="" loading="lazy" decoding="async" draggable="false"></div>';}).join('')+'</div><div class="kgc-dots">'+a.map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>';}).join('')+'</div></div>';}
+  return '<div class="kgc-img kgc-multi"><div class="kgc-trk">'+a.map(function(u){return '<div class="kgc-sl"><img src="'+esc(u)+'" alt="'+esc(pname(p))+'" loading="lazy" decoding="async" draggable="false"></div>';}).join('')+'</div><div class="kgc-dots">'+a.map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>';}).join('')+'</div></div>';}
  window.kgcAdd=function(id){
   try{var p=products.find(function(x){return x.id===id;});if(!p)return;currentSelectedProduct=p;addCurrentToCart();}catch(e){console.error(e);}
  };
@@ -7649,7 +7660,7 @@ body.dark #tab-about .ab-shot{color:#94a3b8}
   h+=step(4,'chat',T('Сатушымен сөйлесу','Чат с продавцом','Chat with the seller'),T('Тауар бетіндегі «Жазу» батырмасы арқылы сатушыға сұрақ қойып, фото жібересіз.','Кнопка «Написать» на странице товара — задайте вопрос и отправьте фото.','Use the “Message” button on the product page to ask questions and send photos.'));
   h+=step(5,'ship',T('Жеткізу қызметін таңдау','Выбор службы доставки','Choose delivery'),T('Мекенжайыңызды жазып, Қазпошта, EMS, DHL Express немесе Cargo қызметін таңдайсыз. Баға тауардың салмағына байланысты есептеледі.','Укажите адрес и выберите Казпочту, EMS, DHL Express или Cargo. Цена считается по весу товара.','Enter your address and choose Kazpost, EMS, DHL Express or Cargo. The price depends on the product weight.'));
   h+=step(6,'pay',T('Төлеу','Оплата','Pay'),T('Тауар және жеткізу сомасы қосылып шығады. Kaspi, Halyk немесе Freedom арқылы сатушының картасына аударасыз. Карта деректері сайтта сақталмайды.','Сумма товара и доставки складывается. Переводите на карту продавца через Kaspi, Halyk или Freedom. Данные карты на сайте не хранятся.','Goods and delivery are added together. Transfer to the seller’s card via Kaspi, Halyk or Freedom. Card data is never stored on the site.'));
-  h+=step(7,'ok',T('Чекті растау','Подтверждение чека','Confirm the receipt'),T('«Төледім, чекті растаймын» батырмасын басасыз, қаласаңыз чек нөмірін жазасыз. Тапсырыс мекенжайыңызбен сатушыға түседі.','Нажимаете «Оплатил, подтверждаю чек» и по желанию вводите номер чека. Заказ с вашим адресом уходит продавцу.','Tap “I paid, confirm receipt” and optionally enter the receipt number. The order goes to the seller with your address.'));
+  h+=step(7,'ok',T('Чекті растау','Подтверждение чека','Confirm the receipt'),T('«Төледім, сатушыға хабарлау» батырмасын басасыз, қаласаңыз чек нөмірін жазасыз. Тапсырыс мекенжайыңызбен сатушыға түседі.','Нажимаете «Оплатил, подтверждаю чек» и по желанию вводите номер чека. Заказ с вашим адресом уходит продавцу.','Tap “I paid, confirm receipt” and optionally enter the receipt number. The order goes to the seller with your address.'));
   h+=step(8,'sel',T('Сатушы растайды','Продавец подтверждает','Seller confirms'),T('Сатушы ақша түскенін тексеріп, тапсырысты растайды немесе қабылдамайды. Қор автоматты азаяды. Тауар келген соң пікір қалдырасыз.','Продавец проверяет поступление денег и подтверждает или отклоняет заказ. Остаток уменьшается автоматически. После получения можно оставить отзыв.','The seller checks the payment and confirms or rejects the order. Stock decreases automatically. After delivery you can leave a review.'));
 
   h+='<div class="ab-sec">'+T('Сатушы болу','Как стать продавцом','Becoming a seller')+'</div>';
@@ -8596,7 +8607,7 @@ body .kgc,body.dark .kgc,body #tab-home .kgc{background:transparent!important;bo
 body .kgc .kgc-img{border-radius:16px!important;overflow:hidden;border:1px solid #ececec;margin-bottom:8px!important}
 body.dark .kgc .kgc-img{border-color:var(--d-line)}
 .kgc .kgc-price,.kgc .kgc-name,.kgc .kgc-rate{padding-left:4px!important;padding-right:4px!important}
-.kgc .kgc-rate{padding-right:50px!important}
+.kgc .kgc-rate{padding-right:50px!important;min-height:46px;box-sizing:border-box;align-items:center}
 .kgc .kgc-cart{right:4px!important}
 /* фотоны басып ұстағанда браузер фотоны ашпасын (iOS/Android алдын ала қарау мәзірі) */
 .kgc img{-webkit-touch-callout:none!important;-webkit-user-select:none;user-select:none;pointer-events:none;-webkit-user-drag:none}
@@ -8920,5 +8931,37 @@ body.dark #kg-sc .ft{background:#111827;border-color:#1f2937}body.dark #kg-sc .f
 <script id="hdr-income-js">(function(){var T=function(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;};
 function u(){var a=document.getElementById('hdr-income-lbl');if(a)a.textContent=T('Табыс','Доход','Income');}
 u();setInterval(u,1500);})();</script>
+<script id="kg-guest-js">
+/* Қонақ: тауар мен таңдаулылар ашық, профиль мен сатып алуда кіру терезесі шығады */
+(function(){
+ var NEED='.kgc-cart,.nav-btn:not(#nav-btn-home):not(#nav-btn-fav),[onclick*="addCurrentToCart"],[onclick*="openCheckoutModal"],[onclick*="processCheckoutConfirm"],[onclick*="openDM"],[onclick*="openSellerChat"],[onclick*="submitReview"],[onclick*="Review"],[onclick*="switchTab(\'cart\')"],[onclick*="switchTab(\'profile\')"]';
+ window.addEventListener('click',function(e){
+  if((typeof currentUser!=='undefined'&&currentUser)||!e.target.closest||e.target.closest('#auth-guard-container'))return;
+  if(!e.target.closest(NEED))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  openAuthGuard();
+ },true);
+})();
+</script>
+<script>
+(function(){function f(){var h=document.getElementById('header-user-badge');if(h)h.classList.toggle('kg-in',typeof currentUser!=='undefined'&&!!currentUser);}f();setInterval(f,500);})();
+</script>
+<style>
+#tab-profile.kg-guest>:not(#auth-guard-container){display:none!important}
+#auth-guard-container.kg-inline{position:static;inset:auto;z-index:auto;background:transparent;padding:0 0 96px;overflow:visible}
+#auth-guard-container.kg-inline [onclick="closeAuthGuard()"]{display:none}
+</style>
+<script>
+(function(){
+ var g=document.getElementById('auth-guard-container'),tab=document.getElementById('tab-profile');if(!g||!tab)return;
+ var guest=function(){return typeof currentUser==='undefined'||!currentUser;};
+ function hide(){g.classList.add('hidden');tab.classList.remove('kg-guest');}
+ function mount(){if(g.parentNode!==tab)tab.appendChild(g);g.classList.add('kg-inline');tab.classList.add('kg-guest');g.classList.remove('hidden');}
+ var sw=switchTab;
+ window.switchTab=switchTab=function(t){var r=sw.apply(this,arguments);if(t==='profile'&&guest())mount();else hide();return r;};
+ window.openAuthGuard=openAuthGuard=function(){switchTab('profile');if(guest())mount();};
+ window.closeAuthGuard=closeAuthGuard=hide;
+})();
+</script>
 </body>
 </html>
