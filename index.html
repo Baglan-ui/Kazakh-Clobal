@@ -8934,7 +8934,7 @@ u();setInterval(u,1500);})();</script>
 <script id="kg-guest-js">
 /* Қонақ: тауар мен таңдаулылар ашық, профиль мен сатып алуда кіру терезесі шығады */
 (function(){
- var NEED='.kgc-cart,.nav-btn:not(#nav-btn-home):not(#nav-btn-fav),[onclick*="addCurrentToCart"],[onclick*="openCheckoutModal"],[onclick*="processCheckoutConfirm"],[onclick*="openDM"],[onclick*="openSellerChat"],[onclick*="submitReview"],[onclick*="Review"],[onclick*="switchTab(\'cart\')"],[onclick*="switchTab(\'profile\')"]';
+ var NEED='#hdr-msg-btn,.kgc-cart,.nav-btn:not(#nav-btn-home):not(#nav-btn-fav),[onclick*="addCurrentToCart"],[onclick*="openCheckoutModal"],[onclick*="processCheckoutConfirm"],[onclick*="openDM"],[onclick*="openSellerChat"],[onclick*="submitReview"],[onclick*="Review"],[onclick*="switchTab(\'cart\')"],[onclick*="switchTab(\'profile\')"]';
  window.addEventListener('click',function(e){
   if((typeof currentUser!=='undefined'&&currentUser)||!e.target.closest||e.target.closest('#auth-guard-container'))return;
   if(!e.target.closest(NEED))return;
@@ -8961,6 +8961,44 @@ u();setInterval(u,1500);})();</script>
  window.switchTab=switchTab=function(t){var r=sw.apply(this,arguments);if(t==='profile'&&guest())mount();else hide();return r;};
  window.openAuthGuard=openAuthGuard=function(){switchTab('profile');if(guest())mount();};
  window.closeAuthGuard=closeAuthGuard=hide;
+})();
+</script>
+<style>
+#auth-guard-container.kg-inline{padding:8px 0 110px;align-items:stretch}
+#auth-guard-container.kg-inline>div{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0;padding:0;margin:0 auto;width:100%;max-width:30rem}
+.kg-hbtn{position:relative;width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(249,115,22,.10);color:#f97316;border:1px solid rgba(249,115,22,.22);font-size:16px;transition:transform .15s,background .2s}
+.kg-hbtn:active{transform:scale(.92)}
+body.dark .kg-hbtn{background:rgba(232,176,74,.12);color:#f2c46d;border-color:rgba(232,176,74,.3)}
+#hdr-theme-btn i{animation:kgspin .35s ease}
+@keyframes kgspin{from{transform:rotate(-90deg) scale(.5);opacity:0}}
+.kg-hbadge{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;line-height:17px;text-align:center}
+.kg-hbadge:empty{display:none}
+body.seller-mode #hdr-msg-btn,body.support-mode #hdr-msg-btn,body.courier-mode #hdr-msg-btn{display:none}
+body:not(.seller-mode):not(.support-mode):not(.courier-mode) #hdr-cart-btn{display:none!important}
+body:not(.seller-mode):not(.support-mode):not(.courier-mode)>nav #nav-btn-inbox{display:none!important}
+body:not(.seller-mode):not(.support-mode):not(.courier-mode)>nav #nav-btn-cart{display:flex!important;position:relative}
+#nav-btn-cart .kg-hbadge{top:-2px;right:8px}
+</style>
+<script>
+(function(){
+ var cart=document.getElementById('hdr-cart-btn'),navCart=document.getElementById('nav-btn-cart');if(!cart)return;
+ function mk(id,label,fn){var b=document.createElement('button');b.type='button';b.id=id;b.className='kg-hbtn';b.setAttribute('aria-label',label);b.onclick=fn;cart.parentNode.insertBefore(b,cart);return b;}
+ var theme=mk('hdr-theme-btn','Тақырыпты ауыстыру',function(){
+  var keep=[].filter.call(document.body.classList,function(c){return /-mode$|^kg|^chat/.test(c)&&c!=='dark-mode';});
+  toggleAppTheme();keep.forEach(function(c){document.body.classList.add(c);});paint();
+ });
+ var msg=mk('hdr-msg-btn','Хабарламалар',function(){openInbox();});
+ msg.innerHTML='<i class="fa-solid fa-envelope"></i><span class="kg-hbadge"></span>';
+ var nb=document.createElement('span');nb.className='kg-hbadge';if(navCart)navCart.appendChild(nb);
+ var dark=null;
+ function num(id){var e=document.getElementById(id),t=e?e.textContent.trim():'';return t&&t!=='0'?t:'';}
+ function set(el,v){if(el&&el.textContent!==v)el.textContent=v;}
+ function paint(){
+  var d=document.body.classList.contains('dark');
+  if(d!==dark){dark=d;theme.innerHTML='<i class="fa-solid '+(d?'fa-sun':'fa-moon')+'"></i>';}
+  set(msg.lastChild,num('dm-badge'));set(nb,num('cart-badge'));
+ }
+ paint();setInterval(paint,700);
 })();
 </script>
 </body>
