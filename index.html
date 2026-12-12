@@ -8940,9 +8940,10 @@ body.dark #kg-sc .ft{background:#111827;border-color:#1f2937}body.dark #kg-sc .f
 </script>
 <script>
 (function(){function f(){var h=document.getElementById('header-user-badge');if(h)h.classList.toggle('kg-in',typeof currentUser!=='undefined'&&!!currentUser);
-/* кірген клиенттің төбесіндегі тема батырмасы жасырылады (сатушы, курьер, қолдауда қалады) */
-var b=document.body,cl=typeof currentUser!=='undefined'&&!!currentUser&&!(typeof isSeller==='function'&&isSeller())&&!b.classList.contains('support-mode')&&!b.classList.contains('courier-mode');
-b.classList.toggle('kg-client',cl);}f();setInterval(f,500);})();
+/* кірген адамның төбесіндегі тема батырмасы жасырылады (профильден ауыстырады).
+   Қолдау аккаунтында профиль беті жоқ, сондықтан онда қалады. */
+var b=document.body;
+b.classList.toggle('kg-authed',typeof currentUser!=='undefined'&&!!currentUser&&!b.classList.contains('support-mode'));}f();setInterval(f,500);})();
 </script>
 <style>
 #tab-profile.kg-guest>:not(#auth-guard-container){display:none!important}
@@ -9213,10 +9214,11 @@ body.dark #kga-contact input{background:#1f2937;border-color:#374151;color:#f3f4
 })();
 </script>
 <style id="kg-refresh-css">
-html body.kg-client #hdr-theme-btn#hdr-theme-btn{display:none!important}
-#kg-refresh{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);margin-left:-21px;width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;z-index:45;pointer-events:none}
-#kg-refresh::after{content:'';width:22px;height:22px;border-radius:50%;border:3px solid #fed7aa;border-top-color:#f97316;animation:kgRefreshSpin .7s linear infinite}
-body.dark #kg-refresh{background:#101a2e}body.dark #kg-refresh::after{border-color:#1e2b45;border-top-color:#e8b04a}
+html body.kg-authed #hdr-theme-btn#hdr-theme-btn{display:none!important}
+/* жүктелу шеңбері «Басты бет» белгісінің орнында */
+#nav-btn-home.kg-busy>i{display:none!important}
+#nav-btn-home>b.kg-ring{display:block;width:20px;height:20px;margin:0 auto 2px;border-radius:50%;border:3px solid rgba(249,115,22,.25);border-top-color:#f97316;animation:kgRefreshSpin .7s linear infinite}
+body.dark #nav-btn-home>b.kg-ring{border-color:rgba(232,176,74,.25);border-top-color:#e8b04a}
 @keyframes kgRefreshSpin{to{transform:rotate(360deg)}}
 #products-grid.kg-loading{opacity:.35;transition:opacity .2s}
 </style>
@@ -9227,13 +9229,13 @@ var wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
 document.addEventListener('click',function(){var t=document.getElementById('tab-home');wasHome=!!t&&!t.classList.contains('hidden');},true);
 btn.addEventListener('click',async function(){
  if(!wasHome||busy)return;busy=true;
- var g=document.getElementById('products-grid'),sp=document.createElement('div');sp.id='kg-refresh';sp.setAttribute('role','status');sp.setAttribute('aria-label','Loading');
- document.body.appendChild(sp);if(g)g.classList.add('kg-loading');window.scrollTo({top:0,behavior:'smooth'});
+ var g=document.getElementById('products-grid'),sp=document.createElement('b');sp.className='kg-ring';sp.setAttribute('role','status');sp.setAttribute('aria-label','Loading');
+ btn.insertBefore(sp,btn.firstChild);btn.classList.add('kg-busy');if(g)g.classList.add('kg-loading');window.scrollTo({top:0,behavior:'smooth'});
  try{
   await Promise.all([wait(800),Promise.race([Promise.resolve(window.loadProducts&&window.loadProducts()),wait(8000)])]);
   var mix={};products.forEach(function(p){mix[p.id]=Math.random();});window.__kgMix=mix;renderProducts();
  }catch(e){console.error(e);}
- sp.remove();if(g)g.classList.remove('kg-loading');busy=false;
+ sp.remove();btn.classList.remove('kg-busy');if(g)g.classList.remove('kg-loading');busy=false;
 });
 })();</script>
 </body>
