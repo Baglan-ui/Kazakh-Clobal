@@ -9136,7 +9136,8 @@ html body #dm-list .dm-voice .tk.rd{color:#0ea5e9}
 #dm-plus-btn{background:transparent!important;color:#f97316;font-size:24px;box-shadow:none!important;transition:transform .25s}
 #dm-plus-btn .kgp-kb{display:none;font-size:26px}#dm-plus-btn.open .kgp-plus{display:none}#dm-plus-btn.open .kgp-kb{display:block}
 #dm-attach{max-height:0;overflow:hidden;opacity:0;transition:max-height .3s ease,opacity .2s ease,padding .3s ease;padding:0 4px}
-#dm-attach.open{max-height:300px;opacity:1;padding:14px 4px 10px}
+#dm-attach:not(.open){visibility:hidden;max-height:0!important;padding-top:0!important;padding-bottom:0!important;opacity:0;pointer-events:none;transition:max-height .25s ease,opacity .15s ease,padding .25s ease,visibility 0s linear .25s}
+#dm-attach.open{max-height:300px;opacity:1;padding:14px 4px 10px;visibility:visible}
 #dm-attach .kga-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
 #dm-attach .kga-i{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:#1f2937;font-size:12px;text-align:center;line-height:1.15}
 #dm-attach .kga-i b{font-weight:600}
@@ -9162,7 +9163,9 @@ body.dark #kga-contact input{background:#1f2937;border-color:#374151;color:#f3f4
  function paintLabels(){document.querySelectorAll('#dm-attach b[data-k]').forEach(function(b){b.textContent=T(b.dataset.k,b.dataset.r,b.dataset.e);});}
  function setOpen(on){var a=$('dm-attach'),b=$('dm-plus-btn');if(!a||!b)return;if(on)paintLabels();a.classList.toggle('open',on);b.classList.toggle('open',on);
   if(on){setTimeout(function(){var l=$('dm-list');if(l&&l.parentElement)l.parentElement.scrollTop=l.parentElement.scrollHeight;},320);}}
- window.kgAttachToggle=function(){var a=$('dm-attach');if(a&&a.classList.contains('open')){setOpen(false);var t=$('dm-input');if(t)t.focus();}else setOpen(true);};
+ var isOpen=false;
+ var _so=setOpen;setOpen=function(on){isOpen=!!on;_so(on);};
+ window.kgAttachToggle=function(){if(isOpen){setOpen(false);setTimeout(function(){var t=$('dm-input');if(t)t.focus();},60);}else setOpen(true);};
  function sendText(t){var i=$('dm-input');if(!i||typeof window.sendDM!=='function')return;var d=i.value;i.value=t;window.sendDM();i.value=d;i.dispatchEvent(new Event('input',{bubbles:true}));}
  function note(m){alert(m);}
  function contactForm(){
