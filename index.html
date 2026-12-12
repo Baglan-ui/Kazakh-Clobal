@@ -40,11 +40,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .nav-btn.active::before{content:'';position:absolute;top:-9px;left:28%;right:28%;height:3px;background:#f59e0b;border-radius:0 0 4px 4px}
 .nav-btn.active i{transform:translateY(-2px) scale(1.15)}
 .nav-btn.active span{font-weight:800}
-.tap{animation:tap .45s ease-out}
-@keyframes tap{0%{box-shadow:0 0 0 0 rgba(245,158,11,.65)}100%{box-shadow:0 0 0 14px rgba(245,158,11,0)}}
 #user-profile .sel>div{background:#f97316!important;color:#fff!important;border-color:#f59e0b!important;box-shadow:0 0 0 3px #fde68a}
 #user-profile .sel>span{color:#f97316!important}
-#user-profile button.sel:not(.group){background:#fef3c7!important;border-color:#f59e0b!important}
 #user-profile button:active>div{background:#fde68a!important}
 .pw-eye{position:absolute;right:8px;top:0;bottom:0;display:flex;align-items:center;justify-content:center;width:32px;color:#9ca3af;background:transparent;border:0;cursor:pointer}
 .pw-eye:hover,.pw-eye[aria-pressed=true]{color:#f97316}
@@ -133,7 +130,6 @@ header.sticky{padding-top:env(safe-area-inset-top,0px)}
   body>nav.fixed{top:0;bottom:0;left:0;right:auto;width:96px;border-top:0;border-right:1px solid #e5e7eb;box-shadow:2px 0 8px rgba(0,0,0,.04)}
   body>nav.fixed>div.max-w-6xl{max-width:none;height:100%;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;padding:20px 8px}
   body>nav.fixed .nav-btn{width:100%;padding:12px 4px;border-radius:14px}
-  body>nav.fixed .nav-btn:hover{background:#fef3c7}
   body>nav.fixed .nav-btn.active::before{top:22%;bottom:22%;left:-8px;right:auto;width:3px;height:auto;border-radius:0 4px 4px 0}
   body>nav.fixed .nav-btn.active i{transform:scale(1.12)}
   body>nav.fixed #cart-badge{right:22px}
@@ -2503,13 +2499,13 @@ Object.assign(DICT,{
 function setActiveNav(t){const id={home:'home',favorites:'fav',fav:'fav',cart:'cart',seller:'seller',profile:'prof'}[t]||t;
  document.querySelectorAll('nav .nav-btn').forEach(b=>{const on=b.id==='nav-btn-'+id;b.classList.toggle('active',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');});}
 const _sw2=switchTab;switchTab=function(t){_sw2(t);setActiveNav(t);window.scrollTo({top:0,behavior:'smooth'});};
-document.addEventListener('click',e=>{const b=e.target.closest('button,.product-card,.pf-drop');if(!b)return;b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap');setTimeout(()=>b.classList.remove('tap'),450);
+document.addEventListener('click',e=>{const b=e.target.closest('button,.product-card,.pf-drop');if(!b)return;
  const q=e.target.closest('#user-profile button[onclick*="Modal"]');if(q){document.querySelectorAll('#user-profile .sel').forEach(x=>x.classList.remove('sel'));q.classList.add('sel');}},true);
 const _cm=closeModal;closeModal=function(id){_cm(id);document.querySelectorAll('#user-profile .sel').forEach(x=>x.classList.remove('sel'));};
 const _sl=setLang;setLang=function(l){_sl(l);['kk','ru','en'].forEach(c=>{const b=document.getElementById('prof-lang-'+c);if(b)b.className='px-2.5 py-1 text-[11px] font-bold rounded-lg transition '+(c===l?'bg-orange-500 text-white':'bg-gray-100 text-gray-700');});};
 /* ---------- notifications toggle ---------- */
 let notifOn=localStorage.getItem('otanic_notif')!=='false';
-function paintNotif(){const b=document.getElementById('notif-toggle-btn'),c=document.getElementById('notif-toggle-circle');if(!b)return;b.style.background=notifOn?'#16a34a':'#d1d5db';c.style.transform=notifOn?'translateX(1.25rem)':'translateX(0)';b.setAttribute('aria-pressed',notifOn);}
+function paintNotif(){const b=document.getElementById('notif-toggle-btn'),c=document.getElementById('notif-toggle-circle');if(!b)return;if(notifOn)b.style.setProperty('background','#16a34a');else b.style.setProperty('background','#d1d5db','important');c.style.transform=notifOn?'translateX(1.25rem)':'translateX(0)';b.setAttribute('aria-pressed',notifOn);}
 toggleNotification=function(){notifOn=!notifOn;localStorage.setItem('otanic_notif',notifOn);paintNotif();};
 /* ---------- persist profile edits into the account list ---------- */
 function userSync(k,v){if(k!=='otanic_user')return;try{const u=JSON.parse(v),i=registeredUsers.findIndex(x=>x.salt&&x.salt===u.salt);if(i>-1){registeredUsers[i]=u;localStorage.setItem('otanic_all_users',JSON.stringify(registeredUsers));}}catch(e){}}
@@ -6361,6 +6357,7 @@ body.dark .sx-panel svg text{fill:var(--d-mut)}
   var max=parseFloat(($('max-price')||{}).value)||Infinity,so=($('sort-select')||{}).value||'new';
   var f=products.filter(function(p){return !(p.stock!=null&&Number(p.stock)<=0)&&(currentCategory==='all'||currentCategory==='disc'||p.category===currentCategory)&&p.priceUSD*RATES[currency]<=max&&(p.name_kk+' '+(p.name_ru||'')+' '+(p.name_en||'')+' '+p.desc_kk).toLowerCase().indexOf(searchQuery)>-1;});
   if(so==='asc')f.sort(function(a,b){return a.priceUSD-b.priceUSD;});else if(so==='desc')f.sort(function(a,b){return b.priceUSD-a.priceUSD;});else if(so==='rate')f.sort(function(a,b){return avgRate(b)-avgRate(a);});else f.reverse();
+if(so==='new'&&window.__kgMix){var mx=window.__kgMix;f.sort(function(a,b){return (a.id in mx?mx[a.id]:-1)-(b.id in mx?mx[b.id]:-1);});}
 if(so==='disc'||currentCategory==='disc'){var _d=window.__kgDisc||{};f=f.filter(function(p){var x=_d[p.id];return x&&(x.discount_left==null||Number(x.discount_left)>0);});}
 if(f.length)g.innerHTML=f.map(kgcCard).join('');else if(so==='disc'||currentCategory==='disc')g.innerHTML='<p class="col-span-full text-center text-gray-400 text-sm py-10">'+({ru:'Скидок пока нет',en:'No discounts yet'}[currentLang]||'Әзірге жеңілдік жоқ')+'</p>';
  }
@@ -8435,7 +8432,6 @@ new MutationObserver(ic).observe(document.body,{attributes:true,attributeFilter:
 body.dark .kgr-g{background:var(--d-card);border-color:var(--d-line);box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .kgr-row{display:flex;align-items:center;width:100%;padding:0 16px;background:none;border:0;text-align:left;font-size:15px;font-weight:700;color:#374151;cursor:pointer}
 body.dark .kgr-row{color:var(--d-ink)}
-.kgr-row:active{background:rgba(249,115,22,.08)}
 .kgr-ic{flex:none;width:28px;margin-right:14px;text-align:center;font-size:18px;color:#f97316}
 body.dark .kgr-ic{color:var(--d-gold)}
 .kgr-ic.kgr-ink{color:#000}body.dark .kgr-ic.kgr-ink{color:#fff}
@@ -8446,8 +8442,6 @@ body.dark .kgr-tx{border-bottom-color:var(--d-line)}
 body.dark .kgr-ch{color:var(--d-mut)}
 .kgr-or{color:#ea580c}body.dark .kgr-or{color:var(--d-gold)}
 #info-dropdown-box{border-top:1px solid #eceef2}body.dark #info-dropdown-box{border-top-color:var(--d-line)}
-#user-profile button.sel.kgr-row{background:#fef3c7!important}
-body.dark #user-profile button.sel.kgr-row{background:rgba(232,176,74,.12)!important}
 .kgr-cap{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9ca3af;margin:0 0 8px 14px}
 body.dark .kgr-cap{color:var(--d-mut)}
 .kgr-logout{display:flex;align-items:center;padding:15px 16px;cursor:pointer;font-size:15px;font-weight:700;color:#dc2626}
@@ -9213,5 +9207,28 @@ body.dark #kga-contact input{background:#1f2937;border-color:#374151;color:#f3f4
  ['dm-file','dm-cam'].forEach(function(id){var e=$(id);if(e)e.addEventListener('change',function(){setOpen(false);});});
 })();
 </script>
+<style id="kg-refresh-css">
+#kg-refresh{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);margin-left:-21px;width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;z-index:45;pointer-events:none}
+#kg-refresh::after{content:'';width:22px;height:22px;border-radius:50%;border:3px solid #fed7aa;border-top-color:#f97316;animation:kgRefreshSpin .7s linear infinite}
+body.dark #kg-refresh{background:#101a2e}body.dark #kg-refresh::after{border-color:#1e2b45;border-top-color:#e8b04a}
+@keyframes kgRefreshSpin{to{transform:rotate(360deg)}}
+#products-grid.kg-loading{opacity:.35;transition:opacity .2s}
+</style>
+<script id="kg-refresh-js">(function(){
+var btn=document.getElementById('nav-btn-home'),wasHome=false,busy=false;if(!btn)return;
+var wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+/* басты бетте тұрып батырманы тағы басқанда (екі рет басу) өнімдер жаңарады */
+document.addEventListener('click',function(){var t=document.getElementById('tab-home');wasHome=!!t&&!t.classList.contains('hidden');},true);
+btn.addEventListener('click',async function(){
+ if(!wasHome||busy)return;busy=true;
+ var g=document.getElementById('products-grid'),sp=document.createElement('div');sp.id='kg-refresh';sp.setAttribute('role','status');sp.setAttribute('aria-label','Loading');
+ document.body.appendChild(sp);if(g)g.classList.add('kg-loading');window.scrollTo({top:0,behavior:'smooth'});
+ try{
+  await Promise.all([wait(800),Promise.race([Promise.resolve(window.loadProducts&&window.loadProducts()),wait(8000)])]);
+  var mix={};products.forEach(function(p){mix[p.id]=Math.random();});window.__kgMix=mix;renderProducts();
+ }catch(e){console.error(e);}
+ sp.remove();if(g)g.classList.remove('kg-loading');busy=false;
+});
+})();</script>
 </body>
 </html>
