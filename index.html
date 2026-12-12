@@ -9347,5 +9347,18 @@ body.dark #kgmap{background:#0a1222;color:#e8edf5}
  document.addEventListener('focusout',function(e){if(e.target.matches&&e.target.matches(sel))de.classList.remove('kg-typing');});
 })();
 </script>
+<style id="kg-head-fade">
+/* ===== Чат шапкасы: жоғарыдан төмен қарай мөлдірленетін минимал қызғылт сары ===== */
+html body #tab-dm>#dm-topbar#dm-topbar{background:linear-gradient(180deg,rgba(249,115,22,.96) 0%,rgba(249,115,22,.82) 45%,rgba(249,115,22,.5) 72%,rgba(249,115,22,0) 100%)!important;box-shadow:none!important;border-radius:0!important;padding-bottom:30px!important}
+html body.dark #tab-dm>#dm-topbar#dm-topbar,html body.support-mode #tab-dm>#dm-topbar#dm-topbar{background:linear-gradient(180deg,rgba(31,41,55,.96) 0%,rgba(31,41,55,.82) 45%,rgba(31,41,55,.5) 72%,rgba(31,41,55,0) 100%)!important}
+#tab-dm #dm-head b{text-shadow:0 1px 3px rgba(124,45,18,.55)}
+@media (max-width:1023.98px){
+ /* хаттар шапканың астымен өтуі үшін шапка тізімнің үстіне қойылады */
+ html body #tab-dm:not(.hidden){padding-top:0!important}
+ html body #tab-dm:not(.hidden)>#dm-topbar#dm-topbar{position:absolute!important;top:0;left:0;right:0;margin:0!important;padding-top:calc(env(safe-area-inset-top,0px) + 12px)!important}
+ html body #tab-dm:not(.hidden)>div.max-w-2xl{padding-top:calc(env(safe-area-inset-top,0px) + 82px)!important}
+ html body #tab-dm:not(.hidden)>div.max-w-2xl>div:first-child{top:calc(env(safe-area-inset-top,0px) + 70px)}
+}
+</style>
 </body>
 </html>
