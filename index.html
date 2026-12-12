@@ -1722,6 +1722,12 @@ body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode
             isDarkMode = !isDarkMode;
             localStorage.setItem('otanic_dark_mode', isDarkMode);
             applyTheme();
+            // қараңғыға: оңға айналады, аққа: солға айналады
+            ['hdr-theme-btn','theme-circle-bg','kgl-th'].forEach(function(id){
+                const b = document.getElementById(id); if(!b) return;
+                b.classList.remove('kg-spin-r','kg-spin-l'); void b.offsetWidth;
+                b.classList.add(isDarkMode ? 'kg-spin-r' : 'kg-spin-l');
+            });
         }
 
         function applyTheme() {
@@ -3694,23 +3700,24 @@ switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='
  /* ---------- аватар: көру және орналастыру ---------- */
  const AV_S=300,AV_OUT=384;
  const akey=n=>{const i=currentUser&&(currentUser.authId||currentUser.salt);return i?('otanic_avatar_'+n+'_'+i):null;};
- const loadImg=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src;});
+ const loadImg=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;if(/^https?:/i.test(src))im.crossOrigin='anonymous';im.src=src;});
  async function fileToOrig(file){const url=URL.createObjectURL(file);try{const im=await loadImg(url),k=Math.min(1,720/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88);}finally{URL.revokeObjectURL(url);}}
  const btnCss='padding:11px 20px;border-radius:99px;font-weight:800;font-size:13px;';
- async function openCropper(src,crop,onDone){
+ async function openCropper(src,crop,onDone,isNew){
   let im;try{im=await loadImg(src);}catch(e){alert(T('Фото оқылмады','Не удалось прочитать фото','Could not read the photo'));return;}
   const iw=im.naturalWidth,ih=im.naturalHeight,S=AV_S,base=Math.max(S/iw,S/ih);
   let zoom=(crop&&crop.zoom)||1,ox=(crop&&crop.ox)||0,oy=(crop&&crop.oy)||0;
   const o=document.createElement('div');o.id='av-crop';
   o.style.cssText='position:fixed;inset:0;z-index:10001;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;touch-action:none;color:#fff';
-  o.innerHTML='<div style="position:absolute;top:0;left:0;right:0;padding:16px;text-align:center;font-weight:800;z-index:3">'+T('Фотоны орналастыру','Расположение фото','Position photo')+'</div>'
-   +'<div id="av-stage" style="position:relative;width:'+S+'px;height:'+S+'px;cursor:grab"><img id="av-img" draggable="false" alt="" style="position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none"><div style="position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 3000px rgba(0,0,0,.72);outline:2px solid rgba(255,255,255,.9);pointer-events:none"></div></div>'
-   +'<div style="position:relative;z-index:3;margin-top:28px;width:260px"><input id="av-zoom" type="range" min="1" max="4" step="0.01" style="width:100%"></div>'
-   +'<div style="position:relative;z-index:3;display:flex;gap:12px;margin-top:22px"><button type="button" id="av-cancel" style="'+btnCss+'background:#374151;color:#fff">'+T('Болдырмау','Отмена','Cancel')+'</button><button type="button" id="av-ok" style="'+btnCss+'background:#f59e0b;color:#111">'+T('Сақтау','Сохранить','Save')+'</button></div>';
-  document.body.appendChild(o);
+   o.innerHTML='<div style="position:absolute;top:0;left:0;right:0;height:68px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:3"><span style="font-weight:800">'+T('Профиль фотосы','Фото профиля','Profile photo')+'</span><button type="button" id="av-ok" style="'+btnCss+'background:#f59e0b;color:#111;visibility:hidden">'+T('Сақтау','Сохранить','Save')+'</button></div>'
+    +'<div id="av-stage" style="position:relative;width:'+S+'px;height:'+S+'px;cursor:grab"><img id="av-img" draggable="false" alt="" style="position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none"><div style="position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 3000px rgba(0,0,0,.6);outline:2px solid rgba(255,255,255,.9);pointer-events:none"></div></div>'
+    +'<div style="position:relative;z-index:3;margin-top:28px;width:260px"><input id="av-zoom" type="range" min="1" max="4" step="0.01" style="width:100%"></div>'
+    +'<button type="button" id="av-cancel" style="'+btnCss+'position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 28px);min-width:160px;background:#dc2626;color:#fff;z-index:3">'+T('Жабу','Закрыть','Close')+'</button>';
+ document.body.appendChild(o);
   const img=$('av-img'),zr=$('av-zoom');img.src=src;zr.value=zoom;
-  function apply(){const sc=base*zoom,w=iw*sc,h=ih*sc,mx=(w-S)/2,my=(h-S)/2;ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));img.style.width=w+'px';img.style.height=h+'px';img.style.transform='translate(-50%,-50%) translate('+ox+'px,'+oy+'px)';}
-  apply();
+  function apply(){const sc=base*zoom,w=iw*sc,h=ih*sc,mx=(w-S)/2,my=(h-S)/2;ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));img.style.width=w+'px';img.style.height=h+'px';img.style.transform='translate(-50%,-50%) translate('+ox+'px,'+oy+'px)';
+    if(start)$('av-ok').style.visibility=(isNew||Math.abs(zoom-start.zoom)>.005||Math.abs(ox-start.ox)>.5||Math.abs(oy-start.oy)>.5)?'visible':'hidden';}
+   let start=null;apply();start={zoom:zoom,ox:ox,oy:oy};apply();
   const ptrs=new Map();let pd=0;
   o.addEventListener('pointerdown',e=>{if(e.target.closest('#av-zoom,button'))return;try{o.setPointerCapture(e.pointerId);}catch(_){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const v=[...ptrs.values()];pd=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);}});
   o.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
@@ -3738,39 +3745,31 @@ switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='
   const f=ev&&ev.target&&ev.target.files&&ev.target.files[0];
   try{if(ev&&ev.target)ev.target.value='';}catch(e){}
   if(!f||!/^image\//.test(f.type))return;
-  try{const orig=await fileToOrig(f);openCropper(orig,null,(b,c)=>commitAvatar(b,c,orig));}
+  try{const orig=await fileToOrig(f);openCropper(orig,null,(b,c)=>commitAvatar(b,c,orig),true);}
   catch(e){alert(T('Фото оқылмады','Не удалось прочитать фото','Could not read the photo'));}
  };
- function showViewer(src,own){
-  const o=document.createElement('div');o.id='av-view';
-  o.style.cssText='position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px';
-  const b=(id,t,bg,c)=>'<button type="button" id="'+id+'" style="'+btnCss+'background:'+bg+';color:'+c+'">'+t+'</button>';
-  o.innerHTML='<img id="av-view-img" alt="" style="max-width:92vw;max-height:68vh;object-fit:contain;border-radius:14px">'
-   +'<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">'
-   +(own?b('av-adj',T('Орналасуын өзгерту','Изменить положение','Adjust position'),'#f59e0b','#111')+b('av-rep',T('Фотоны ауыстыру','Заменить фото','Replace photo'),'#374151','#fff'):'')
-   +b('av-x',T('Жабу','Закрыть','Close'),'#1f2937','#fff')+'</div>';
-  document.body.appendChild(o);
-  let orig=null;
-  if(own){try{const k=akey('orig');orig=k&&localStorage.getItem(k);}catch(e){}}
-  $('av-view-img').src=orig||src;
-  o.addEventListener('click',e=>{if(e.target===o)o.remove();});
-  $('av-x').onclick=()=>o.remove();
-  if(own){
-   $('av-adj').onclick=()=>{o.remove();let crop=null;try{const k=akey('crop');crop=k?JSON.parse(localStorage.getItem(k)||'null'):null;}catch(e){}
-    const base=orig||src;openCropper(base,orig?crop:null,(bl,c)=>commitAvatar(bl,c,base));};
-   $('av-rep').onclick=()=>{o.remove();const fi=$('avatar-file-input');if(fi)fi.click();};
+  function showViewer(src){
+   const o=document.createElement('div');o.id='av-view';
+   o.style.cssText='position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px';
+   o.innerHTML='<img id="av-view-img" alt="" style="max-width:92vw;max-height:68vh;object-fit:contain;border-radius:14px"><button type="button" id="av-x" style="'+btnCss+'background:#dc2626;color:#fff">'+T('Жабу','Закрыть','Close')+'</button>';
+   document.body.appendChild(o);
+   $('av-view-img').src=src;
+   o.addEventListener('click',e=>{if(e.target===o)o.remove();});
+   $('av-x').onclick=()=>o.remove();
   }
- }
- window.openAvatarViewer=function(){
-  if(isSupportMe())return;
-  const a=currentUser&&currentUser.avatar;
-  if(!a){const fi=$('avatar-file-input');if(fi)fi.click();return;}
-  showViewer(a,true);
- };
+  /* өз аватарын басқанда бірден орналастыру терезесі ашылады */
+  window.openAvatarViewer=function(){
+   if(isSupportMe())return;
+   const a=currentUser&&currentUser.avatar;
+   if(!a){const fi=$('avatar-file-input');if(fi)fi.click();return;}
+   let orig=null,crop=null;
+   try{const k=akey('orig'),c=akey('crop');orig=k&&localStorage.getItem(k);crop=c?JSON.parse(localStorage.getItem(c)||'null'):null;}catch(e){}
+   const base=orig||a;openCropper(base,orig?crop:null,(bl,c)=>commitAvatar(bl,c,base));
+  };
  /* чаттағы аватарларды басып үлкейтіп көру */
  document.addEventListener('click',e=>{
   const im=e.target.closest&&e.target.closest('#dm-head img[data-av],#dm-list img[data-av]');
-  if(!im)return;e.stopPropagation();e.preventDefault();showViewer(im.getAttribute('src'),false);
+  if(!im)return;e.stopPropagation();e.preventDefault();showViewer(im.getAttribute('src'));
  },true);
 })();
 </script>
@@ -8969,8 +8968,10 @@ body.dark #kg-sc .ft{background:#111827;border-color:#1f2937}body.dark #kg-sc .f
 .kg-hbtn{position:relative;width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(249,115,22,.10);color:#f97316;border:1px solid rgba(249,115,22,.22);font-size:16px;transition:transform .15s,background .2s}
 .kg-hbtn:active{transform:scale(.92)}
 body.dark .kg-hbtn{background:rgba(232,176,74,.12);color:#f2c46d;border-color:rgba(232,176,74,.3)}
-#hdr-theme-btn i{animation:kgspin .35s ease}
-@keyframes kgspin{from{transform:rotate(-90deg) scale(.5);opacity:0}}
+#hdr-theme-btn.kg-spin-r::after,#theme-circle-bg.kg-spin-r::after,#kgl-th.kg-spin-r::after{animation:kgSpinR .6s ease}
+#hdr-theme-btn.kg-spin-l::after,#theme-circle-bg.kg-spin-l::after,#kgl-th.kg-spin-l::after{animation:kgSpinL .6s ease}
+@keyframes kgSpinR{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes kgSpinL{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
 .kg-hbadge{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;line-height:17px;text-align:center}
 .kg-hbadge:empty{display:none}
 body.seller-mode #hdr-msg-btn,body.support-mode #hdr-msg-btn,body.courier-mode #hdr-msg-btn{display:none}
