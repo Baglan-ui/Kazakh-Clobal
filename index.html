@@ -1103,7 +1103,7 @@ body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode
 <div id="dm-topbar" class="flex items-center gap-2 mb-2 px-2 py-2 rounded-2xl shadow" style="background:#f97316;color:#fff"><button type="button" onclick="switchTab('inbox')" aria-label="Артқа" class="w-9 h-9 rounded-full shrink-0" style="background:rgba(255,255,255,.18)"><i class="fa-solid fa-arrow-left"></i></button><div class="dm-hwrap"><div id="dm-head" class="flex items-center gap-2 min-w-0 flex-1"></div></div></div>
 <div id="dm-prod"></div>
 <div id="dm-list" class="space-y-1.5 rounded-2xl p-2.5 min-h-[55vh]" style="background:transparent"></div></div>
-<div id="dm-composer" class="fixed left-0 right-0 z-30 border-t p-2" style="bottom:64px;background:#fffbeb"><div id="dm-preview" class="max-w-2xl mx-auto"></div><div class="max-w-2xl mx-auto flex items-end gap-2"><button type="button" id="dm-plus-btn" onclick="kgAttachToggle()" aria-label="Қосу" class="w-11 h-11 rounded-full flex items-center justify-center shrink-0"><i class="fa-solid fa-plus"></i></button><input type="file" id="dm-file" accept="image/*" class="hidden" onchange="dmPickPhoto(event)"><input type="file" id="dm-cam" accept="image/*" capture="environment" class="hidden" onchange="dmPickPhoto(event)"><input type="file" id="dm-doc" class="hidden" onchange="kgAttachDoc(event)">
+<div id="dm-composer" class="fixed left-0 right-0 z-30 border-t p-2" style="bottom:64px;background:#fffbeb"><div id="dm-preview" class="max-w-2xl mx-auto"></div><div class="max-w-2xl mx-auto flex items-end gap-2"><button type="button" id="dm-plus-btn" onclick="kgAttachToggle()" aria-label="Қосу" class="w-11 h-11 rounded-full flex items-center justify-center shrink-0"><i class="fa-solid fa-plus kgp-plus"></i><i class="fa-regular fa-keyboard kgp-kb"></i></button><input type="file" id="dm-file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="dmPickPhoto(event)"><input type="file" id="dm-cam" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="dmPickPhoto(event)"><input type="file" id="dm-doc" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="kgAttachDoc(event)">
 <textarea id="dm-input" rows="1" maxlength="500" placeholder="Хабарлама жазыңыз..." class="flex-1 border rounded-3xl px-4 py-2.5 text-sm resize-none bg-white" style="border-color:#fcd34d"></textarea>
 <button type="button" id="dm-send-btn" aria-label="Жіберу" class="w-11 h-11 rounded-full text-white items-center justify-center shrink-0" style="background:#f97316;display:none"><i class="fa-solid fa-paper-plane"></i></button><button type="button" id="dm-mic-btn" aria-label="Дауыс жазу" class="w-11 h-11 rounded-full text-white flex items-center justify-center shrink-0" style="background:#f97316;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"><i class="fa-solid fa-microphone"></i></button></div><div id="dm-attach" class="max-w-2xl mx-auto"><div class="kga-grid"><button type="button" class="kga-i" onclick="kgAttach('photo')"><span class="kga-c" style="color:#3b82f6"><i class="fa-solid fa-images"></i></span><b data-k="Фото" data-r="Фото" data-e="Photo">Фото</b></button><button type="button" class="kga-i" onclick="kgAttach('camera')"><span class="kga-c" style="color:#374151"><i class="fa-solid fa-camera"></i></span><b data-k="Камера" data-r="Камера" data-e="Camera">Камера</b></button><button type="button" class="kga-i" onclick="kgAttach('loc')"><span class="kga-c" style="color:#10b981"><i class="fa-solid fa-location-dot"></i></span><b data-k="Орналасу" data-r="Местоположение" data-e="Location">Орналасу</b></button><button type="button" class="kga-i" onclick="kgAttach('contact')"><span class="kga-c" style="color:#6b7280"><i class="fa-solid fa-circle-user"></i></span><b data-k="Контакт" data-r="Контакт" data-e="Contact">Контакт</b></button><button type="button" class="kga-i" onclick="kgAttach('doc')"><span class="kga-c" style="color:#0ea5e9"><i class="fa-solid fa-file"></i></span><b data-k="Құжат" data-r="Документ" data-e="Document">Құжат</b></button></div></div></div></div>
 <div id="tab-feed" class="tab-content hidden"><div class="max-w-2xl mx-auto" style="padding-bottom:110px">
@@ -9134,7 +9134,7 @@ html body #dm-list .dm-voice .tk.rd{color:#0ea5e9}
 </style>
 <style id="kg-attach-css">
 #dm-plus-btn{background:transparent!important;color:#f97316;font-size:24px;box-shadow:none!important;transition:transform .25s}
-#dm-plus-btn.open{transform:rotate(45deg)}
+#dm-plus-btn .kgp-kb{display:none;font-size:26px}#dm-plus-btn.open .kgp-plus{display:none}#dm-plus-btn.open .kgp-kb{display:block}
 #dm-attach{max-height:0;overflow:hidden;opacity:0;transition:max-height .3s ease,opacity .2s ease,padding .3s ease;padding:0 4px}
 #dm-attach.open{max-height:300px;opacity:1;padding:14px 4px 10px}
 #dm-attach .kga-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
@@ -9162,7 +9162,7 @@ body.dark #kga-contact input{background:#1f2937;border-color:#374151;color:#f3f4
  function paintLabels(){document.querySelectorAll('#dm-attach b[data-k]').forEach(function(b){b.textContent=T(b.dataset.k,b.dataset.r,b.dataset.e);});}
  function setOpen(on){var a=$('dm-attach'),b=$('dm-plus-btn');if(!a||!b)return;if(on)paintLabels();a.classList.toggle('open',on);b.classList.toggle('open',on);
   if(on){setTimeout(function(){var l=$('dm-list');if(l&&l.parentElement)l.parentElement.scrollTop=l.parentElement.scrollHeight;},320);}}
- window.kgAttachToggle=function(){var a=$('dm-attach');setOpen(!(a&&a.classList.contains('open')));};
+ window.kgAttachToggle=function(){var a=$('dm-attach');if(a&&a.classList.contains('open')){setOpen(false);var t=$('dm-input');if(t)t.focus();}else setOpen(true);};
  function sendText(t){var i=$('dm-input');if(!i||typeof window.sendDM!=='function')return;var d=i.value;i.value=t;window.sendDM();i.value=d;i.dispatchEvent(new Event('input',{bubbles:true}));}
  function note(m){alert(m);}
  function contactForm(){
@@ -9174,8 +9174,8 @@ body.dark #kga-contact input{background:#1f2937;border-color:#374151;color:#f3f4
   $('kgc-s').onclick=function(){var n=$('kgc-n').value.trim(),p=$('kgc-p').value.trim();if(!n&&!p)return;o.remove();sendText('👤 '+(n||'—')+(p?'\n📞 '+p:''));};
   setTimeout(function(){$('kgc-n').focus();},50);}
  window.kgAttach=function(kind){
-  setOpen(false);
-  if(kind==='photo'){$('dm-file').click();return;}
+  if(kind!=='photo')setOpen(false);
+  if(kind==='photo'){var g=$('dm-file');g.click();return;}
   if(kind==='camera'){$('dm-cam').click();return;}
   if(kind==='doc'){$('dm-doc').click();return;}
   if(kind==='loc'){
@@ -9210,6 +9210,7 @@ body.dark #kga-contact input{background:#1f2937;border-color:#374151;color:#f3f4
    if(last<txt.length)frag.appendChild(document.createTextNode(txt.slice(last)));t.parentNode.replaceChild(frag,t);});});}
  var _r=window.renderDM;if(typeof _r==='function')window.renderDM=function(){var r=_r.apply(this,arguments);try{linkify();}catch(e){}return r;};
  var ta=$('dm-input');if(ta)ta.addEventListener('focus',function(){setOpen(false);});
+ ['dm-file','dm-cam'].forEach(function(id){var e=$(id);if(e)e.addEventListener('change',function(){setOpen(false);});});
 })();
 </script>
 </body>
