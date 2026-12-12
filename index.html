@@ -9240,68 +9240,139 @@ btn.addEventListener('click',async function(){
 <style>
 .kgmap-btn{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;margin:4px 0 8px;border-radius:12px;border:1px solid #fdba74;background:transparent;color:#ea580c;font-weight:800;font-size:12px}
 body.dark .kgmap-btn{border-color:#f97316;color:#fb923c}
-#kgmap{position:fixed;inset:0;z-index:100010;display:flex;flex-direction:column;background:#fff;color:#1f2937;font-size:13px}
-body.dark #kgmap{background:#0a1222;color:#e8edf5}
-#kgmap .top{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;font-weight:800}
-#kgmap .top button{width:34px;height:34px;font-size:18px}
-#kgmap-view{flex:1;min-height:0}
-#kgmap .bot{padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:8px}
-#kgmap .bot button{padding:12px;border-radius:14px;font-weight:800;border:1px solid #f97316;color:#f97316}
-#kgmap .bot button.ok{background:#f97316;color:#fff}
-#kgmap .bot button:disabled{opacity:.45}
+#kgmap{position:fixed;inset:0;z-index:100010;display:flex;flex-direction:column;background:#fff;color:#1f2937;font-size:13px;color-scheme:light}
+#kgmap .top{display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px}
+#kgmap .top input{flex:1;min-width:0;height:42px;border:1px solid #fdba74;border-radius:99px;padding:0 16px;font-size:16px;background:#fff!important;color:#1f2937!important}
+#kgmap .top button{flex:none;width:42px;height:42px;border-radius:50%;font-size:17px;background:#fff7ed;color:#ea580c}
+#kgmap-view{flex:1;min-height:0;background:#fff}
+#kgmap .bot{padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;gap:8px;border-top:1px solid #fde7c7}
+#kgmap-txt{font-weight:700;color:#6b7280;text-align:center}
+#kgmap-list{display:flex;flex-direction:column;gap:5px;max-height:26vh;overflow-y:auto}
+#kgmap .row{display:flex;gap:8px;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid #fde7c7;color:#1f2937;font-size:12px}
+#kgmap .row b{flex:none;width:30px;color:#ea580c}
+#kgmap .row.on{border:2px solid #f97316;background:#fff7ed}
+#kgmap .acts{display:flex;gap:8px}
+#kgmap .acts button{flex:1;padding:12px;border-radius:14px;font-weight:800;border:1px solid #f97316;color:#ea580c}
+#kgmap .acts button.ok{background:#f97316;color:#fff}
+#kgmap button:disabled{opacity:.45}
 </style>
 <script>
-/* ===== Мекенжайды карта арқылы енгізу (Leaflet + OpenStreetMap) ===== */
+/* ===== Мекенжайды карта арқылы енгізу (MapLibre глобус + OpenStreetMap) ===== */
 (function(){
  var $=function(i){return document.getElementById(i);};
  function lang(){try{return localStorage.getItem('otanic_lang')||'kk';}catch(e){return 'kk';}}
  function T(k,r,e){var l=lang();return l==='ru'?r:l==='en'?e:k;}
  function label(){return '📍 '+T('Картадан таңдау','Выбрать на карте','Pick on map');}
- var loading=null;
+ var loading=null,VER='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/';
  function load(){
-  if(window.L)return Promise.resolve();
+  if(window.maplibregl)return Promise.resolve();
   if(loading)return loading;
-  var base='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/';
-  var c=document.createElement('link');c.rel='stylesheet';c.href=base+'leaflet.css';document.head.appendChild(c);
-  return loading=new Promise(function(res,rej){var s=document.createElement('script');s.src=base+'leaflet.js';s.onload=res;s.onerror=function(){loading=null;s.remove();rej();};document.head.appendChild(s);});
+  var c=document.createElement('link');c.rel='stylesheet';c.href=VER+'maplibre-gl.css';document.head.appendChild(c);
+  return loading=new Promise(function(res,rej){var s=document.createElement('script');s.src=VER+'maplibre-gl.js';s.onload=res;s.onerror=function(){loading=null;s.remove();rej();};document.head.appendChild(s);});
+ }
+ /* картадағы атаулар үш тілде: қазақша, орысша, ағылшынша (бірдейі қайталанбайды) */
+ function names(sep){
+  return ['let','k',['coalesce',['get','name:kk'],['get','name'],''],
+          'r',['coalesce',['get','name:ru'],['get','name'],''],
+          'e',['coalesce',['get','name:en'],['get','name_en'],['get','name:latin'],['get','name'],''],
+          ['concat',['var','k'],
+            ['case',['!=',['var','r'],['var','k']],['concat',sep,['var','r']],''],
+            ['case',['all',['!=',['var','e'],['var','k']],['!=',['var','e'],['var','r']]],['concat',sep,['var','e']],'']]];
+ }
+ function decorate(map){
+  map.setProjection({type:'globe'});
+  map.getStyle().layers.forEach(function(l){
+   if(l.type!=='symbol'||!l.layout||!l.layout['text-field'])return;
+   if(JSON.stringify(l.layout['text-field']).indexOf('name')<0)return;
+   var line=String(JSON.stringify(l.layout['symbol-placement']||'')).indexOf('line')>=0;
+   map.setLayoutProperty(l.id,'text-field',names(line?' · ':'\n'));
+  });
+  if(map.getSource('openmaptiles'))map.addLayer({id:'kg-house',type:'symbol',source:'openmaptiles','source-layer':'housenumber',minzoom:16.5,
+   layout:{'text-field':['get','housenumber'],'text-font':['Noto Sans Regular'],'text-size':12},paint:{'text-color':'#7c2d12','text-halo-color':'#fff','text-halo-width':1.5}});
+ }
+ /* Nominatim: секундына бір сұраудан асырмаймыз */
+ var last=0,queue=Promise.resolve();
+ function osm(path,alive){
+  var run=queue.then(function(){
+   if(!alive())throw 0;
+   return new Promise(function(res){setTimeout(res,Math.max(0,last+1100-Date.now()));}).then(function(){
+    if(!alive())throw 0;last=Date.now();
+    return fetch('https://nominatim.openstreetmap.org/'+path).then(function(r){if(!r.ok)throw 0;return r.json();});
+   });
+  });
+  queue=run.catch(function(){});return run;
  }
  function open(done){
   if($('kgmap'))return;
   var o=document.createElement('div');o.id='kgmap';
-  o.innerHTML='<div class="top"><span>'+T('Мекенжайды картадан белгілеңіз','Отметьте адрес на карте','Mark your address on the map')+'</span><button type="button" id="kgmap-x" aria-label="'+T('Жабу','Закрыть','Close')+'">✕</button></div><div id="kgmap-view"></div><div class="bot"><div id="kgmap-txt" aria-live="polite">'+T('Үйіңіз тұрған жерді басыңыз','Нажмите на место вашего дома','Tap where your home is')+'</div><button type="button" id="kgmap-me">'+T('Менің орным','Моё местоположение','My location')+'</button><button type="button" class="ok" id="kgmap-ok" disabled>'+T('Осы мекенжайды таңдау','Выбрать этот адрес','Use this address')+'</button></div>';
+  o.innerHTML='<form class="top"><input type="search" enterkeyhint="search" autocomplete="off" placeholder="'+T('Мекенжайды жазыңыз','Введите адрес','Type an address')+'"><button type="submit" aria-label="'+T('Іздеу','Искать','Search')+'">🔍</button><button type="button" id="kgmap-x" aria-label="'+T('Жабу','Закрыть','Close')+'">✕</button></form><div id="kgmap-view"></div><div class="bot"><div id="kgmap-txt" aria-live="polite">'+T('Глобусты айналдырып, үйіңізге дейін жақындатыңыз','Вращайте глобус и приближайтесь к своему дому','Spin the globe and zoom in to your home')+'</div><div id="kgmap-list"></div><div class="acts"><button type="button" id="kgmap-globe">🌍 '+T('Глобус','Глобус','Globe')+'</button><button type="button" id="kgmap-me">📍 '+T('Менің орным','Моё место','My location')+'</button><button type="button" class="ok" id="kgmap-ok" disabled>'+T('Таңдау','Выбрать','Select')+'</button></div></div>';
   document.body.appendChild(o);
-  var map=null,pin=null,picked=null,seq=0;
+  var map=null,pin=null,seq=0,found={},sel=lang();
+  if(sel!=='ru'&&sel!=='en')sel='kk';
+  var LANGS=['kk','ru','en'],TAG={kk:'ҚАЗ',ru:'РУС',en:'ENG'};
+  var q=function(x){return o.querySelector(x);};
   function close(){seq++;if(map)map.remove();o.remove();}
-  function txt(t){$('kgmap-txt')&&($('kgmap-txt').textContent=t);}
-  function pick(ll){
-   var n=++seq;picked=null;$('kgmap-ok').disabled=true;
-   if(pin)pin.setLatLng(ll);else pin=L.circleMarker(ll,{radius:10,color:'#fff',weight:3,fillColor:'#f97316',fillOpacity:1}).addTo(map);
-   txt(T('Мекенжай ізделуде…','Ищем адрес…','Looking up the address…'));
-   fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat='+ll.lat+'&lon='+ll.lng+'&accept-language='+lang())
-    .then(function(r){if(!r.ok)throw 0;return r.json();})
-    .then(function(j){if(n!==seq)return;if(!j.address)throw 0;picked=j.address;txt(j.display_name);$('kgmap-ok').disabled=false;})
-    .catch(function(){if(n===seq)txt(T('Мекенжай табылмады. Басқа нүктені басып көріңіз немесе қолмен жазыңыз.','Адрес не найден. Нажмите другую точку или введите вручную.','No address found. Tap another spot or type it in.'));});
+  function txt(t){q('#kgmap-txt').textContent=t;}
+  function paint(){
+   var box=q('#kgmap-list');box.textContent='';
+   LANGS.forEach(function(l){
+    var b=document.createElement('button');b.type='button';b.className='row'+(l===sel?' on':'');
+    var t=document.createElement('b');t.textContent=TAG[l];
+    var v=document.createElement('span');v.textContent=found[l]?found[l].display_name:(found[l]===null?'—':'…');
+    b.appendChild(t);b.appendChild(v);b.onclick=function(){sel=l;paint();};box.appendChild(b);
+   });
+   q('#kgmap-ok').disabled=!(found[sel]&&found[sel].address);
   }
-  $('kgmap-x').onclick=close;
-  $('kgmap-ok').onclick=function(){
-   var a=picked;if(!a)return;
-   var city=a.city||a.town||a.village||a.hamlet||'';
-   var region=a.state||a.region||city;
-   var district=a.city_district||a.county||a.suburb||a.neighbourhood||'';
-   var house=[a.road,a.house_number].filter(Boolean).join(', ');
-   close();done({country:a.country||'',code:a.country_code||'',city:city||region,region:region,area:city&&city!==region?[district,city].filter(Boolean).join(', '):district,district:district,house:house});
+  function pick(ll){
+   var n=++seq,alive=function(){return n===seq;};found={};
+   if(pin)pin.setLngLat(ll);else pin=new maplibregl.Marker({color:'#f97316'}).setLngLat(ll).addTo(map);
+   txt(T('Мекенжай үш тілде ізделуде…','Ищем адрес на трёх языках…','Looking up the address in three languages…'));paint();
+   [sel].concat(LANGS.filter(function(l){return l!==sel;})).forEach(function(l){
+    osm('reverse?format=jsonv2&addressdetails=1&zoom=18&lat='+ll.lat+'&lon='+ll.lng+'&accept-language='+l,alive)
+     .then(function(j){found[l]=j&&j.address?j:null;})
+     .catch(function(){found[l]=null;})
+     .then(function(){if(!alive())return;paint();if(l===sel)txt(found[l]?T('Толтырылатын тілді таңдаңыз','Выберите язык для заполнения','Choose the language to fill in'):T('Мекенжай табылмады. Басқа нүктені басыңыз.','Адрес не найден. Нажмите другую точку.','No address found. Tap another spot.'));});
+   });
+  }
+  function fail(){txt(T('Карта жүктелмеді. Интернетті тексеріңіз.','Карта не загрузилась. Проверьте интернет.','The map did not load. Check your connection.'));}
+  q('#kgmap-x').onclick=close;
+  q('form').onsubmit=function(e){
+   e.preventDefault();var v=q('input').value.trim();if(!v||!map)return;q('input').blur();
+   var n=++seq,alive=function(){return n===seq;};found={};q('#kgmap-list').textContent='';q('#kgmap-ok').disabled=true;
+   txt(T('Ізделуде…','Ищем…','Searching…'));
+   osm('search?format=jsonv2&limit=1&accept-language='+lang()+'&q='+encodeURIComponent(v),alive).then(function(j){
+    if(!alive())return;if(!j.length)throw 0;
+    var ll={lng:+j[0].lon,lat:+j[0].lat};map.flyTo({center:ll,zoom:17,duration:2500});pick(ll);
+   }).catch(function(){if(alive())txt(T('Табылмады. Басқаша жазып көріңіз.','Не найдено. Напишите иначе.','Not found. Try another spelling.'));});
   };
   load().then(function(){
    if(!o.isConnected)return;
-   map=L.map('kgmap-view').setView([48,67],5);
-   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-   map.on('click',function(e){pick(e.latlng);});
-   $('kgmap-me').onclick=function(){
+   map=new maplibregl.Map({container:q('#kgmap-view'),style:'https://tiles.openfreemap.org/styles/liberty',center:[67,45],zoom:0.9,maxZoom:20,attributionControl:{compact:true}});
+   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+   var ready=false;
+   map.on('style.load',function(){ready=true;decorate(map);});
+   map.on('error',function(){if(!ready)fail();});
+   /* алыстан басса жақындайды, көше көрінгенде мекенжай белгіленеді */
+   map.on('click',function(e){
+    var z=map.getZoom();
+    if(z<14){map.flyTo({center:e.lngLat,zoom:Math.min(16,z+4),duration:1400});txt(T('Тағы жақындатып, үйіңізді басыңыз','Приблизьте ещё и нажмите на дом','Zoom in more, then tap your home'));return;}
+    pick(e.lngLat);
+   });
+   q('#kgmap-globe').onclick=function(){map.flyTo({zoom:0.9,duration:2000});};
+   q('#kgmap-me').onclick=function(){
     var no=function(){txt(T('Орныңыз анықталмады. Картадан қолмен белгілеңіз.','Не удалось определить место. Отметьте вручную.','Could not get your location. Mark it by hand.'));};
     if(!navigator.geolocation)return no();
-    navigator.geolocation.getCurrentPosition(function(p){if(!o.isConnected)return;var ll=L.latLng(p.coords.latitude,p.coords.longitude);map.setView(ll,17);pick(ll);},no,{enableHighAccuracy:true,timeout:10000});
+    navigator.geolocation.getCurrentPosition(function(p){if(!o.isConnected)return;var ll={lat:p.coords.latitude,lng:p.coords.longitude};map.flyTo({center:ll,zoom:17,duration:2500});pick(ll);},no,{enableHighAccuracy:true,timeout:10000});
    };
-  }).catch(function(){txt(T('Карта жүктелмеді. Интернетті тексеріңіз.','Карта не загрузилась. Проверьте интернет.','The map did not load. Check your connection.'));});
+   q('#kgmap-ok').onclick=function(){
+    var a=found[sel]&&found[sel].address;if(!a)return;
+    var city=a.city||a.town||a.village||a.hamlet||'';
+    var region=a.state||a.region||city;
+    var district=a.city_district||a.county||a.suburb||a.neighbourhood||'';
+    var house=[a.road,a.house_number].filter(Boolean).join(', ');
+    close();done({country:a.country||'',code:a.country_code||'',city:city||region,region:region,area:city&&city!==region?[district,city].filter(Boolean).join(', '):district,district:district,house:house});
+   };
+  }).catch(fail);
  }
  function put(id,v){var e=$(id);if(!e||!v)return;e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}
  var KK={kz:'Қазақстан',ru:'Ресей',tr:'Түркия',us:'АҚШ',cn:'Қытай',de:'Германия'};
