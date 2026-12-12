@@ -7196,7 +7196,7 @@ html[data-kg-site="main"] #kgv-card{display:none!important}
  try{var _op=window.__onProducts;window.__onProducts=function(){try{if(_op)_op.apply(this,arguments);}finally{loadDisc();}};}catch(e){}
 
  var obT=0;
- new MutationObserver(function(){clearTimeout(obT);obT=setTimeout(function(){try{procMsgs();patch();}catch(e){}},250);}).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(function(){clearTimeout(obT);obT=setTimeout(function(){try{patch();}catch(e){}},250);}).observe(document.body,{childList:true,subtree:true});
  setInterval(function(){
   var id=uid();
   if(id&&id!==lastUid){lastUid=id;window.kgSellerOk=undefined;loadOk();saveLang();iinFor='';}
@@ -9332,6 +9332,19 @@ body.dark #kgmap{background:#0a1222;color:#e8edf5}
    else{put('kgw-r1',a.region);put('kgw-r2',a.area);put('kgw-r3',a.house);}
   });
  }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style>
+@media (max-width:1023.98px){
+ html.kg-typing #tab-dm:not(.hidden) #dm-composer,html.kg-typing #tab-feed:not(.hidden) #feed-composer{padding-bottom:6px!important}
+}
+</style>
+<script>
+(function(){
+ var de=document.documentElement,sel='#dm-input,#feed-input';
+ ['dm-input','feed-input'].forEach(function(id){var e=document.getElementById(id);if(e){e.setAttribute('autocorrect','off');e.setAttribute('spellcheck','false');}});
+ document.addEventListener('focusin',function(e){if(e.target.matches&&e.target.matches(sel)&&matchMedia('(pointer:coarse)').matches)de.classList.add('kg-typing');});
+ document.addEventListener('focusout',function(e){if(e.target.matches&&e.target.matches(sel))de.classList.remove('kg-typing');});
 })();
 </script>
 </body>
