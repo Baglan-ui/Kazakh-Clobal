@@ -3088,7 +3088,7 @@ window.renderDM=function(sc){const l=$('dm-list'),u=userById(dmWith);if(!l||!u||
  const list=dms.filter(x=>(x.f===uid&&x.to===dmWith)||(x.f===dmWith&&x.to===uid));let last='';
  const av=id=>'<span class="shrink-0">'+avh(userById(id)||{name:'?'},'w-7 h-7')+'</span>';
  l.innerHTML=list.length?list.map(x=>{const d=dayLbl(x.t),sep=d!==last?(last=d,`<div class="text-center my-2"><span class="text-[10px] px-2.5 py-0.5 rounded-full shadow-sm" style="background:rgba(255,255,255,.85);color:#f97316">${esc(d)}</span></div>`):'';const mine=x.f===uid;
-  return sep+`<div class="flex items-end gap-1.5 ${mine?'justify-end':'justify-start'}">${(mine||x.v)?'':av(x.f)}<div data-mid="${esc(String(x.id))}" data-ord="${esc(x.ord||'')}" class="dm-msg ${mine?'dm-mine':'dm-theirs'}${x.v?' dm-voice':''} max-w-[72%] px-3 py-1.5 text-[13px] break-words rounded-2xl shadow-sm" style="${mine?'background:#f97316;color:#fff;border-bottom-right-radius:4px':'background:#fff;color:#1f2937;border:1px solid #fde68a;border-bottom-left-radius:4px'}">${x.im?'<img src="'+esc(x.im)+'" class="rounded-lg mb-1 max-h-60 w-full object-cover cursor-pointer" onclick="window.open(this.src)" alt="">':''}${x.d?'<i style="opacity:.75">🚫 Хабарлама өшірілді</i>':''}${x.v?voiceHTML(x.v,x.id,mine,avh(userById(x.f)||{name:'?'},'vp-avi')):''}${x.x?nl(x.x):''}<div class="text-[9px] text-right mt-0.5" style="opacity:.7">${hm(x.t)}${mine?(x.rd?' ✓✓':' ✓'):''}</div></div>${(mine&&!x.v)?av(x.f):''}</div>`;}).join(''):'<p class="text-center text-xs py-10" style="color:#f97316">Хабарлама жазып, әңгіме бастаңыз</p>';
+  return sep+`<div class="flex items-start gap-1.5 ${mine?'justify-end':'justify-start'}">${mine?'':av(x.f)}<div data-mid="${esc(String(x.id))}" data-ord="${esc(x.ord||'')}" class="dm-msg ${mine?'dm-mine':'dm-theirs'}${x.v?' dm-voice':''} max-w-[72%] px-3 py-1.5 text-[13px] break-words rounded-2xl shadow-sm" style="${mine?'background:#f97316;color:#fff;border-top-right-radius:4px':'background:#fff;color:#1f2937;border:1px solid #fde68a;border-top-left-radius:4px'}">${x.im?'<img src="'+esc(x.im)+'" class="rounded-lg mb-1 max-h-60 w-full object-cover cursor-pointer" onclick="window.open(this.src)" alt="">':''}${x.d?'<i style="opacity:.75">🚫 Хабарлама өшірілді</i>':''}${x.v?voiceHTML(x.v,x.id,mine,avh(userById(x.f)||{name:'?'},'vp-avi')):''}${x.x?nl(x.x):''}<div class="text-[9px] text-right mt-0.5" style="opacity:.7">${hm(x.t)}${mine?(x.rd?' ✓✓':' ✓'):''}</div></div>${mine?av(x.f):''}</div>`;}).join(''):'<p class="text-center text-xs py-10" style="color:#f97316">Хабарлама жазып, әңгіме бастаңыз</p>';
  if(dms.some(x=>x.f===dmWith&&x.to===uid&&!x.rd)){dms.forEach(x=>{if(x.f===dmWith&&x.to===uid)x.rd=true;});sb.rpc('mark_dm_read',{other:dmWith}).then(()=>{});dmBadge();}
  if(sc)requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}));};
 window.openInbox=async function(){if(!currentUser||!uid)return;await loadDMs();switchTab('inbox');};
@@ -3118,7 +3118,7 @@ function parseVoice(b){if(typeof b!=='string'||b.indexOf(VOICE_PREFIX)!==0)retur
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const VP_N=34;
 function vpBars(id){let h=0;const q=String(id);for(let i=0;i<q.length;i++)h=(h*31+q.charCodeAt(i))>>>0;let o='';for(let i=0;i<VP_N;i++){h=(h*1103515245+12345)>>>0;o+='<i style="height:'+(18+(h>>>16)%82)+'%;--i:'+i+'"></i>';}return o;}
-function voiceHTML(v,id,mine,av){const side='<span class="vp-side"><span class="vp-av">'+(av||'')+'<i class="fa-solid fa-microphone vp-mic"></i></span><button type="button" class="vp-spd" aria-label="Жылдамдық">1×</button></span>';return '<div class="vp" data-vid="'+esc(String(id))+'">'+(mine?side:'')+'<button type="button" class="vp-btn" aria-label="Тыңдау"><span class="vp-ic"><i class="fa-solid fa-play"></i></span></button><div class="vp-mid"><div class="vp-wave"><b class="vp-knob"></b>'+vpBars(id)+'</div><span class="vp-t">'+mmss(v.s)+'</span></div>'+(mine?'':side)+'</div>';}
+function voiceHTML(v,id,mine,av){return '<div class="vp" data-vid="'+esc(String(id))+'"><button type="button" class="vp-btn" aria-label="Тыңдау"><span class="vp-ic"><i class="fa-solid fa-play" style="margin-left:2px"></i></span></button><div class="vp-mid"><div class="vp-wave"><b class="vp-knob"></b>'+vpBars(id)+'</div><div class="vp-meta"><i class="fa-solid fa-microphone vp-micico"></i><span class="vp-t">'+mmss(v.s)+'</span></div></div><span class="vp-side"><button type="button" class="vp-spd" aria-label="Жылдамдық">1×</button></span></div>';}
 const _dmStyle=document.createElement('style');
 _dmStyle.textContent='.dm-msg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#dm-list div.text-center>span{background:#f3f4f6!important;color:#6b7280!important}@keyframes recp{50%{opacity:.25}}.vp{display:flex;align-items:center;gap:8px;width:165px;max-width:100%}.vp-btn{width:30px;height:30px;border-radius:99px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.14);font-size:11px;color:inherit}.vp-wave{flex:1;height:26px;display:flex;align-items:center;gap:2px}.vp-wave i{flex:1;min-width:2px;border-radius:2px;background:currentColor;opacity:.4;transition:opacity .15s}.vp-wave i.on{opacity:1}.vp.playing .vp-wave i{animation:vpw .7s ease-in-out infinite;animation-delay:calc(var(--i)*45ms)}@keyframes vpw{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}.vp-t{font-size:10px;opacity:.75;flex:none;min-width:28px;text-align:right}';
 document.head.appendChild(_dmStyle);
@@ -7922,7 +7922,7 @@ body.dark .kgd-out{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.4
  function hm(ts){return new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
  function bubble(g){
   return '<div class="kg-greet flex items-end gap-1.5 justify-start" data-g="'+E(g.mid)+'"><span class="shrink-0" style="width:28px;height:28px;border-radius:50%;background:#f97316;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px"><i class="fa-solid fa-headset"></i></span>'
-  +'<div class="max-w-[72%] px-3 py-1.5 text-[13px] break-words rounded-2xl shadow-sm" style="background:#fff;color:#1f2937;border:1px solid #fde68a;border-bottom-left-radius:4px">'
+  +'<div class="max-w-[72%] px-3 py-1.5 text-[13px] break-words rounded-2xl shadow-sm" style="background:#fff;color:#1f2937;border:1px solid #fde68a;border-top-left-radius:4px">'
   +E(T('Сәлеметсіз бе! Қандай көмек қажет?','Здравствуйте! Чем могу помочь?','Hello! How can I help you?'))
   +'<div class="text-[9px] text-right mt-0.5" style="opacity:.7">'+hm(g.ts)+'</div></div></div>';
  }
@@ -9094,27 +9094,40 @@ html body.dark #theme-circle-bg#theme-circle-bg{
 html body #theme-circle-bg#theme-circle-bg::after,
 html body.dark #theme-circle-bg#theme-circle-bg::after{background:#000!important}
 
-/* ===== Дауыстық хабарлама: ақ фон, қысқа ===== */
-html body #dm-list .dm-msg.dm-voice{
-  width:230px!important;max-width:78%!important;padding:8px 10px 18px!important;
-  background:#fff!important;color:#1f2937!important;border:1px solid #fde68a!important;
-  box-shadow:0 1px 2px rgba(0,0,0,.06)!important;
+/* ===== Дауыстық хабарлама: жаңа дизайн, әрқашан ақ фон ===== */
+html body #dm-list .dm-msg.dm-voice,
+html body.dark #dm-list .dm-msg.dm-voice,
+html body.support-mode #dm-list .dm-msg.dm-voice{
+  position:relative;width:244px!important;max-width:78%!important;
+  padding:10px 14px 22px 10px!important;
+  background:#fff!important;color:#111827!important;
+  border:1px solid #e5e7eb!important;border-radius:22px!important;
+  box-shadow:0 2px 10px rgba(17,24,39,.08)!important;
 }
-html body #dm-list .dm-msg.dm-voice.dm-mine{border-color:#fdba74!important;border-bottom-right-radius:5px!important}
-html body #dm-list .dm-msg.dm-voice.dm-theirs{border-bottom-left-radius:5px!important}
-html body #dm-list .dm-voice .vp{gap:8px}
-html body #dm-list .dm-voice .vp-side{width:40px;height:38px}
-html body #dm-list .dm-voice .vp-av,html body #dm-list .dm-voice .vp-avi{width:36px!important;height:36px!important;font-size:14px!important}
-html body #dm-list .dm-voice .vp-mic{font-size:13px;color:#f97316;bottom:-2px}
-html body #dm-list .dm-voice .vp-btn{width:28px;height:28px;font-size:18px;color:#f97316}
-html body #dm-list .dm-voice .vp-wave{height:24px;padding-left:12px}
-html body #dm-list .dm-voice .vp-wave i{background:#d1d5db!important}
+html body #dm-list .dm-msg.dm-voice.dm-mine,
+html body.dark #dm-list .dm-msg.dm-voice.dm-mine,
+html body.support-mode #dm-list .dm-msg.dm-voice.dm-mine{border-color:#fed7aa!important;border-top-right-radius:6px!important}
+html body #dm-list .dm-msg.dm-voice.dm-theirs,
+html body.dark #dm-list .dm-msg.dm-voice.dm-theirs,
+html body.support-mode #dm-list .dm-msg.dm-voice.dm-theirs{border-top-left-radius:6px!important}
+html body #dm-list .dm-msg.dm-voice.vp-active{box-shadow:0 4px 16px rgba(249,115,22,.22)!important}
+html body #dm-list .dm-voice .vp{display:flex;align-items:center;gap:10px;width:100%}
+html body #dm-list .dm-voice .vp-btn{width:42px;height:42px;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff!important;background:linear-gradient(135deg,#fb923c,#f97316)!important;border-radius:50%!important;box-shadow:0 4px 10px rgba(249,115,22,.35)!important;transition:transform .12s}
+html body #dm-list .dm-voice .vp-btn:active{transform:scale(.92)}
+html body #dm-list .dm-voice .vp-ic{display:flex;align-items:center;justify-content:center}
+html body #dm-list .dm-voice .vp-mid{flex:1;min-width:0}
+html body #dm-list .dm-voice .vp-wave{position:relative;height:28px;display:flex;align-items:center;gap:2px;padding:0 6px 0 0}
+html body #dm-list .dm-voice .vp-wave i{flex:1;min-width:2px;max-width:4px;border-radius:3px;background:#e5e7eb!important;opacity:1!important;animation:none!important;transition:background .15s}
 html body #dm-list .dm-voice .vp-wave i.on{background:#f97316!important}
-html body #dm-list .dm-voice .vp-knob{background:#f97316;width:12px;height:12px;margin-top:-6px}
-html body #dm-list .dm-voice .vp-t{color:#6b7280;font-size:11px}
-html body #dm-list .dm-voice .vp-spd,html body #dm-list .dm-voice.dm-theirs .vp-spd{width:40px;height:28px;font-size:12px;background:#fff7ed;color:#c2410c}
-html body #dm-list .dm-voice>div:last-child{bottom:4px;right:12px;font-size:10px;color:#9ca3af}
-html body #dm-list .dm-voice.dm-theirs>div:last-child{right:12px}
+html body #dm-list .dm-voice .vp-knob{display:none!important}
+html body #dm-list .dm-voice .vp-meta{display:flex;align-items:center;gap:5px;margin-top:2px}
+html body #dm-list .dm-voice .vp-micico{font-size:10px;color:#f97316}
+html body #dm-list .dm-voice .vp-t{display:block;color:#6b7280;font-size:11.5px;margin:0;line-height:1.1;font-variant-numeric:tabular-nums}
+html body #dm-list .dm-voice .vp-side{width:auto;height:auto;flex:none;display:flex}
+html body #dm-list .dm-voice .vp-spd{display:none;width:38px;height:24px;font-size:11px;font-weight:700;border-radius:12px;background:#fff7ed!important;color:#c2410c!important;border:1px solid #fed7aa}
+html body #dm-list .dm-voice .vp.playing .vp-spd{display:flex}
+html body #dm-list .dm-voice>div:last-child,
+html body #dm-list .dm-voice.dm-theirs>div:last-child{position:absolute;bottom:6px;right:14px;margin:0!important;font-size:10.5px;line-height:1;color:#9ca3af!important;display:flex;align-items:center;gap:3px}
 html body #dm-list .dm-voice .tk{color:#9ca3af}
 html body #dm-list .dm-voice .tk.rd{color:#0ea5e9}
 </style>
