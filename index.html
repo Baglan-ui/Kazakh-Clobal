@@ -9270,22 +9270,19 @@ body.dark .kgmap-btn{border-color:#f97316;color:#fb923c}
   var c=document.createElement('link');c.rel='stylesheet';c.href=VER+'maplibre-gl.css';document.head.appendChild(c);
   return loading=new Promise(function(res,rej){var s=document.createElement('script');s.src=VER+'maplibre-gl.js';s.onload=res;s.onerror=function(){loading=null;s.remove();rej();};document.head.appendChild(s);});
  }
- /* картадағы атаулар үш тілде: қазақша, орысша, ағылшынша (бірдейі қайталанбайды) */
- function names(sep){
-  return ['let','k',['coalesce',['get','name:kk'],['get','name'],''],
-          'r',['coalesce',['get','name:ru'],['get','name'],''],
-          'e',['coalesce',['get','name:en'],['get','name_en'],['get','name:latin'],['get','name'],''],
-          ['concat',['var','k'],
-            ['case',['!=',['var','r'],['var','k']],['concat',sep,['var','r']],''],
-            ['case',['all',['!=',['var','e'],['var','k']],['!=',['var','e'],['var','r']]],['concat',sep,['var','e']],'']]];
+ /* картадағы атаулар профильде таңдалған тілде; ол тілде атау жоқ болса, жергілікті атауы */
+ function names(){
+  var l=lang();if(l!=='ru'&&l!=='en')l='kk';
+  var a=['coalesce',['get','name:'+l]];
+  if(l==='en')a.push(['get','name_en'],['get','name:latin']);
+  a.push(['get','name'],'');return a;
  }
  function decorate(map){
   map.setProjection({type:'globe'});
   map.getStyle().layers.forEach(function(l){
    if(l.type!=='symbol'||!l.layout||!l.layout['text-field'])return;
    if(JSON.stringify(l.layout['text-field']).indexOf('name')<0)return;
-   var line=String(JSON.stringify(l.layout['symbol-placement']||'')).indexOf('line')>=0;
-   map.setLayoutProperty(l.id,'text-field',names(line?' · ':'\n'));
+   map.setLayoutProperty(l.id,'text-field',names());
   });
   if(map.getSource('openmaptiles'))map.addLayer({id:'kg-house',type:'symbol',source:'openmaptiles','source-layer':'housenumber',minzoom:16.5,
    layout:{'text-field':['get','housenumber'],'text-font':['Noto Sans Regular'],'text-size':12},paint:{'text-color':'#7c2d12','text-halo-color':'#fff','text-halo-width':1.5}});
@@ -9305,7 +9302,7 @@ body.dark .kgmap-btn{border-color:#f97316;color:#fb923c}
  function open(done){
   if($('kgmap'))return;
   var o=document.createElement('div');o.id='kgmap';
-  o.innerHTML='<form class="top"><input type="search" enterkeyhint="search" autocomplete="off" placeholder="'+T('Мекенжайды жазыңыз','Введите адрес','Type an address')+'"><button type="submit" aria-label="'+T('Іздеу','Искать','Search')+'">🔍</button><button type="button" id="kgmap-x" aria-label="'+T('Жабу','Закрыть','Close')+'">✕</button></form><div id="kgmap-view"></div><div class="bot"><div id="kgmap-txt" aria-live="polite">'+T('Глобусты айналдырып, үйіңізге дейін жақындатыңыз','Вращайте глобус и приближайтесь к своему дому','Spin the globe and zoom in to your home')+'</div><div id="kgmap-list"></div><div class="acts"><button type="button" id="kgmap-globe">🌍 '+T('Глобус','Глобус','Globe')+'</button><button type="button" id="kgmap-me">📍 '+T('Менің орным','Моё место','My location')+'</button><button type="button" class="ok" id="kgmap-ok" disabled>'+T('Таңдау','Выбрать','Select')+'</button></div></div>';
+  o.innerHTML='<form class="top"><input type="search" enterkeyhint="search" autocomplete="off" placeholder="'+T('Мекенжайды жазыңыз','Введите адрес','Type an address')+'"><button type="submit" aria-label="'+T('Іздеу','Искать','Search')+'">🔍</button><button type="button" id="kgmap-x" aria-label="'+T('Жабу','Закрыть','Close')+'">✕</button></form><div id="kgmap-view"></div><div class="bot"><div id="kgmap-txt" aria-live="polite">'+T('Глобусты айналдырып, үйіңізге дейін жақындатыңыз','Вращайте глобус и приближайтесь к своему дому','Spin the globe and zoom in to your home')+'</div><div id="kgmap-list"></div><div class="acts"><button type="button" id="kgmap-me">📍 '+T('Менің орным','Моё место','My location')+'</button><button type="button" class="ok" id="kgmap-ok" disabled>'+T('Таңдау','Выбрать','Select')+'</button></div></div>';
   document.body.appendChild(o);
   var map=null,pin=null,seq=0,found={},sel=lang();
   if(sel!=='ru'&&sel!=='en')sel='kk';
@@ -9358,7 +9355,6 @@ body.dark .kgmap-btn{border-color:#f97316;color:#fb923c}
     if(z<14){map.flyTo({center:e.lngLat,zoom:Math.min(16,z+4),duration:1400});txt(T('Тағы жақындатып, үйіңізді басыңыз','Приблизьте ещё и нажмите на дом','Zoom in more, then tap your home'));return;}
     pick(e.lngLat);
    });
-   q('#kgmap-globe').onclick=function(){map.flyTo({zoom:0.9,duration:2000});};
    q('#kgmap-me').onclick=function(){
     var no=function(){txt(T('Орныңыз анықталмады. Картадан қолмен белгілеңіз.','Не удалось определить место. Отметьте вручную.','Could not get your location. Mark it by hand.'));};
     if(!navigator.geolocation)return no();
