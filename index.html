@@ -1054,7 +1054,7 @@ body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode
                 </div>
             </div>
             <div class="flex items-center space-x-2">
-                <span id="dm-badge" class="hidden" style="display:none!important">0</span><button type="button" id="hdr-income-btn" onclick="switchTab('income')" aria-label="Табыс" class="hidden items-center gap-1.5 h-9 px-3 bg-orange-500 text-white rounded-full font-bold text-xs shadow-sm transition active:scale-95"><i class="fa-solid fa-wallet text-sm"></i><span id="hdr-income-lbl">Табыс</span></button><button type="button" id="hdr-cart-btn" onclick="switchTab('cart')" aria-label="Себет"><i class="fa-solid fa-cart-shopping"></i><span id="cart-badge" class="hidden">0</span></button></div>
+                <span id="dm-badge" class="hidden" style="display:none!important">0</span><button type="button" id="hdr-income-btn" onclick="switchTab('income')" aria-label="Табыс" class="hidden items-center justify-center w-9 h-9 bg-orange-500 text-white rounded-full shadow-sm transition active:scale-95"><i class="fa-solid fa-wallet text-sm"></i></button><button type="button" id="hdr-cart-btn" onclick="switchTab('cart')" aria-label="Себет"><i class="fa-solid fa-cart-shopping"></i><span id="cart-badge" class="hidden">0</span></button></div>
         </div>
     </header>
 
@@ -1196,7 +1196,7 @@ body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode
 
                 <!-- Қауіпсіздік бөлімі -->
                 <div class="kgr-g">
-                        <div class="kgr-row" style="cursor:default"><i class="fa-solid fa-shield-halved kgr-ic"></i><span class="kgr-tx"><span id="lbl-sec-header" class="kgr-or">Қауіпсіздік</span></span></div>
+                        <div class="kgr-row" style="cursor:default"><i class="fa-solid fa-shield-halved kgr-ic kgr-ink"></i><span class="kgr-tx"><span id="lbl-sec-header" class="kgr-or">Қауіпсіздік</span></span></div>
                         <button type="button" onclick="openEditProfileModal()" class="kgr-row"><i class="fa-solid fa-user-pen kgr-ic"></i><span class="kgr-tx"><span id="lbl-btn-edit-prof">Профильді өзгерту</span><i class="fa-solid fa-chevron-right kgr-ch"></i></span></button>
                         <button type="button" onclick="openRepublicModal()" class="kgr-row"><i class="fa-solid fa-flag kgr-ic"></i><span class="kgr-tx"><span id="lbl-btn-republic">Республика</span><span class="flex items-center gap-2"><img id="republic-btn-flag" alt="" class="hidden" style="width:24px;height:17px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)"><i class="fa-solid fa-chevron-right kgr-ch"></i></span></span></button>
                         <button type="button" onclick="openChangePhoneModal()" class="kgr-row"><i class="fa-solid fa-envelope kgr-ic"></i><span class="kgr-tx"><span id="lbl-btn-change-phone">Email ауыстыру</span><i class="fa-solid fa-chevron-right kgr-ch"></i></span></button>
@@ -1205,7 +1205,7 @@ body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode
 
                 <!-- Ақпарат бөлімі -->
                 <div class="kgr-g">
-                    <button type="button" onclick="toggleInfoSection()" class="kgr-row"><i class="fa-solid fa-circle-info kgr-ic"></i><span class="kgr-tx kgr-nb"><span id="lbl-info-header" class="kgr-or">Ақпарат</span><i id="info-chevron-icon" class="fa-solid fa-chevron-down kgr-ch transition-transform"></i></span></button>
+                    <button type="button" onclick="toggleInfoSection()" class="kgr-row"><i class="fa-solid fa-circle-info kgr-ic kgr-ink"></i><span class="kgr-tx kgr-nb"><span id="lbl-info-header" class="kgr-or">Ақпарат</span><i id="info-chevron-icon" class="fa-solid fa-chevron-down kgr-ch transition-transform"></i></span></button>
                     <div id="info-dropdown-box" class="hidden">
                         <button type="button" onclick="openPartnersModal()" class="kgr-row"><i class="fa-solid fa-handshake kgr-ic"></i><span class="kgr-tx"><span id="lbl-btn-partners">Серіктестер</span><i class="fa-solid fa-chevron-right kgr-ch"></i></span></button>
                         <button type="button" onclick="openTariffsModal()" class="kgr-row"><i class="fa-solid fa-tags kgr-ic"></i><span class="kgr-tx"><span id="lbl-btn-tariffs">Тарифтер</span><i class="fa-solid fa-chevron-right kgr-ch"></i></span></button>
@@ -8439,6 +8439,7 @@ body.dark .kgr-row{color:var(--d-ink)}
 .kgr-row:active{background:rgba(249,115,22,.08)}
 .kgr-ic{flex:none;width:28px;margin-right:14px;text-align:center;font-size:18px;color:#f97316}
 body.dark .kgr-ic{color:var(--d-gold)}
+.kgr-ic.kgr-ink{color:#000}body.dark .kgr-ic.kgr-ink{color:#fff}
 .kgr-tx{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 0;border-bottom:1px solid #eceef2}
 body.dark .kgr-tx{border-bottom-color:var(--d-line)}
 .kgr-g .kgr-row:last-child>.kgr-tx,.kgr-tx.kgr-nb{border-bottom:0}
@@ -8808,7 +8809,7 @@ if(row){
  row.addEventListener('click',function(e){if(supp){e.stopPropagation();e.preventDefault();}},true);
 }
 /* чат ашылғанда (dm) Хабарлама белгісі жансын */
-if(typeof switchTab==='function'){var _sw=switchTab;switchTab=function(t){var r=_sw.apply(this,arguments);try{if(t==='dm'){var ib=$('nav-btn-inbox');document.querySelectorAll('nav .nav-btn').forEach(function(x){x.classList.toggle('active',x===ib);});}}catch(e){}return r;};window.switchTab=switchTab;}
+if(typeof switchTab==='function'){var _sw=switchTab;switchTab=function(t){var r=_sw.apply(this,arguments);try{if(t==='dm'||t==='inbox'){var ib=$('nav-btn-inbox');document.querySelectorAll('nav .nav-btn').forEach(function(x){x.classList.toggle('active',x===ib);});}}catch(e){}return r;};window.switchTab=switchTab;}
 /* ===== баннердегі бонусты жіберу ===== */
 function toast(t){var o=$('kg-toast2');if(o)o.remove();o=document.createElement('div');o.id='kg-toast2';o.textContent=t;document.body.appendChild(o);setTimeout(function(){if(o.parentNode)o.remove();},2200);}
 async function send(){
@@ -8930,9 +8931,6 @@ body.dark #kg-sc .ft{background:#111827;border-color:#1f2937}body.dark #kg-sc .f
 })();
 </script>
 
-<script id="hdr-income-js">(function(){var T=function(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;};
-function u(){var a=document.getElementById('hdr-income-lbl');kgTxt(a,T('Табыс','Доход','Income'));}
-u();setInterval(u,1500);})();</script>
 <script id="kg-guest-js">
 /* Қонақ: тауар мен таңдаулылар ашық, профиль мен сатып алуда кіру терезесі шығады */
 (function(){
@@ -8988,6 +8986,7 @@ body:not(.seller-mode):not(.support-mode):not(.courier-mode)>nav #nav-btn-cart{d
  var theme=mk('hdr-theme-btn','Тақырыпты ауыстыру',function(){
    toggleAppTheme();paint();
  });
+ var inc=document.getElementById('hdr-income-btn');if(inc)inc.parentNode.insertBefore(theme,inc);
  var msg=mk('hdr-msg-btn','Хабарламалар',function(){openInbox();});
  msg.innerHTML='<i class="fa-solid fa-envelope"></i><span class="kg-hbadge"></span>';
  var nb=document.createElement('span');nb.className='kg-hbadge';if(navCart)navCart.appendChild(nb);
