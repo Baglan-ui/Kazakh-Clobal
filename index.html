@@ -1103,9 +1103,9 @@ body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode
 <div id="dm-topbar" class="flex items-center gap-2 mb-2 px-2 py-2 rounded-2xl shadow" style="background:#f97316;color:#fff"><button type="button" onclick="switchTab('inbox')" aria-label="Артқа" class="w-9 h-9 rounded-full shrink-0" style="background:rgba(255,255,255,.18)"><i class="fa-solid fa-arrow-left"></i></button><div class="dm-hwrap"><div id="dm-head" class="flex items-center gap-2 min-w-0 flex-1"></div></div></div>
 <div id="dm-prod"></div>
 <div id="dm-list" class="space-y-1.5 rounded-2xl p-2.5 min-h-[55vh]" style="background:transparent"></div></div>
-<div id="dm-composer" class="fixed left-0 right-0 z-30 border-t p-2" style="bottom:64px;background:#fffbeb"><div id="dm-preview" class="max-w-2xl mx-auto"></div><div class="max-w-2xl mx-auto flex items-end gap-2"><button type="button" onclick="document.getElementById('dm-file').click()" aria-label="Фото" class="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style="background:#fde68a;color:#f97316"><i class="fa-solid fa-image"></i></button><input type="file" id="dm-file" accept="image/*" class="hidden" onchange="dmPickPhoto(event)">
+<div id="dm-composer" class="fixed left-0 right-0 z-30 border-t p-2" style="bottom:64px;background:#fffbeb"><div id="dm-preview" class="max-w-2xl mx-auto"></div><div class="max-w-2xl mx-auto flex items-end gap-2"><button type="button" id="dm-plus-btn" onclick="kgAttachToggle()" aria-label="Қосу" class="w-11 h-11 rounded-full flex items-center justify-center shrink-0"><i class="fa-solid fa-plus"></i></button><input type="file" id="dm-file" accept="image/*" class="hidden" onchange="dmPickPhoto(event)"><input type="file" id="dm-cam" accept="image/*" capture="environment" class="hidden" onchange="dmPickPhoto(event)"><input type="file" id="dm-doc" class="hidden" onchange="kgAttachDoc(event)">
 <textarea id="dm-input" rows="1" maxlength="500" placeholder="Хабарлама жазыңыз..." class="flex-1 border rounded-3xl px-4 py-2.5 text-sm resize-none bg-white" style="border-color:#fcd34d"></textarea>
-<button type="button" id="dm-send-btn" aria-label="Жіберу" class="w-11 h-11 rounded-full text-white items-center justify-center shrink-0" style="background:#f97316;display:none"><i class="fa-solid fa-paper-plane"></i></button><button type="button" id="dm-mic-btn" aria-label="Дауыс жазу" class="w-11 h-11 rounded-full text-white flex items-center justify-center shrink-0" style="background:#f97316;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"><i class="fa-solid fa-microphone"></i></button></div></div></div>
+<button type="button" id="dm-send-btn" aria-label="Жіберу" class="w-11 h-11 rounded-full text-white items-center justify-center shrink-0" style="background:#f97316;display:none"><i class="fa-solid fa-paper-plane"></i></button><button type="button" id="dm-mic-btn" aria-label="Дауыс жазу" class="w-11 h-11 rounded-full text-white flex items-center justify-center shrink-0" style="background:#f97316;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"><i class="fa-solid fa-microphone"></i></button></div><div id="dm-attach" class="max-w-2xl mx-auto"><div class="kga-grid"><button type="button" class="kga-i" onclick="kgAttach('photo')"><span class="kga-c" style="color:#3b82f6"><i class="fa-solid fa-images"></i></span><b data-k="Фото" data-r="Фото" data-e="Photo">Фото</b></button><button type="button" class="kga-i" onclick="kgAttach('camera')"><span class="kga-c" style="color:#374151"><i class="fa-solid fa-camera"></i></span><b data-k="Камера" data-r="Камера" data-e="Camera">Камера</b></button><button type="button" class="kga-i" onclick="kgAttach('loc')"><span class="kga-c" style="color:#10b981"><i class="fa-solid fa-location-dot"></i></span><b data-k="Орналасу" data-r="Местоположение" data-e="Location">Орналасу</b></button><button type="button" class="kga-i" onclick="kgAttach('contact')"><span class="kga-c" style="color:#6b7280"><i class="fa-solid fa-circle-user"></i></span><b data-k="Контакт" data-r="Контакт" data-e="Contact">Контакт</b></button><button type="button" class="kga-i" onclick="kgAttach('doc')"><span class="kga-c" style="color:#0ea5e9"><i class="fa-solid fa-file"></i></span><b data-k="Құжат" data-r="Документ" data-e="Document">Құжат</b></button></div></div></div></div>
 <div id="tab-feed" class="tab-content hidden"><div class="max-w-2xl mx-auto" style="padding-bottom:110px">
 <div class="flex items-center gap-2 mb-2"><button type="button" onclick="switchTab('home')" aria-label="Артқа" class="w-9 h-9 rounded-full bg-white border shadow-sm"><i class="fa-solid fa-arrow-left"></i></button></div>
 
@@ -9132,5 +9132,85 @@ html body #dm-list .dm-voice.dm-theirs>div:last-child{position:absolute;bottom:4
 html body #dm-list .dm-voice .tk{color:#9ca3af}
 html body #dm-list .dm-voice .tk.rd{color:#0ea5e9}
 </style>
+<style id="kg-attach-css">
+#dm-plus-btn{background:transparent!important;color:#f97316;font-size:24px;box-shadow:none!important;transition:transform .25s}
+#dm-plus-btn.open{transform:rotate(45deg)}
+#dm-attach{max-height:0;overflow:hidden;opacity:0;transition:max-height .3s ease,opacity .2s ease,padding .3s ease;padding:0 4px}
+#dm-attach.open{max-height:300px;opacity:1;padding:14px 4px 10px}
+#dm-attach .kga-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
+#dm-attach .kga-i{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:#1f2937;font-size:12px;text-align:center;line-height:1.15}
+#dm-attach .kga-i b{font-weight:600}
+#dm-attach .kga-c{width:56px;height:56px;border-radius:50%;background:#fff;border:1px solid #fde68a;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;font-size:23px}
+#dm-attach .kga-i:active .kga-c{transform:scale(.92)}
+body.dark #dm-attach .kga-i{color:#f3f4f6}
+body.dark #dm-attach .kga-c{background:#1f2937;border-color:#374151;box-shadow:none}
+body.support-chat #dm-plus-btn,body.support-chat #dm-attach{display:none!important}
+#dm-list .dm-msg a.kg-lnk{text-decoration:underline;word-break:break-all}
+#dm-list .dm-mine a.kg-lnk{color:#fff}#dm-list .dm-theirs a.kg-lnk{color:#c2410c}
+#kga-contact{position:fixed;inset:0;z-index:10080;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#kga-contact .box{width:100%;max-width:480px;background:#fffbeb;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;color:#1f2937}
+#kga-contact input{border:1px solid #fcd34d;border-radius:14px;padding:11px 14px;font-size:14px;background:#fff;color:#1f2937;outline:0}
+#kga-contact .row{display:flex;gap:8px}
+#kga-contact button{flex:1;border-radius:14px;padding:11px;font-weight:700;font-size:14px}
+body.dark #kga-contact .box{background:#111827;color:#f3f4f6}
+body.dark #kga-contact input{background:#1f2937;border-color:#374151;color:#f3f4f6}
+</style>
+<script id="kg-attach-js">
+(function(){
+ var $=function(i){return document.getElementById(i);};
+ function T(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;}
+ function paintLabels(){document.querySelectorAll('#dm-attach b[data-k]').forEach(function(b){b.textContent=T(b.dataset.k,b.dataset.r,b.dataset.e);});}
+ function setOpen(on){var a=$('dm-attach'),b=$('dm-plus-btn');if(!a||!b)return;if(on)paintLabels();a.classList.toggle('open',on);b.classList.toggle('open',on);
+  if(on){setTimeout(function(){var l=$('dm-list');if(l&&l.parentElement)l.parentElement.scrollTop=l.parentElement.scrollHeight;},320);}}
+ window.kgAttachToggle=function(){var a=$('dm-attach');setOpen(!(a&&a.classList.contains('open')));};
+ function sendText(t){var i=$('dm-input');if(!i||typeof window.sendDM!=='function')return;var d=i.value;i.value=t;window.sendDM();i.value=d;i.dispatchEvent(new Event('input',{bubbles:true}));}
+ function note(m){alert(m);}
+ function contactForm(){
+  var o=document.createElement('div');o.id='kga-contact';
+  o.innerHTML='<div class="box"><b>'+T('Контакт жіберу','Отправить контакт','Send contact')+'</b><input id="kgc-n" placeholder="'+T('Аты','Имя','Name')+'"><input id="kgc-p" type="tel" placeholder="'+T('Телефон','Телефон','Phone')+'"><div class="row"><button type="button" id="kgc-x" style="background:#fff;border:1px solid #fcd34d;color:#6b7280">'+T('Бас тарту','Отмена','Cancel')+'</button><button type="button" id="kgc-s" style="background:#f97316;color:#fff">'+T('Жіберу','Отправить','Send')+'</button></div></div>';
+  document.body.appendChild(o);
+  o.addEventListener('click',function(e){if(e.target===o)o.remove();});
+  $('kgc-x').onclick=function(){o.remove();};
+  $('kgc-s').onclick=function(){var n=$('kgc-n').value.trim(),p=$('kgc-p').value.trim();if(!n&&!p)return;o.remove();sendText('👤 '+(n||'—')+(p?'\n📞 '+p:''));};
+  setTimeout(function(){$('kgc-n').focus();},50);}
+ window.kgAttach=function(kind){
+  setOpen(false);
+  if(kind==='photo'){$('dm-file').click();return;}
+  if(kind==='camera'){$('dm-cam').click();return;}
+  if(kind==='doc'){$('dm-doc').click();return;}
+  if(kind==='loc'){
+   if(!navigator.geolocation){note(T('Орналасуды анықтау мүмкін емес','Определение местоположения недоступно','Location is not available'));return;}
+   navigator.geolocation.getCurrentPosition(function(p){var la=p.coords.latitude.toFixed(6),lo=p.coords.longitude.toFixed(6);
+    sendText('📍 '+T('Менің орналасқан жерім','Моё местоположение','My location')+'\nhttps://www.google.com/maps?q='+la+','+lo);},
+    function(){note(T('Орналасуға рұқсат берілмеді','Нет доступа к местоположению','Location permission denied'));},{enableHighAccuracy:true,timeout:12000});
+   return;}
+  if(kind==='contact'){
+   if(navigator.contacts&&navigator.contacts.select){
+    navigator.contacts.select(['name','tel'],{multiple:false}).then(function(r){var c=r&&r[0];if(!c)return;var n=(c.name&&c.name[0])||'',t=(c.tel&&c.tel[0])||'';if(!n&&!t)return;sendText('👤 '+(n||'—')+(t?'\n📞 '+t:''));}).catch(contactForm);
+   }else contactForm();
+  }};
+ window.kgAttachDoc=async function(ev){
+  var f=ev.target.files[0];ev.target.value='';if(!f)return;
+  if(f.size>15*1024*1024){note(T('Файл тым үлкен (15 МБ-қа дейін)','Файл слишком большой (до 15 МБ)','File is too large (up to 15 MB)'));return;}
+  try{var sb=window.sb,u=(await sb.auth.getUser()).data.user;if(!u)throw new Error('auth');
+   var ext=(f.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0],path=u.id+'/doc-'+Date.now()+ext;
+   var up=await sb.storage.from('product-images').upload(path,f,{contentType:f.type||'application/octet-stream'});if(up.error)throw up.error;
+   var url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+   var kb=f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB';
+   sendText('📎 '+f.name.slice(0,80)+' ('+kb+')\n'+url);
+  }catch(e){console.error(e);note(T('Құжат жіберілмеді: ','Документ не отправлен: ','Document not sent: ')+((e&&e.message)||''));}};
+ /* сілтемелерді басуға болатын ету */
+ function linkify(){document.querySelectorAll('#dm-list .dm-msg:not(.dm-voice)').forEach(function(b){
+  var w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,null),n,list=[];
+  while((n=w.nextNode())){if(/https?:\/\/\S+/.test(n.nodeValue)&&!(n.parentNode.closest&&n.parentNode.closest('a')))list.push(n);}
+  list.forEach(function(t){var frag=document.createDocumentFragment(),txt=t.nodeValue,re=/https?:\/\/[^\s<]+/g,last=0,m;
+   while((m=re.exec(txt))){if(m.index>last)frag.appendChild(document.createTextNode(txt.slice(last,m.index)));
+    var a=document.createElement('a');a.className='kg-lnk';a.href=m[0];a.target='_blank';a.rel='noopener';
+    var shown=m[0].indexOf('google.com/maps')>=0?T('Картадан ашу','Открыть на карте','Open in map'):(m[0].indexOf('/doc-')>=0?T('Жүктеп алу','Скачать','Download'):m[0]);a.textContent=shown;frag.appendChild(a);last=re.lastIndex;}
+   if(last<txt.length)frag.appendChild(document.createTextNode(txt.slice(last)));t.parentNode.replaceChild(frag,t);});});}
+ var _r=window.renderDM;if(typeof _r==='function')window.renderDM=function(){var r=_r.apply(this,arguments);try{linkify();}catch(e){}return r;};
+ var ta=$('dm-input');if(ta)ta.addEventListener('focus',function(){setOpen(false);});
+})();
+</script>
 </body>
 </html>
