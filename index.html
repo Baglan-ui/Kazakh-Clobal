@@ -767,10 +767,7 @@ body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shado
     <div id="auth-guard-container" class="hidden fixed inset-0 bg-gray-900 z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4 my-auto">
             
-            <div class="flex items-center justify-between mb-1"><div class="flex items-center gap-2"><button type="button" onclick="closeAuthGuard()" aria-label="Жабу" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold">✕</button><button type="button" id="auth-support-btn" onclick="kgGuestSupport()" class="flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded border border-amber-300 text-orange-500 bg-transparent hover:bg-amber-50 transition"><i class="fa-solid fa-headset"></i><span id="auth-support-lbl">Қолдау</span></button></div><div class="kglx"><div style="display:none"><button type="button" onclick="changeAuthLanguage('kk')" id="lang-btn-kk" class="px-2 py-1 text-[10px] font-bold rounded bg-orange-500 text-white transition">KZ</button>
-                <button type="button" onclick="changeAuthLanguage('ru')" id="lang-btn-ru" class="px-2 py-1 text-[10px] font-bold rounded bg-gray-200 text-gray-700 transition">RU</button>
-                <button type="button" onclick="changeAuthLanguage('en')" id="lang-btn-en" class="px-2 py-1 text-[10px] font-bold rounded bg-gray-200 text-gray-700 transition">EN</button>
-            </div><div class="kgl-dd" id="kgl-dd"><button type="button" class="kgl-btn" id="kgl-cur"><span id="kgl-lab">KZ</span><i class="fa-solid fa-chevron-down"></i></button><div class="kgl-menu"><button type="button" data-l="kk">KZ · Қазақша</button><button type="button" data-l="ru">RU · Русский</button><button type="button" data-l="en">EN · English</button></div></div><button type="button" class="kgl-btn kgl-r" id="kgl-th" aria-label="Theme"><i class="fa-solid fa-circle-half-stroke"></i></button></div></div>
+            <div class="flex items-center justify-between mb-1"><div class="flex items-center gap-2"><button type="button" onclick="closeAuthGuard()" aria-label="Жабу" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold">✕</button><button type="button" id="auth-support-btn" onclick="kgGuestSupport()" class="flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded border border-amber-300 text-orange-500 bg-transparent hover:bg-amber-50 transition"><i class="fa-solid fa-headset"></i><span id="auth-support-lbl">Қолдау</span></button></div></div>
 
             <div class="text-center">
                 <span class="text-3xl font-black tracking-wider text-orange-500">Kazakh<span class="text-xs ml-1 bg-amber-100 text-orange-600 px-2 py-0.5 rounded-full font-bold">GLOBAL</span></span>
@@ -9085,5 +9082,41 @@ html body #hdr-msg-btn#hdr-msg-btn.has-new i{
   },700);
 })();
 </script>
+
+<style id="kg-profile-theme-voice-fix">
+/* ===== Профильдегі тема батырмасы: басқа үшеуі сияқты ақ дөңгелек, қара белгі ===== */
+html body #theme-circle-bg#theme-circle-bg,
+html body.dark #theme-circle-bg#theme-circle-bg{
+  width:48px!important;height:48px!important;border-radius:50%!important;
+  background:#fff!important;border:1px solid #d1d5db!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.06)!important;color:#000!important;
+}
+html body #theme-circle-bg#theme-circle-bg::after,
+html body.dark #theme-circle-bg#theme-circle-bg::after{background:#000!important}
+
+/* ===== Дауыстық хабарлама: ақ фон, қысқа ===== */
+html body #dm-list .dm-msg.dm-voice{
+  width:230px!important;max-width:78%!important;padding:8px 10px 18px!important;
+  background:#fff!important;color:#1f2937!important;border:1px solid #fde68a!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.06)!important;
+}
+html body #dm-list .dm-msg.dm-voice.dm-mine{border-color:#fdba74!important;border-bottom-right-radius:5px!important}
+html body #dm-list .dm-msg.dm-voice.dm-theirs{border-bottom-left-radius:5px!important}
+html body #dm-list .dm-voice .vp{gap:8px}
+html body #dm-list .dm-voice .vp-side{width:40px;height:38px}
+html body #dm-list .dm-voice .vp-av,html body #dm-list .dm-voice .vp-avi{width:36px!important;height:36px!important;font-size:14px!important}
+html body #dm-list .dm-voice .vp-mic{font-size:13px;color:#f97316;bottom:-2px}
+html body #dm-list .dm-voice .vp-btn{width:28px;height:28px;font-size:18px;color:#f97316}
+html body #dm-list .dm-voice .vp-wave{height:24px;padding-left:12px}
+html body #dm-list .dm-voice .vp-wave i{background:#d1d5db!important}
+html body #dm-list .dm-voice .vp-wave i.on{background:#f97316!important}
+html body #dm-list .dm-voice .vp-knob{background:#f97316;width:12px;height:12px;margin-top:-6px}
+html body #dm-list .dm-voice .vp-t{color:#6b7280;font-size:11px}
+html body #dm-list .dm-voice .vp-spd,html body #dm-list .dm-voice.dm-theirs .vp-spd{width:40px;height:28px;font-size:12px;background:#fff7ed;color:#c2410c}
+html body #dm-list .dm-voice>div:last-child{bottom:4px;right:12px;font-size:10px;color:#9ca3af}
+html body #dm-list .dm-voice.dm-theirs>div:last-child{right:12px}
+html body #dm-list .dm-voice .tk{color:#9ca3af}
+html body #dm-list .dm-voice .tk.rd{color:#0ea5e9}
+</style>
 </body>
 </html>
