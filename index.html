@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html data-kg-site="main" lang="kk">
 <head>
-<script id="kg-perf-js">(function(){var si=window.setInterval;window.setInterval=function(f,t){var a=Array.prototype.slice.call(arguments,2);if(typeof f!=='function')return si.apply(window,arguments);return si.call(window,function(){if(document.hidden)return;f.apply(null,a);},t);};
+<script id="kg-perf-js">window.kgTxt=function(e,t){if(e&&e.textContent!==String(t))e.textContent=t;};(function(){var si=window.setInterval;window.setInterval=function(f,t){var a=Array.prototype.slice.call(arguments,2);if(typeof f!=='function')return si.apply(window,arguments);return si.call(window,function(){if(document.hidden)return;f.apply(null,a);},t);};
 document.addEventListener('visibilitychange',function(){document.documentElement.classList.toggle('kg-hid',document.hidden);});})();</script>
     <meta charset="UTF-8">
 <script>(function(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){var m={};var st={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v);if(window.__userSync)window.__userSync(k,String(v));},removeItem:function(k){delete m[k]},clear:function(){m={}}};try{Object.defineProperty(window,'localStorage',{value:st,configurable:true});}catch(_){}}})();</script>
@@ -1730,11 +1730,11 @@ body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode
             const mainBanner = document.getElementById('main-banner-box');
             
             if (isDarkMode) {
-                body.className = "bg-gray-950 text-gray-100 font-sans pb-28 min-h-screen transition-colors duration-200";
+                body.classList.remove('bg-gray-100','text-gray-800'); body.classList.add('bg-gray-950','text-gray-100','dark');
                 if(profileTopBox) profileTopBox.className = "bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-2xl p-5 text-center relative shadow-md";
                 if(mainBanner) mainBanner.className = "bg-gradient-to-r from-orange-500 to-orange-600 rounded-2xl p-5 text-white mb-4 shadow-md relative overflow-hidden";
             } else {
-                body.className = "bg-gray-100 text-gray-800 font-sans pb-28 min-h-screen transition-colors duration-200";
+                body.classList.remove('bg-gray-950','text-gray-100','dark'); body.classList.add('bg-gray-100','text-gray-800');
                 if(profileTopBox) profileTopBox.className = "bg-gray-900 text-white rounded-2xl p-5 text-center relative shadow-md";
                 if(mainBanner) mainBanner.className = "bg-gradient-to-r from-orange-500 to-orange-600 rounded-2xl p-5 text-white mb-4 shadow-md relative overflow-hidden";
             }
@@ -2385,10 +2385,7 @@ async function saveProduct(){if(!requireSeller())return;const v=k=>document.getE
  try{localStorage.setItem('otanic_products',JSON.stringify(customProducts));}catch{err.innerText='Жад толды, кішірек сурет таңдаңыз';err.classList.remove('hidden');return;}
  syncProducts();closeModal('modal-product-form');renderProducts();renderSeller();}
 function deleteProduct(id){if(!requireSeller()||!confirm('Өшіру керек пе?'))return;customProducts=customProducts.filter(p=>!(p.id===id&&p.sellerId===currentUser.email));localStorage.setItem('otanic_products',JSON.stringify(customProducts));syncProducts();renderProducts();renderSeller();}
-function renderSeller(){if(!isSeller())return;const mine=customProducts.filter(p=>p.sellerId===currentUser.email),my=orders.filter(o=>o.items.some(i=>i.sellerId===currentUser.email));
- const rev=my.reduce((s,o)=>s+o.items.filter(i=>i.sellerId===currentUser.email).reduce((a,i)=>a+i.priceUSD,0),0);
- document.getElementById('seller-stats').innerHTML=[['Өнім',mine.length],['Тапсырыс',my.length],['Табыс',fmt(rev)]].map(x=>`<div class="bg-white border rounded-xl p-2"><div class="font-black text-orange-500">${x[1]}</div><div class="text-gray-500">${x[0]}</div></div>`).join('');
- document.getElementById('seller-products').innerHTML=mine.map(p=>`<div class="bg-white border rounded-xl p-2 flex items-center gap-3"><img src="${esc(p.img)}" class="w-12 h-12 rounded-lg object-contain bg-gray-50"><div class="flex-1 text-xs"><b>${esc(p.name_kk)}</b><div class="text-gray-500">${fmt(p.priceUSD)} · ${trStr('қор:',currentLang)} ${p.stock}</div><div class="text-[10px] text-gray-500">${p.trPending?'⏳ '+trStr('Аударылуда...',currentLang):'🌐 KZ RU EN'}</div></div><button onclick="openProductForm(${p.id})" class="text-blue-600 px-2"><i class="fa-solid fa-pen"></i></button><button onclick="deleteProduct(${p.id})" class="text-red-500 px-2"><i class="fa-solid fa-trash"></i></button></div>`).join('')||'<p class="text-xs text-gray-400 text-center py-4">Әлі өнім жоқ. «+ Өнім қосу» батырмасын басыңыз.</p>';
+function renderSeller(){if(!isSeller())return;const my=orders.filter(o=>o.items.some(i=>i.sellerId===currentUser.email));
  document.getElementById('seller-orders').innerHTML=my.map(o=>`<div class="bg-white border rounded-xl p-2 text-[11px]"><b>${esc(o.date)}</b> · ${esc(o.country)}, ${esc(o.region)}, ${esc(o.dist)}, ${esc(o.house)}<br>${o.items.filter(i=>i.sellerId===currentUser.email).map(i=>esc(i.name_kk)).join(', ')}</div>`).join('')||'<p class="text-xs text-gray-400 text-center py-2">Тапсырыс жоқ.</p>';}
 function updateRoleUI(){const b=document.getElementById('nav-btn-seller');if(b){b.classList.toggle('hidden',!isSeller());b.classList.toggle('flex',isSeller());}}
 const _sw=switchTab;switchTab=function(t){if(t==='seller'&&!isSeller()){return;}_sw(t);if(t==='seller')renderSeller();
@@ -2414,8 +2411,6 @@ handleLoginSubmit=async function(e){e.preventDefault();const id=document.getElem
 saveNewPassword=async function(){const p=document.getElementById('fp-new-pass1').value;if(!isLatinPassword(p)){alert('Кемінде 8 таңба, әріп пен сан керек!');return;}
  const u=registeredUsers.find(x=>x.phone===tempResetIdentifier||x.email===tempResetIdentifier);if(u){u.salt=crypto.randomUUID();u.pwHash=await sha(p,u.salt);delete u.password;localStorage.setItem('otanic_all_users',JSON.stringify(registeredUsers));closeForgotPasswordModal();alert('Құпия сөз өзгертілді!');}};
 /* валюта селекторы жойылды: валюта тілге байланған */
-if(isDarkMode)document.body.classList.add('dark');
-const _at=applyTheme;applyTheme=function(){_at();document.body.classList.toggle('dark',isDarkMode);};
 renderProducts();updateRoleUI();
 </script>
 
@@ -2743,7 +2738,7 @@ const saveD=()=>{try{localStorage.setItem(DK,JSON.stringify(dms.slice(-500)));re
 const rd=()=>loadJ(RK,{});
 function markRead(pid){const r=rd(),m=myU();(r[m]=r[m]||{})[pid]=Date.now();try{localStorage.setItem(RK,JSON.stringify(r));}catch(e){}}
 const unread=pid=>{const m=myU(),t0=((rd()[m]||{})[pid])||0;return dms.filter(x=>x.f===pid&&x.to===m&&x.t>t0).length;};
-window.dmBadge=function(){const b=$('dm-badge');if(!b||!currentUser)return;const m=myU(),ps=[...new Set(dms.filter(x=>x.to===m).map(x=>x.f))],n=ps.reduce((a,p)=>a+unread(p),0);b.textContent=n>9?'9+':n;b.classList.toggle('hidden',!n);};
+window.dmBadge=function(){const b=$('dm-badge');if(!b||!currentUser)return;const m=myU(),ps=[...new Set(dms.filter(x=>x.to===m).map(x=>x.f))],n=ps.reduce((a,p)=>a+unread(p),0);kgTxt(b,n>9?'9+':n);b.classList.toggle('hidden',!n);};
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const nl=t=>esc(t).replace(/\n/g,'<br>');
 const role=u=>u&&u.role==='Сатушы'?' <span class="text-[9px] bg-amber-100 text-orange-500 rounded px-1">Сатушы</span>':'';
@@ -3075,7 +3070,7 @@ async function loadDMs(){
  if(!$('tab-inbox').classList.contains('hidden'))renderInbox();
  if(!$('tab-dm').classList.contains('hidden'))renderDM(dms.length>count);
 }
-window.dmBadge=function(){const b=$('dm-badge');if(!b||!currentUser)return;const n=unreadAll();b.textContent=n>9?'9+':n;b.classList.toggle('hidden',!n);};
+window.dmBadge=function(){const b=$('dm-badge');if(!b||!currentUser)return;const n=unreadAll();kgTxt(b,n>9?'9+':n);b.classList.toggle('hidden',!n);};
 const tl=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?hm(t):d.toLocaleDateString([],{day:'2-digit',month:'2-digit'});};
 const dayLbl=t=>{const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5);const L={kk:['Бүгін','Кеше'],ru:['Сегодня','Вчера'],en:['Today','Yesterday']}[currentLang]||['Бүгін','Кеше'];return d.toDateString()===n.toDateString()?L[0]:d.toDateString()===y.toDateString()?L[1]:d.toLocaleDateString();};
 window.renderInbox=function(){const l=$('inbox-list');if(!l||!currentUser)return;const by={};
@@ -3405,12 +3400,8 @@ async function loadSellerOrders(){
  sellerOrders=data||[];renderSeller();
 }
 renderSeller=function(){if(!isSeller())return;
- const mine=customProducts.filter(p=>p.sellerUid?p.sellerUid===uid:p.sellerId===currentUser.email);
  const groups={};sellerOrders.forEach(x=>{(groups[x.order_id]=groups[x.order_id]||[]).push(x);});
  const ids=Object.keys(groups).sort((a,b)=>b-a);
- const rev=sellerOrders.reduce((s,x)=>s+Number(x.price_usd),0);
- $('seller-stats').innerHTML=[['Өнім',mine.length],['Тапсырыс',ids.length],['Табыс',fmt(rev)]].map(x=>`<div class="bg-white border rounded-xl p-2"><div class="font-black text-orange-500">${x[1]}</div><div class="text-gray-500">${x[0]}</div></div>`).join('');
- $('seller-products').innerHTML=mine.map(p=>`<div class="bg-white border rounded-xl p-2 flex items-center gap-3"><img src="${esc(p.img)}" class="w-12 h-12 rounded-lg object-contain bg-gray-50" alt=""><div class="flex-1 text-xs"><b>${esc(p.name_kk)}</b><div class="text-gray-500">${fmt(p.priceUSD)} · ${trStr('қор:',currentLang)} ${p.stock>0?p.stock:'<b class="text-red-600">'+trStr('Таусылды',currentLang)+'</b>'}</div><div class="text-[10px] text-gray-500">${(p.imgs||[]).length} 📷 · ${p.name_ru&&p.name_en?'🌐 KZ RU EN':'🌐 KZ'}</div></div><button onclick="openProductForm(${p.id})" class="text-blue-600 px-2"><i class="fa-solid fa-pen"></i></button><button onclick="deleteProduct(${p.id})" class="text-red-500 px-2"><i class="fa-solid fa-trash"></i></button></div>`).join('')||'<p class="text-xs text-gray-400 text-center py-4">Әлі өнім жоқ. «+ Өнім қосу» батырмасын басыңыз.</p>';
  $('seller-orders').innerHTML=ids.map(oid=>{const g=groups[oid],o=g[0].orders||{},buyer=g[0].buyer_id;
   return `<div class="bg-white border rounded-xl p-2 text-[11px]"><b>${esc(new Date(o.created_at||Date.now()).toLocaleString())}</b> · ${esc(o.buyer_name||'')}<br>${esc(o.country||'')}, ${esc(o.region||'')}, ${esc(o.district||'')}, ${esc(o.house||'')}<br>${g.map(i=>esc(i.name_kk)+' — '+fmt(Number(i.price_usd))).join('<br>')}${buyer&&buyer!==uid?`<button type="button" onclick="openDM('${esc(buyer)}')" class="text-emerald-700 font-bold mt-1 block"><i class="fa-solid fa-envelope"></i> <span>Сатып алушыға жазу</span></button>`:''}</div>`;}).join('')||'<p class="text-xs text-gray-400 text-center py-2">Тапсырыс жоқ.</p>';};
 
@@ -3832,7 +3823,7 @@ let dmWithId=null;
 const _od=window.openDM;
 window.openDM=function(id){dmWithId=id;return _od.apply(this,arguments);};
 const isSupChat=()=>!$('tab-dm').classList.contains('hidden')&&(sup()||(SUP()&&dmWithId===SUP()));
-setInterval(()=>document.body.classList.toggle('support-chat',isSupChat()),150);
+setInterval(()=>document.body.classList.toggle('support-chat',isSupChat()),500);
 const _pp=window.dmPickPhoto;
 window.dmPickPhoto=function(ev){if(isSupChat()){try{ev.target.value='';}catch(e){}return;}return _pp.apply(this,arguments);};
 const _sd=window.sendDM;
@@ -3962,7 +3953,7 @@ document.addEventListener('change',e=>{
     b.innerHTML='<i class="fa-solid fa-envelope text-lg"></i><span id="nav-dm-badge" class="absolute -top-1 right-2 bg-red-500 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center hidden">0</span><span id="nav-inbox-label" class="text-[10px] font-semibold">Хабарлама</span>';
     prof.parentNode.insertBefore(b,prof);
     var src=g('dm-badge');
-    var sync=function(){var d=g('nav-dm-badge'),s=g('dm-badge');if(!d||!s)return;d.textContent=s.textContent;d.classList.toggle('hidden',s.classList.contains('hidden'));};
+    var sync=function(){var d=g('nav-dm-badge'),s=g('dm-badge');if(!d||!s)return;kgTxt(d,s.textContent);d.classList.toggle('hidden',s.classList.contains('hidden'));};
     if(src){new MutationObserver(sync).observe(src,{attributes:true,childList:true,characterData:true,subtree:true});sync();}
   }
 
@@ -5770,7 +5761,7 @@ var BANKX={halyk:{name:'',value:''},freedom:{name:'',value:''}},PEND=[],pendSeen
   var bn=$('nav-btn-banner');
   if(bn&&bn.parentNode===prof.parentNode&&bn.nextSibling)prof.parentNode.insertBefore(nb,bn.nextSibling);else prof.parentNode.insertBefore(nb,prof);
  }
- function navLabel(){var l=$('nav-products-label');if(l)l.textContent=T('Өнімдер','Товары','Products');}
+ function navLabel(){var l=$('nav-products-label');kgTxt(l,T('Өнімдер','Товары','Products'));}
  var _sw=switchTab;
  switchTab=function(t){
   if(t==='products'&&!isSup())t='profile';
@@ -5961,8 +5952,8 @@ const _rd=window.renderDM;window.renderDM=function(){const r=_rd.apply(this,argu
 const st15=document.createElement('style');st15.textContent='.inc-nav{display:none!important}body.seller-mode #hdr-income-btn{display:flex!important}body.seller-mode #nav-btn-fav,body.seller-mode #seller-stats{display:none!important}';document.head.appendChild(st15);
 const inc=document.createElement('div');inc.id='tab-income';inc.className='tab-content hidden';inc.innerHTML='<div class="max-w-5xl mx-auto" style="padding-bottom:90px"><div class="sx-bg"><div class="sx-head"><h2 id="sx-itl">Табыстар</h2><select id="sx-period" class="sx-sel"></select></div><div class="sx-inc" style="margin-top:12px"><div style="display:flex;flex-direction:column;gap:12px;min-width:0"><div id="sx-stats" class="sx-stats"></div><div class="sx-panel"><div id="sx-chart"></div></div><div class="sx-panel"><h3 id="inc-h1" class="sx-ph"></h3><div id="inc-list" class="space-y-2"></div></div></div><div class="sx-panel" style="align-self:start"><h3 id="sx-pt" class="sx-ph">Төлем деректері</h3><div id="sx-banks"></div><button type="button" id="sx-edit" class="sx-edit">Өзгерту</button><div id="inc-pay"></div></div></div></div></div>';document.querySelector('main').appendChild(inc);
 const nbI=document.createElement('button');nbI.id='nav-btn-income';nbI.type='button';nbI.className='nav-btn inc-nav flex-col items-center text-gray-400';nbI.setAttribute('onclick',"switchTab('income')");nbI.innerHTML='<i class="fa-solid fa-wallet text-lg"></i><span class="text-[10px] font-semibold" id="nav-income-label"></span>';$('nav-btn-home').after(nbI);
-const lab15=()=>{document.body.classList.toggle('seller-mode',isSeller()&&!isSup());const a=$('nav-income-label');if(a)a.textContent=T('Табыс','Доходы','Income');const s=$('nav-btn-seller');if(s&&s.querySelector('span'))s.querySelector('span').textContent=T('Тауарлар','Товары','Products');
- const h1=$('inc-h1'),h2=$('inc-h2');if(h1)h1.textContent=T('Түскен ақшалар','Поступившие деньги','Received money');if(h2)h2.textContent=T('Төлем деректері (карта)','Платёжные данные (карты)','Payment details (cards)');};
+const lab15=()=>{document.body.classList.toggle('seller-mode',isSeller()&&!isSup());const a=$('nav-income-label');kgTxt(a,T('Табыс','Доходы','Income'));const s=$('nav-btn-seller');if(s&&s.querySelector('span'))kgTxt(s.querySelector('span'),T('Тауарлар','Товары','Products'));
+ const h1=$('inc-h1'),h2=$('inc-h2');if(h1)kgTxt(h1,T('Түскен ақшалар','Поступившие деньги','Received money'));if(h2)kgTxt(h2,T('Төлем деректері (карта)','Платёжные данные (карты)','Payment details (cards)'));};
 const _sw2=switchTab;
 switchTab=function(t){if(t==='income'&&!isSeller())t='home';const r=_sw2.apply(this,arguments.length?[t]:arguments);
  if(t==='income'){document.querySelectorAll('nav .nav-btn').forEach(b=>b.classList.toggle('active',b.id==='nav-btn-income'));lab15();payForm();loadMine();paintSeller();}return r;};
@@ -5998,7 +5989,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('.cr-take')
  const r=t?await sb.rpc('courier_take',{p_order_id:o}):await sb.rpc('courier_update',{p_order_id:o,p_status:b.dataset.s,p_carrier:($('cr-c-'+o)||{}).value||'',p_track:($('cr-t-'+o)||{}).value||''});
  if(r.error){console.error(r.error);alert(/taken/.test(r.error.message)?'Бұл тапсырысты басқа доставщик алды':'Қате: '+r.error.message);}else note('Тапсырыс қабылданды');
  loadCr();});
-const lab16=()=>{document.body.classList.toggle('courier-mode',isCr()&&!isSup());const a=$('nav-courier-label');if(a)a.textContent=T('Жеткізу','Доставка','Delivery');const h=$('cr-h');if(h)h.textContent='🚚 '+T('Жеткізу','Доставка','Delivery');};
+const lab16=()=>{document.body.classList.toggle('courier-mode',isCr()&&!isSup());const a=$('nav-courier-label');kgTxt(a,T('Жеткізу','Доставка','Delivery'));const h=$('cr-h');kgTxt(h,'🚚 '+T('Жеткізу','Доставка','Delivery'));};
 const _sw3=switchTab;
 switchTab=function(t){if(t==='courier'&&!isCr())t='home';const r=_sw3.apply(this,arguments.length?[t]:arguments);
  if(t==='courier'){document.querySelectorAll('nav .nav-btn').forEach(b=>b.classList.toggle('active',b.id==='nav-btn-courier'));lab16();loadCr();}return r;};
@@ -6044,6 +6035,19 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
 .sx-bank .fa-chevron-right{color:#9ca3af;font-size:12px}
 .sx-edit{width:100%;margin-top:12px;padding:12px;border-radius:14px;background:#f97316;color:#fff;font-weight:800;box-shadow:0 6px 14px rgba(249,115,22,.35)}
 #inc-pay{display:none}#inc-pay.sx-open{display:block;margin-top:10px}
+/* қараңғы тақырып: сатушының тауарлар және табыс беттері */
+body.dark .sx-bg{background:var(--d-card2);border-color:var(--d-line)}
+body.dark .sx-head h2,body.dark .sx-name,body.dark .sx-price,body.dark .sx-stat b,body.dark .sx-ph,body.dark .sx-bank b{color:var(--d-ink)}
+body.dark .sx-card,body.dark .sx-stat,body.dark .sx-panel,body.dark .sx-bank{background:var(--d-card);border-color:var(--d-line);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+body.dark .sx-img{background:#0c1628}
+body.dark .sx-search,body.dark .sx-sel{background:#0c1628;border-color:var(--d-line);color:var(--d-ink)}
+body.dark .sx-search input{background:transparent!important}
+body.dark .sx-stat small,body.dark .sx-bank small,body.dark .sx-acts button.e{color:var(--d-mut)}
+body.dark .sx-chip.ok{background:rgba(34,197,94,.15);color:#4ade80}
+body.dark .sx-chip.low{background:rgba(232,176,74,.15);color:#f2c46d}
+body.dark .sx-chip.out{background:rgba(248,113,113,.15);color:#f87171}
+body.dark .sx-panel svg line{stroke:var(--d-line)}
+body.dark .sx-panel svg text{fill:var(--d-mut)}
 </style>
 <script>
 (function(){
@@ -6075,13 +6079,14 @@ lab16();setInterval(()=>{lab16();if(!document.hidden&&isCr()&&!$('tab-courier').
    if(PF!=='all'&&pStat(p)!==PF)return false;
    if(!q)return true;
    return ((p.name_kk||'')+' '+(p.name_ru||'')+' '+(p.name_en||'')).toLowerCase().indexOf(q)>-1;});
-  box.innerHTML=rows.length?rows.map(function(p){var k=pStat(p);
+  var html=rows.length?rows.map(function(p){var k=pStat(p);
    return '<div class="sx-card"><div class="sx-img"><img src="'+esc(p.img||'')+'" alt="" onerror="this.style.visibility=\'hidden\'"></div>'+
     '<div class="sx-name">'+esc(pName(p))+'</div><div class="sx-price">'+kzt(pKzt(p))+'</div>'+
     '<span class="sx-chip '+k+'">'+esc(chipTxt(k))+'</span>'+
     '<div class="sx-acts"><button type="button" class="e" onclick="openProductForm('+jid(p.id)+')"><i class="fa-solid fa-pen"></i></button>'+
     '<button type="button" class="d" onclick="deleteProduct('+jid(p.id)+')"><i class="fa-solid fa-trash"></i></button></div></div>';}).join('')
    :'<div class="sx-empty">'+esc(list.length?T('Ештеңе табылмады','Ничего не найдено','Nothing found'):T('Әлі өнім жоқ. «+ Өнім қосу» батырмасын басыңыз.','Товаров пока нет. Нажмите «+ Добавить товар».','No products yet. Tap “+ Add product”.'))+'</div>';
+   if(box.__html!==html||!box.firstElementChild){box.__html=html;box.innerHTML=html;}
  }
 
  /* ================= ДОХОДЫ ================= */
@@ -7886,7 +7891,7 @@ body.dark .kgd-out{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.4
   b.innerHTML='<i class="fa-solid fa-mobile-screen-button kgr-ic"></i><span class="kgr-tx"><span id="kg-lbl-devices"></span><i class="fa-solid fa-chevron-right kgr-ch"></i></span>';
   b.onclick=openDev;cb.after(b);lbl();
  }
- function lbl(){var s=$('kg-lbl-devices');if(s)s.textContent=T('Құрылғылар','Устройства','Devices');}
+ function lbl(){var s=$('kg-lbl-devices');kgTxt(s,T('Құрылғылар','Устройства','Devices'));}
  addBtn();setInterval(function(){addBtn();lbl();},1500);
 })();
 </script>
@@ -8249,7 +8254,7 @@ body.dark #kgh .kgh-title{color:var(--d-ink,#fff)}
  function sync(){
   var t=$('kgh-tabs');if(!t)return;
   var w=t.children[0];if(!w)return;
-  w.textContent=T('Әлемдік чат','Мировой чат','World chat');w.classList.add('on');
+  var x=T('Әлемдік чат','Мировой чат','World chat');if(w.textContent!==x)w.textContent=x;if(!w.classList.contains('on'))w.classList.add('on');
  }
  function start(){var n=0,iv=setInterval(function(){n++;if(build()||n>40)clearInterval(iv);},250);setInterval(sync,500);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(start,50);});else setTimeout(start,50);
@@ -8926,7 +8931,7 @@ body.dark #kg-sc .ft{background:#111827;border-color:#1f2937}body.dark #kg-sc .f
 </script>
 
 <script id="hdr-income-js">(function(){var T=function(k,r,e){var l=(typeof currentLang!=='undefined')?currentLang:'kk';return l==='ru'?r:l==='en'?e:k;};
-function u(){var a=document.getElementById('hdr-income-lbl');if(a)a.textContent=T('Табыс','Доход','Income');}
+function u(){var a=document.getElementById('hdr-income-lbl');kgTxt(a,T('Табыс','Доход','Income'));}
 u();setInterval(u,1500);})();</script>
 <script id="kg-guest-js">
 /* Қонақ: тауар мен таңдаулылар ашық, профиль мен сатып алуда кіру терезесі шығады */
@@ -8981,8 +8986,7 @@ body:not(.seller-mode):not(.support-mode):not(.courier-mode)>nav #nav-btn-cart{d
  var cart=document.getElementById('hdr-cart-btn'),navCart=document.getElementById('nav-btn-cart');if(!cart)return;
  function mk(id,label,fn){var b=document.createElement('button');b.type='button';b.id=id;b.className='kg-hbtn';b.setAttribute('aria-label',label);b.onclick=fn;cart.parentNode.insertBefore(b,cart);return b;}
  var theme=mk('hdr-theme-btn','Тақырыпты ауыстыру',function(){
-  var keep=[].filter.call(document.body.classList,function(c){return /-mode$|^kg|^chat/.test(c)&&c!=='dark-mode';});
-  toggleAppTheme();keep.forEach(function(c){document.body.classList.add(c);});paint();
+   toggleAppTheme();paint();
  });
  var msg=mk('hdr-msg-btn','Хабарламалар',function(){openInbox();});
  msg.innerHTML='<i class="fa-solid fa-envelope"></i><span class="kg-hbadge"></span>';
@@ -9005,8 +9009,6 @@ body.dark .kg-hbtn{color:#f5f5f5}
 </style>
 <style id="kg-header-btns-gray">
 /* Шапкадағы тема және хабарлама батырмалары: фонсыз, «Таңдаулы» сияқты сұр */
-html body #hdr-theme-btn#hdr-theme-btn,
-html body.dark #hdr-theme-btn#hdr-theme-btn,
 html body #hdr-msg-btn#hdr-msg-btn,
 html body.dark #hdr-msg-btn#hdr-msg-btn{
   background:transparent!important;
@@ -9014,11 +9016,6 @@ html body.dark #hdr-msg-btn#hdr-msg-btn{
   box-shadow:none!important;
   color:#9ca3af!important;
   width:36px!important;height:36px!important;
-}
-/* тема белгісі (күн) сұр түспен */
-html body #hdr-theme-btn#hdr-theme-btn::after,
-html body.dark #hdr-theme-btn#hdr-theme-btn::after{
-  background:#9ca3af!important;
 }
 /* хабарлама белгісі сұр */
 html body #hdr-msg-btn#hdr-msg-btn i,
