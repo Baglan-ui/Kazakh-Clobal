@@ -548,10 +548,6 @@ body:not(.dark):not(.support-mode) :is(input,select,textarea):focus{border-color
 body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shadow:0 4px 14px rgba(194,65,12,.07)!important}
 </style>
 <style>
-.kgc-seller{display:flex;align-items:center;gap:6px;min-width:0;padding:6px 8px 0;font-size:11px;font-weight:700}
-.kgc-seller img,.kgc-seller i{width:22px;height:22px;border-radius:50%;flex:none;object-fit:cover}
-.kgc-seller i{display:flex;align-items:center;justify-content:center;background:#f97316;color:#fff;font-style:normal;font-size:10px}
-.kgc-seller span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <script>window.__t0=Date.now();</script><body id="body-root" class="bg-gray-100 text-gray-800 font-sans pb-28 min-h-screen transition-colors duration-200">
@@ -6368,21 +6364,12 @@ body.dark .sx-panel svg text{fill:var(--d-mut)}
 
  /* ================= 2) басты бет: тауар карточкалары ================= */
  function stars(r){var n=Math.round(r),s='';for(var i=1;i<=5;i++)s+='<i class="fa-'+(i<=n?'solid':'regular')+' fa-star"></i>';return s;}
- /* карточкадағы сатушының авасы */
- var asked={};
- function kgcSeller(p){
-  if(!p.sellerUid)return '';
-  var map=window.kgAv||{},url=map[p.sellerUid],nm=p.sellerName||T('Сатушы','Продавец','Seller');
-  if(!asked[p.sellerUid]&&window.kgLoadAv){asked[p.sellerUid]=1;setTimeout(function(){window.kgLoadAv([p.sellerUid]).then(function(ch){if(ch)renderProducts();});},0);}
-  return '<div class="kgc-seller">'+(url?'<img src="'+esc(url)+'" alt="">':'<i>'+esc(String(nm).charAt(0).toUpperCase())+'</i>')+'<span>'+esc(nm)+'</span></div>';
- }
  function kgcCard(p){
   var fav=favorites.indexOf(p.id)>-1,r=avgRate(p),n=(p.reviews||[]).length,out=p.stock<=0;
   return '<div class="kgc" onclick="openProductDetail('+p.id+')">'+
    (out?'<span class="kgc-oos">'+esc(T('Таусылды','Нет в наличии','Sold out'))+'</span>':'')+
    '<button type="button" class="kgc-heart'+(fav?' on':'')+'" aria-label="Таңдаулы" onclick="event.stopPropagation();toggleFavorite('+p.id+')"><i class="fa-'+(fav?'solid':'regular')+' fa-heart"></i></button>'+
    kgcImgs(p)+
-   kgcSeller(p)+
    '<div class="kgc-name">'+esc(pname(p))+'</div>'+
    '<div class="kgc-bot"><div class="kgc-info">'+
     '<div class="kgc-price"><b>'+esc(fmt(p.priceUSD))+'</b>'+(p.stock>0?'<small>'+p.stock+' '+esc(T('дана','шт','pcs'))+'</small>':'')+'</div>'+
