@@ -9601,7 +9601,17 @@ function history(o,seller_){var live=o.order_items.filter(function(i){return i.s
   [T('Жеткізуді растау','Подтверждение доставки','Delivery confirmation'),done(o)]];
  if(/қазақстан|казахстан|kazakhstan/i.test(o.country||''))steps.splice(3,2);
  var last=-1;steps.forEach(function(x,i){if(x[1])last=i;});
- return '<b class="th">'+hg(o)+' '+T('Тапсырыс тарихы','История заказа','Order history')+'</b><ol class="tl">'+steps.map(function(x,i){return '<li class="'+(x[1]?'done':'')+(i===last?' now':'')+'"><i>'+(x[1]?'✓':'')+'</i><div><b>'+E(x[0])+'</b>'+(x[2]?'<div class="m">'+E(x[2])+'</div>':'')+'</div></li>';}).join('')+'</ol>'+(seller_?'':'<div style="text-align:center">'+confirmBox(o)+'</div>');}
+var info={0:[T('Тапсырыс үшін төлем сәтті қабылданды.','Оплата заказа получена.','Payment received.'),T('Сатушының төлемді растауы күтілуде.','Ожидается подтверждение оплаты.','Waiting for payment confirmation.')],
+1:[T('Тапсырысыңыз жүйеге тіркелді және өңдеуге қабылданды.','Заказ зарегистрирован и принят в обработку.','Your order is registered and being processed.')],
+2:[T('Тауарыңыз жеткізу қызметіне тапсырылды. Енді тасымалдау процесі басталады.','Товар передан службе доставки.','Your item was handed to the carrier.'),T('Тауар жеткізу қызметіне тапсырылады.','Товар будет передан службе доставки.','The item will be handed to the carrier.')],
+3:[T('Жөнелтілім Қазақстаннан шықты.','Отправление покинуло Казахстан.','The parcel left Kazakhstan.')],4:[T('Жөнелтілім сіздің еліңізге жетті.','Отправление прибыло в вашу страну.','The parcel reached your country.')],
+5:[T('Тапсырысыңыз мекенжайыңызға қарай жолға шықты.','Заказ в пути по вашему адресу.','Your order is on its way.'),T('Алдағы уақытта жеткізіледі.','Будет доставлен позже.','Will be delivered later.')],
+6:[T('Тапсырыс алушыға табысталды.','Заказ вручён получателю.','Order handed over.'),T('Тауарды алған соң жеткізуді растаңыз.','Подтвердите доставку после получения.','Confirm after you receive it.')]};
+var names=[T('Төлем','Оплата','Payment')];
+return '<div class="kgh2"><div class="kgh2-h"><span class="ic">⏳</span><b>'+T('Тапсырыс тарихы','История заказа','Order history')+'</b><span class="no">📦 №'+E(o.id)+'</span></div><ol>'+steps.map(function(x,i){
+var k=x[0]===T('Жеткізуге берілді','Передан на доставку','Out for delivery')?5:x[0]===T('Жеткізуді растау','Подтверждение доставки','Delivery confirmation')?6:i,d=info[k],txt=x[1]?d[0]:(d[1]||d[0]);
+var foot=i===0?'🕒 '+E(when(o)):k===2&&x[2]?'🚚 '+E(x[2]):k===6?'👍 '+(x[1]?T('Расталды','Подтверждено','Confirmed'):T('Күтілуде','Ожидается','Pending')):'';
+return '<li class="'+(x[1]?'done':'')+(i===last?' now':'')+'"><i>'+(x[1]?'✓':'')+'</i><div><b>'+E(x[0])+'</b><p>'+E(txt)+'</p>'+(foot?'<small>'+foot+'</small>':'')+'</div></li>';}).join('')+'</ol></div>'+(seller_?'':'<div style="text-align:center">'+confirmBox(o)+'</div>');}
 function paint(){var d=box(),min=days?Date.now()-days*864e5:0,v=list.filter(function(o){return new Date(o.created_at).getTime()>=min;});
  var h='<div class="w"><div class="r"><button data-a="close">← '+T('Артқа','Назад','Back')+'</button><select aria-label="filter">'+[[0,T('Барлық уақыт','Всё время','All time')],[30,T('30 күн','30 дней','30 days')],[365,T('1 жыл','1 год','1 year')]].map(function(x){return '<option value="'+x[0]+'"'+(x[0]===days?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></div><h2 style="font-size:22px;font-weight:900;margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:center"><i class="fa-solid fa-bag-shopping" style="color:#f97316" aria-hidden="true"></i>'+T('Менің тапсырыстарым','Мои заказы','My orders')+'</h2>'+tabs();
  h+=v.length?v.map(function(o){var open=cur===String(o.id),f=o.order_items[0]||{},n=o.order_items.length;
@@ -9747,5 +9757,20 @@ var open=window.openCheckoutModal;
 window.openCheckoutModal=openCheckoutModal=function(){window.kgQty=1;var r=open.apply(this,arguments);if(!$('modal-checkout').classList.contains('hidden')){bar.style.display='';go(0);}return r;};
 new MutationObserver(function(){if(!$('checkout-step-2').classList.contains('hidden'))[].forEach.call(bar.children,function(s){s.classList.add('on');});}).observe($('checkout-step-2'),{attributes:true,attributeFilter:['class']});
 })();</script>
+<style id="kgh2-css">
+.kgh2{background:#fff;color:#0f0f23;border-radius:22px;padding:14px;text-align:left;box-shadow:0 6px 22px rgba(194,65,12,.10)}
+.kgh2-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}.kgh2-h b{flex:1;font-size:17px;font-weight:900}
+.kgh2-h .ic{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#fff1e6}
+.kgh2-h .no{font-size:11px;font-weight:800;color:#f97316;background:#fff1e6;border-radius:99px;padding:6px 10px}
+.kgh2 ol{list-style:none;margin:0;padding:0}
+.kgh2 li{position:relative;display:flex;gap:10px;padding-bottom:10px}
+.kgh2 li:not(:last-child)::after{content:"";position:absolute;left:15px;top:44px;bottom:-12px;width:3px;background:#e5e7eb}
+.kgh2 li.done:not(:last-child)::after{background:#fb7a12}
+.kgh2 li>i{flex:none;width:33px;height:33px;margin-top:8px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;background:#e5e7eb;z-index:1}
+.kgh2 li.done>i{background:#fb7a12}.kgh2 li.now>i{box-shadow:0 0 0 6px #ffe8d4}
+.kgh2 li>div{flex:1;border:1px solid #ececf0;border-radius:15px;padding:10px 12px}
+.kgh2 li.now>div{background:#fff3e9;border-color:#fff3e9}
+.kgh2 li b{font-size:14px;font-weight:800}.kgh2 p{font-size:12px;color:#5b5b7a;margin:3px 0}.kgh2 small{font-size:11px;color:#6b6b85}
+</style>
 </body>
 </html>
