@@ -2295,14 +2295,31 @@ body.seller-mode #hdr-cart-btn,body.support-mode #hdr-cart-btn,body.courier-mode
             document.getElementById('chat-messages-container').innerHTML += `<div class="flex justify-end"><div class="bg-amber-100 p-2 rounded-xl text-xs">${input.value}</div></div>`;
             input.value = '';
         }
-        function openAddressModal() { const d = document.getElementById('saved-address-display'); if (d && currentUser && currentUser.address) d.textContent = currentUser.address; document.getElementById('modal-address').classList.remove('hidden'); }
+        function openAddressModal() {
+            const d = document.getElementById('saved-address-display');
+            const addr = currentUser && currentUser.address;
+            if (addr) {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'kg-addr';
+                b.innerHTML = '<i class="fa-solid fa-location-dot"></i><span></span><i class="fa-solid fa-globe"></i>';
+                b.querySelector('span').textContent = addr;
+                b.onclick = function () { window.kgShowAddress(addr, currentUser.geo); };
+                d.className = ''; d.replaceChildren(b);
+            } else {
+                d.className = 'p-3 bg-gray-50 rounded-xl border text-gray-600 text-center';
+                d.textContent = 'Мекенжай әлі қосылмаған.';
+            }
+            document.getElementById('modal-address').classList.remove('hidden');
+        }
         function openAddAddressForm() { closeModal('modal-address'); document.getElementById('modal-add-address-form').classList.remove('hidden'); }
         function saveNewAddress() {
             const fullAddr = ['addr-country','addr-region','addr-district','addr-house'].map(i => document.getElementById(i).value.trim()).filter(Boolean).join(', ');
             currentUser.address = fullAddr;
+            const g = window.__kgGeo;
+            currentUser.geo = g && g.text === fullAddr ? g : null;
             localStorage.setItem('otanic_user', JSON.stringify(currentUser));
             closeModal('modal-add-address-form');
-            alert("Мекенжай сақталды!");
+            openAddressModal();
         }
         function openPartnersModal() { document.getElementById('modal-partners').classList.remove('hidden'); }
         function openTariffsModal() { document.getElementById('modal-tariffs').classList.remove('hidden'); }
@@ -9245,6 +9262,11 @@ btn.addEventListener('click',async function(){
 });
 })();</script>
 <style>
+.kg-addr{display:flex;align-items:center;gap:10px;width:100%;padding:11px 13px;border-radius:12px;border:1px solid #fdba74;background:#fff7ed;color:#c2410c;font-weight:700;text-align:left}
+.kg-addr span{flex:1;min-width:0;overflow-wrap:anywhere}
+body.dark .kg-addr{background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.4);color:#fdba74}
+.kgmap-title{flex:1;align-self:center}
+#kgmap-note:not(:empty){margin-top:6px;color:#ea580c;font-size:12px}
 .kgmap-btn{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;margin:4px 0 8px;border-radius:12px;border:1px solid #fdba74;background:transparent;color:#ea580c;font-weight:800;font-size:12px}
 body.dark .kgmap-btn{border-color:#f97316;color:#fb923c}
 #kgmap{position:fixed;inset:0;z-index:100010;display:flex;flex-direction:column;background:#fff;color:#1f2937;font-size:13px;color-scheme:light}
@@ -9334,6 +9356,7 @@ body.dark .kgmap-btn{border-color:#f97316;color:#fb923c}
    if(!o.isConnected)return;
    map=new maplibregl.Map({container:q('#kgmap-view'),style:'https://tiles.openfreemap.org/styles/liberty',center:[67,45],zoom:0.9,maxZoom:20,attributionControl:{compact:true}});
    map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+    fold(map);
    var ready=false;
    map.on('style.load',function(){ready=true;decorate(map);});
    map.on('error',function(){if(!ready)fail();});
@@ -9354,10 +9377,53 @@ body.dark .kgmap-btn{border-color:#f97316;color:#fb923c}
     var region=a.state||a.region||city;
     var district=a.city_district||a.county||a.suburb||a.neighbourhood||'';
     var house=[a.road,a.house_number].filter(Boolean).join(', ');
-    close();done({country:a.country||'',code:a.country_code||'',city:city||region,region:region,area:city&&city!==region?[district,city].filter(Boolean).join(', '):district,district:district,house:house});
+    var p=pin.getLngLat();close();done({lat:p.lat,lng:p.lng,country:a.country||'',code:a.country_code||'',city:city||region,region:region,area:city&&city!==region?[district,city].filter(Boolean).join(', '):district,district:district,house:house});
    };
   }).catch(fail);
  }
+  /* карта деректерінің авторлары кішкентай ⓘ батырмасының ішінде жиналып тұрады */
+  function fold(map){
+   var done=function(){var a=map.getContainer().querySelector('.maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open');}};
+   map.once('load',done);map.once('idle',done);
+  }
+  /* сақталған мекенжайды глобуста көрсету */
+  window.kgShowAddress=function(text,geo){
+   if($('kgmap'))return;
+   var o=document.createElement('div');o.id='kgmap';
+   o.innerHTML='<div class="top"><b class="kgmap-title">'+T('Менің мекенжайым','Мой адрес','My address')+'</b><button type="button" id="kgmap-x" aria-label="'+T('Жабу','Закрыть','Close')+'">✕</button></div><div id="kgmap-view"></div><div class="bot"><div id="kgmap-txt"></div><div id="kgmap-note" aria-live="polite"></div></div>';
+   document.body.appendChild(o);
+   var map=null,q=function(x){return o.querySelector(x);},note=function(t){q('#kgmap-note').textContent=t;};
+   q('#kgmap-txt').textContent=text;
+   q('#kgmap-x').onclick=function(){if(map)map.remove();o.remove();};
+   var alive=function(){return o.isConnected;};
+   /* толық мекенжай табылмаса, соңғы бөлігін алып тастап қайта іздейміз */
+   function find(parts,cut){
+    if(!parts.length)return Promise.reject();
+    return osm('search?format=jsonv2&limit=1&q='+encodeURIComponent(parts.join(', ')),alive).then(function(j){
+     if(j.length)return {lat:+j[0].lat,lng:+j[0].lon,zoom:parts.length>3?17:parts.length>2?13:parts.length>1?11:4,rough:cut>0};
+     return find(parts.slice(0,-1),cut+1);
+    });
+   }
+   load().then(function(){
+    if(!alive())return;
+    map=new maplibregl.Map({container:q('#kgmap-view'),style:'https://tiles.openfreemap.org/styles/liberty',center:[67,45],zoom:0.9,maxZoom:20,attributionControl:{compact:true}});
+    map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+    fold(map);
+    var ready=false,fail=function(){note(T('Карта жүктелмеді. Интернетті тексеріңіз.','Карта не загрузилась. Проверьте интернет.','The map did not load. Check your connection.'));};
+    map.on('error',function(){if(!ready)fail();});
+    map.once('style.load',function(){
+     ready=true;decorate(map);note(T('Мекенжай ізделуде…','Ищем адрес…','Looking up the address…'));
+     var clean=text.replace(/\s(қ\.|ауданы|облысы|-үй)(?=,|$)/g,'').replace(/(\d+)-үй/g,'$1').split(',').map(function(x){return x.trim();}).filter(Boolean);
+     var at=geo&&geo.text===text?Promise.resolve({lat:geo.lat,lng:geo.lng,zoom:17}):find(clean,0);
+     at.then(function(p){
+      if(!alive())return;
+      new maplibregl.Marker({color:'#f97316'}).setLngLat([p.lng,p.lat]).addTo(map);
+      map.flyTo({center:[p.lng,p.lat],zoom:p.zoom,duration:3500});
+      note(p.rough?T('Шамамен көрсетілді. Дәл нүкте үшін мекенжайды «Картадан таңдау» арқылы қайта сақтаңыз.','Показано примерно. Для точной метки сохраните адрес заново через «Выбрать на карте».','Approximate location. Save the address again with “Pick on map” for an exact pin.'):'');
+     }).catch(function(){if(alive())note(T('Мекенжай картадан табылмады.','Адрес не найден на карте.','Address not found on the map.'));});
+    });
+   }).catch(function(){note(T('Карта жүктелмеді. Интернетті тексеріңіз.','Карта не загрузилась. Проверьте интернет.','The map did not load. Check your connection.'));});
+  };
  function put(id,v){var e=$(id);if(!e||!v)return;e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}
  var KK={kz:'Қазақстан',ru:'Ресей',tr:'Түркия',us:'АҚШ',cn:'Қытай',de:'Германия'};
  function country(id,a){
@@ -9373,7 +9439,8 @@ body.dark .kgmap-btn{border-color:#f97316;color:#fb923c}
  /* профильдегі «Мекенжайды қосу» және тапсырыс рәсімдеу */
  var btns=[];
  var f=$('addr-country');
- if(f)btns.push(button(f.parentNode,function(a){country('addr-country',a);$('addr-district').value='';$('addr-house').value='';put('addr-region',a.region);put('addr-district',a.area);put('addr-house',a.house);}));
+ if(f)btns.push(button(f.parentNode,function(a){country('addr-country',a);$('addr-district').value='';$('addr-house').value='';put('addr-region',a.region);put('addr-district',a.area);put('addr-house',a.house);
+  window.__kgGeo={lat:a.lat,lng:a.lng,text:['addr-country','addr-region','addr-district','addr-house'].map(function(i){return $(i).value.trim();}).filter(Boolean).join(', ')};}));
  var c=$('ch-region');
  if(c)btns.push(button(c.parentNode,function(a){country('ch-country',a);$('ch-dist').value='';$('ch-house').value='';put('ch-region',a.region);put('ch-dist',a.area);put('ch-house',a.house);}));
  document.addEventListener('click',function(){setTimeout(function(){btns.forEach(function(b){b.textContent=label();});},50);});
