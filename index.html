@@ -547,6 +547,12 @@ body:not(.dark):not(.support-mode) .kgc-cart:not([disabled]){background:linear-g
 body:not(.dark):not(.support-mode) :is(input,select,textarea):focus{border-color:#f97316!important;box-shadow:0 0 0 3px rgba(249,115,22,.15)!important;outline:none}
 body:not(.dark):not(.support-mode) .kgc{border-color:#fde7c7!important;box-shadow:0 4px 14px rgba(194,65,12,.07)!important}
 </style>
+<style>
+.kgc-seller{display:flex;align-items:center;gap:6px;min-width:0;padding:6px 8px 0;font-size:11px;font-weight:700}
+.kgc-seller img,.kgc-seller i{width:22px;height:22px;border-radius:50%;flex:none;object-fit:cover}
+.kgc-seller i{display:flex;align-items:center;justify-content:center;background:#f97316;color:#fff;font-style:normal;font-size:10px}
+.kgc-seller span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
 </head>
 <script>window.__t0=Date.now();</script><body id="body-root" class="bg-gray-100 text-gray-800 font-sans pb-28 min-h-screen transition-colors duration-200">
 <noscript><div style="padding:24px;text-align:center;font:600 15px system-ui">Бұл сайт JavaScript қосылғанда ғана жұмыс істейді. / Для работы сайта включите JavaScript.</div></noscript>
@@ -3041,15 +3047,24 @@ async function ensureProfiles(ids){
  const {data,error}=await sb.from('profiles').select('id,role,name,surname,nickname,avatar_url').in('id',need);
  if(error){console.error(error);return;}(data||[]).forEach(p=>{prof[p.id]=p;});
 }
-const userById=id=>(window.SUPPORT_UID&&id===window.SUPPORT_UID&&id!==uid)?window.supportUser():id===uid?currentUser:(prof[id]?{name:((prof[id].name||'')+' '+(prof[id].surname||'')).trim()||nameOf(prof[id]),role:roleLbl(prof[id].role),avatar:prof[id].avatar_url||null}:null);
+const userById=id=>(window.SUPPORT_UID&&id===window.SUPPORT_UID&&id!==uid)?window.supportUser():id===uid?currentUser:(prof[id]?{name:((prof[id].name||'')+' '+(prof[id].surname||'')).trim()||nameOf(prof[id]),role:roleLbl(prof[id].role),avatar:avMap[id]||prof[id].avatar_url||null}:null);
 
+/* барлық ава бір жерден оқылады; kg_avatars функциясы RLS-ке тәуелсіз жұмыс істейді */
+const avMap=window.kgAv=window.kgAv||{},avSeen=new Set();
+window.kgLoadAv=async function(ids){
+ const list=[...new Set(ids)].filter(x=>/^[0-9a-f-]{36}$/i.test(String(x||'')));let changed=false;
+ for(let i=0;i<list.length;i+=80){const part=list.slice(i,i+80);
+  let r=await sb.rpc('kg_avatars',{p_ids:part});
+  if(r.error){console.error('kg_avatars',r.error);r=await sb.from('profiles').select('id,avatar_url').in('id',part);}
+  if(r.error)continue;
+  (r.data||[]).forEach(x=>{if((avMap[x.id]||null)!==(x.avatar_url||null)){avMap[x.id]=x.avatar_url||null;changed=true;}});
+  part.forEach(x=>avSeen.add(x));}
+ return changed;
+};
 /* басқалар авасын ауыстырса, жаңасы көрінсін */
 async function refreshAvatars(){
- const ids=Object.keys(prof);if(!ids.length||document.hidden||!uid)return;
- let changed=false;
- for(let i=0;i<ids.length;i+=80){const {data}=await sb.from('profiles').select('id,avatar_url').in('id',ids.slice(i,i+80));
-  (data||[]).forEach(p=>{if(prof[p.id]&&prof[p.id].avatar_url!==p.avatar_url){prof[p.id].avatar_url=p.avatar_url;changed=true;}});}
- if(changed){loadFeed();loadDMs();}
+ if(document.hidden)return;
+ if(await window.kgLoadAv([...avSeen])){loadFeed();loadDMs();try{renderProducts();}catch(e){}}
 }
 setInterval(refreshAvatars,30000);
 document.addEventListener('visibilitychange',refreshAvatars);
@@ -3064,7 +3079,7 @@ async function loadFeed(){
  if(res.error)res=await sb.from('chat_messages').select('id,user_id,name,role,text,likes,created_at').gte('created_at',since).not('text','like','🚚c%').order('created_at',{ascending:false}).limit(200);
  const {data,error}=res;
  if(error){console.error('feed',error);return;}
- await ensureProfiles(data.map(r=>r.user_id));
+ await ensureProfiles(data.map(r=>r.user_id));await window.kgLoadAv(data.map(r=>r.user_id));
  const grew=data.length>posts.length;
  posts=data.filter(r=>String(r.text||'').indexOf('🚚c')!==0).reverse().map(r=>({id:r.id,by:r.user_id,name:r.name||'?',role:r.role,text:r.text,likes:r.likes||[],t:new Date(r.created_at).getTime()}));
  window.__kgFeed=posts;window.__kgUid=uid;try{if(window.kgCheckMute)window.kgCheckMute();}catch(e){}
@@ -3074,7 +3089,7 @@ window.renderFeed=function(sc){const l=$('feed-list');if(!l)return;
  const amSup=typeof window.isSupportMe==='function'&&window.isSupportMe(),SU=window.SUPPORT_UID||'';
  const vis=posts.filter(p=>Date.now()-p.t<864e5);
  l.innerHTML=vis.length?vis.map(p=>{const lk=p.likes,liked=lk.includes(uid),isS=!!SU&&p.by===SU;
-  const su=isS&&window.supportUser?window.supportUser():null,nm=su?su.name:p.name,av=su?avh(su,'w-9 h-9'):avh(userById(p.by)||{name:p.name},'w-9 h-9');
+  const su=isS&&window.supportUser?window.supportUser():null,nm=su?su.name:p.name,av=su?avh(su,'w-9 h-9'):avh(p.by===uid&&currentUser?currentUser:{name:p.name,avatar:avMap[p.by]},'w-9 h-9');
   const badge=isS?'<span class="kgp-badge">Ресми</span>':(isSel(p.role)?'<span class="kgp-badge">Сатушы</span>':'');
   return `<div class="kgp${isS?' kg-sup-msg':''}" data-pid="${p.id}"><span class="kgp-av">${av}</span><div class="kgp-body"><div class="kgp-head"><b class="kgp-name">${esc(nm)}</b>${badge}<span class="kgp-time">· ${ago(p.t)}</span><button type="button" class="kgp-more" aria-label="Menu" onclick="kgPostMenu(${p.id})"><i class="fa-solid fa-ellipsis"></i></button></div><p class="break-words kgp-text">${rich(p.text)}</p><div class="kgp-acts"><button type="button" aria-label="Like" onclick="likePost(${p.id})" class="kgp-like${liked?' on':''}"><i class="fa-${liked?'solid':'regular'} fa-heart"></i><span>${lk.length}</span></button><button type="button" aria-label="Share" onclick="kgSharePost(${p.id})" class="kgp-share"><i class="fa-solid fa-share-nodes"></i></button></div></div></div>`;}).join(''):'<p class="text-gray-500 text-xs text-center py-8">Әзірге пост жоқ. Алғашқы болып жазыңыз!</p>';
  if(sc)requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}));};
@@ -3103,7 +3118,7 @@ async function loadDMs(){
  const before=unreadAll(),count=dms.length;
  await loadHidden();
  dms=(data||[]).filter(r=>!hiddenIds.has(String(r.id))).slice().reverse().map(r=>{const d=typeof r.body==='string'&&r.body.indexOf(DEL_PREFIX)===0,v=d?null:parseVoice(r.body);return {id:r.id,f:r.sender_id,to:r.recipient_id,x:(v||d)?'':String(r.body||'').replace(/^🛒order\|\d+\|/,''),ord:(v||d)?'':((String(r.body||'').match(/^🛒order\|(\d+)\|/)||[])[1]||''),v:v,d:d,t:new Date(r.created_at).getTime(),rd:!!r.read_at,im:d?null:(r.image_url||null)};});
- await ensureProfiles(dms.map(x=>x.f===uid?x.to:x.f));
+ await ensureProfiles(dms.map(x=>x.f===uid?x.to:x.f));await window.kgLoadAv(dms.map(x=>x.f===uid?x.to:x.f));
  if(dmLoaded&&unreadAll()>before&&typeof notifOn!=='undefined'&&notifOn)note(trStr('Жаңа хабарлама',currentLang));
  dmLoaded=true;dmBadge();
  if(!$('tab-inbox').classList.contains('hidden'))renderInbox();
@@ -6353,12 +6368,21 @@ body.dark .sx-panel svg text{fill:var(--d-mut)}
 
  /* ================= 2) басты бет: тауар карточкалары ================= */
  function stars(r){var n=Math.round(r),s='';for(var i=1;i<=5;i++)s+='<i class="fa-'+(i<=n?'solid':'regular')+' fa-star"></i>';return s;}
+ /* карточкадағы сатушының авасы */
+ var asked={};
+ function kgcSeller(p){
+  if(!p.sellerUid)return '';
+  var map=window.kgAv||{},url=map[p.sellerUid],nm=p.sellerName||T('Сатушы','Продавец','Seller');
+  if(!asked[p.sellerUid]&&window.kgLoadAv){asked[p.sellerUid]=1;setTimeout(function(){window.kgLoadAv([p.sellerUid]).then(function(ch){if(ch)renderProducts();});},0);}
+  return '<div class="kgc-seller">'+(url?'<img src="'+esc(url)+'" alt="">':'<i>'+esc(String(nm).charAt(0).toUpperCase())+'</i>')+'<span>'+esc(nm)+'</span></div>';
+ }
  function kgcCard(p){
   var fav=favorites.indexOf(p.id)>-1,r=avgRate(p),n=(p.reviews||[]).length,out=p.stock<=0;
   return '<div class="kgc" onclick="openProductDetail('+p.id+')">'+
    (out?'<span class="kgc-oos">'+esc(T('Таусылды','Нет в наличии','Sold out'))+'</span>':'')+
    '<button type="button" class="kgc-heart'+(fav?' on':'')+'" aria-label="Таңдаулы" onclick="event.stopPropagation();toggleFavorite('+p.id+')"><i class="fa-'+(fav?'solid':'regular')+' fa-heart"></i></button>'+
    kgcImgs(p)+
+   kgcSeller(p)+
    '<div class="kgc-name">'+esc(pname(p))+'</div>'+
    '<div class="kgc-bot"><div class="kgc-info">'+
     '<div class="kgc-price"><b>'+esc(fmt(p.priceUSD))+'</b>'+(p.stock>0?'<small>'+p.stock+' '+esc(T('дана','шт','pcs'))+'</small>':'')+'</div>'+
@@ -7706,7 +7730,7 @@ body.dark #tab-about .ab-shot{color:#94a3b8}
   h+=faq(T('Неге өнім қоса алмаймын?','Почему не могу добавить товар?','Why can’t I add a product?'),T('Алдымен сатушы тексеруінен өтіп, қолдау қызметінің рұқсатын алу керек.','Нужно пройти проверку продавца и получить разрешение от поддержки.','You must pass seller verification and get approval from support.'));
   h+=faq(T('Камера ашылмаса не істеу керек?','Что делать, если камера не открывается?','What if the camera doesn’t open?'),T('Браузер баптауларынан камераға рұқсат беріңіз және сайтты https арқылы ашыңыз, содан кейін қайталаңыз.','Разрешите доступ к камере в настройках браузера, откройте сайт по https и повторите.','Allow camera access in the browser settings, open the site over https and try again.'));
   h+=faq(T('Қолдау қызметіне қалай жазамын?','Как написать в поддержку?','How do I contact support?'),T('Профильдегі «Қолдау қызметі» бөлімінен жазасыз.','Пишите из раздела «Служба поддержки» в профиле.','Write from the “Support” section in your profile.'));
-  h+='<p style="text-align:center;font-size:11px;color:var(--ab-mut);margin-top:14px">'+T('Суреттер — қадамдарды түсіндіретін схемалар.','Картинки — схемы, поясняющие шаги.','Pictures are diagrams illustrating the steps.')+'</p></div>';
+  h+='<p style="text-align:center;font-size:11px;color:var(--ab-mut);margin-top:14px">'+T('Суреттер — қадамдарды түсіндіретін схемалар.','Картинки — схемы, поясняющие шаги.','Pictures are diagrams illustrating the steps.')+'<br>'+T('Карта','Карта','Map')+': © OpenStreetMap, © OpenMapTiles, OpenFreeMap</p></div>';
   var el=$('tab-about');if(el)el.innerHTML=h;
  }
  var main=document.querySelector('main');
@@ -9350,9 +9374,8 @@ body.dark .kgmap-btn{border-color:#f97316;color:#fb923c}
   };
   load().then(function(){
    if(!o.isConnected)return;
-   map=new maplibregl.Map({container:q('#kgmap-view'),style:'https://tiles.openfreemap.org/styles/liberty',center:[67,45],zoom:0.9,maxZoom:20,attributionControl:{compact:true}});
+   map=new maplibregl.Map({container:q('#kgmap-view'),style:'https://tiles.openfreemap.org/styles/liberty',center:[67,45],zoom:0.9,maxZoom:20,attributionControl:false});
    map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
-    fold(map);
    var ready=false;
    map.on('style.load',function(){ready=true;decorate(map);});
    map.on('error',function(){if(!ready)fail();});
@@ -9377,11 +9400,6 @@ body.dark .kgmap-btn{border-color:#f97316;color:#fb923c}
    };
   }).catch(fail);
  }
-  /* карта деректерінің авторлары кішкентай ⓘ батырмасының ішінде жиналып тұрады */
-  function fold(map){
-   var done=function(){var a=map.getContainer().querySelector('.maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open');}};
-   map.once('load',done);map.once('idle',done);
-  }
   /* сақталған мекенжайды глобуста көрсету */
   window.kgShowAddress=function(text,geo){
    if($('kgmap'))return;
@@ -9402,9 +9420,8 @@ body.dark .kgmap-btn{border-color:#f97316;color:#fb923c}
    }
    load().then(function(){
     if(!alive())return;
-    map=new maplibregl.Map({container:q('#kgmap-view'),style:'https://tiles.openfreemap.org/styles/liberty',center:[67,45],zoom:0.9,maxZoom:20,attributionControl:{compact:true}});
+    map=new maplibregl.Map({container:q('#kgmap-view'),style:'https://tiles.openfreemap.org/styles/liberty',center:[67,45],zoom:0.9,maxZoom:20,attributionControl:false});
     map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
-    fold(map);
     var ready=false,fail=function(){note(T('Карта жүктелмеді. Интернетті тексеріңіз.','Карта не загрузилась. Проверьте интернет.','The map did not load. Check your connection.'));};
     map.on('error',function(){if(!ready)fail();});
     map.once('style.load',function(){
@@ -9641,7 +9658,7 @@ setTimeout(function(){load().catch(function(e){console.warn(e);});if(seller())lo
     var blob=await (await fetch(local)).blob(),path=id+'/avatar-'+Date.now()+'.jpg';
     var up=await sb.storage.from('product-images').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
     var link=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
-    var done=await sb.rpc('set_my_avatar',{p_url:link});if(done.error)throw done.error;
+    var done=await sb.rpc('kg_set_avatar',{p_url:link});if(done.error)done=await sb.rpc('set_my_avatar',{p_url:link});if(done.error)throw done.error;
     if(currentUser.avatar===local){set(vk,null);currentUser.avatar=link;changed=true;}
    }else if(url&&url!==local){set(vk,null);currentUser.avatar=url;changed=true;}
    if(currentUser.avatar)set('otanic_avatar_'+id,currentUser.avatar);
@@ -9649,7 +9666,7 @@ setTimeout(function(){load().catch(function(e){console.warn(e);});if(seller())lo
    if(changed)renderProfile();
   }catch(e){
    console.error('sync',e);
-   if(!warned&&me()&&(get('kg_av_pending_'+me())||get('kg_addr_pending_'+me()))){warned=true;alert('Серверге сақталмады. Интернетті тексеріңіз, кейін қайта жіберіледі.');}
+   if(!warned&&me()&&(get('kg_av_pending_'+me())||get('kg_addr_pending_'+me()))){warned=true;alert('Серверге сақталмады: '+((e&&e.message)||'интернетті тексеріңіз'));}
   }finally{busy=false;}
  }
  var saveAddr=saveNewAddress;
@@ -9661,9 +9678,9 @@ setTimeout(function(){load().catch(function(e){console.warn(e);});if(seller())lo
  if(box)new MutationObserver(async function(){
   var p=typeof currentSelectedProduct!=='undefined'&&currentSelectedProduct,el=box.querySelector('.kgpd-av');
   if(!window.sb||!p||!p.sellerUid||!el||el.dataset.av)return;el.dataset.av='1';
-  var r=await window.sb.from('profiles').select('avatar_url').eq('id',p.sellerUid).maybeSingle();
-  if(!r.data||!r.data.avatar_url||!el.isConnected)return;
-  var im=document.createElement('img');im.src=r.data.avatar_url;im.alt='';im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';el.replaceChildren(im);
+  if(window.kgLoadAv)await window.kgLoadAv([p.sellerUid]);var url=(window.kgAv||{})[p.sellerUid];
+  if(!url||!el.isConnected)return;
+  var im=document.createElement('img');im.src=url;im.alt='';im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';el.replaceChildren(im);
  }).observe(box,{childList:true});
  setTimeout(sync,2500);setInterval(function(){if(!document.hidden)sync();},30000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)sync();});
