@@ -9485,6 +9485,14 @@ html body.dark #tab-dm>#dm-topbar#dm-topbar,html body.support-mode #tab-dm>#dm-t
  html body #tab-dm:not(.hidden)>div.max-w-2xl>div:first-child{top:calc(env(safe-area-inset-top,0px) + 70px)}
 }
 </style>
+<style id="kgo-tick">
+.kgclk{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fffbeb;border:1px solid #fde68a;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.kgclk svg{width:36px;height:36px}.kgclk .hh,.kgclk .mm{transform-origin:20px 20px;animation:kgturn 24s linear infinite}.kgclk .mm{animation-duration:2s}.kgclk.stop path{animation-play-state:paused}
+@keyframes kgturn{to{transform:rotate(360deg)}}
+html body .kgh2 li.done>i{background:linear-gradient(145deg,#4ade80,#15803d);box-shadow:0 3px 7px rgba(21,128,61,.4),inset 0 1px 1px rgba(255,255,255,.5)}
+html body .kgh2 li.done:not(:last-child)::after{background:#22c55e}
+html body .kgh2 li.now>i{box-shadow:0 0 0 6px #dcfce7}
+</style>
 <style id="kgo-css">
 #kgo{position:fixed;inset:0;z-index:60;overflow:auto;background:#f3f4f6;color:#1f2937;padding:env(safe-area-inset-top,0) 0 24px;--c:#fff;--l:#e5e7eb;--m:#6b7280}
 body.dark #kgo{background:#030712;color:#f3f4f6;--c:#111827;--l:#1f2937;--m:#9ca3af}
@@ -9567,9 +9575,11 @@ function paintSales(){var d=box();
  h+=sales.length?sales.map(function(c){var open=cur===c.id;return '<div class="card"><button class="row" data-a="toggle" data-id="'+E(c.id)+'" aria-expanded="'+open+'"><span class="nm"><b>'+E(c.name)+'</b><span class="m">'+c.order_items.length+' '+T('дана','шт.','pcs')+'</span></span><span class="pr">'+money(total(c))+'</span></button>'+(open?'<div class="more">'+parcel(c)+'</div>':'')+'</div>';}).join(''):(got.sales?'<p class="card m">'+T('Сатылым әлі жоқ.','Продаж пока нет.','No sales yet.')+'</p>':'');
  d.innerHTML=h+'</div>';}
 async function load(){var s=(await window.sb.auth.getSession()).data.session;if(!s){list=[];return;}owner(s.user.id);
- function q(extra){return window.sb.from('orders').select('id,created_at,country,'+extra+'order_items(name_kk,price_usd,status,ship_status,carrier,track)').eq('buyer_id',s.user.id).order('created_at',{ascending:false}).limit(100);}
+ function q(extra){return window.sb.from('orders').select('id,created_at,country,'+extra+'order_items(id,name_kk,price_usd,status,ship_status,carrier,track)').eq('buyer_id',s.user.id).order('created_at',{ascending:false}).limit(100);}
  var r=await q('received_at,');if(r.error&&/received_at/.test(r.error.message||''))r=await q('');
- if(r.error)throw r.error;list=r.data||[];got.buy=1;}
+ if(r.error)throw r.error;var d=r.data||[],ids=[];d.forEach(function(o){o.order_items.forEach(function(i){ids.push(String(i.id));});});
+  for(var k=0;k<ids.length;k+=200){var u=await window.sb.from('product_units').select('unit_no,order_item_id').in('order_item_id',ids.slice(k,k+200));if(u.error){console.warn(u.error);break;}u.data.forEach(function(x){units[x.order_item_id]=x.unit_no;});}
+  d.forEach(function(o){o.order_items.forEach(function(i){i.unit_no=units[i.id]||null;});});list=d;got.buy=1;}
 function confirmBox(o){
  if(done(o))return '<div class="code"><span class="m">'+T('Тапсырыс коды','Код заказа','Order code')+'</span><b>'+code(o)+'</b></div>';
  if(status(o)[1]==='#dc2626')return '';
@@ -9589,6 +9599,12 @@ function ship(b,carrier,trk,delivered){b.disabled=true;
  window.sb.rpc('kg_seller_ship',{p_order_id:Number(b.dataset.id),p_carrier:carrier,p_track:trk,p_delivered:delivered}).then(function(r){
   if(r.error){console.error(r.error);b.disabled=false;alert(T('Сақталмады. Кейінірек қайталаңыз.','Не сохранилось. Повторите позже.','Could not save. Try again later.'));return;}
   form=null;return loadSales().then(function(){if(document.getElementById('kgo')&&view==='sales')paintSales();});}).catch(function(e){console.warn(e);});}
+function clk(o){var h='';for(var a=0;a<12;a++)h+='<path d="M20 '+(a%3?7.5:7)+'v'+(a%3?1.5:3)+'" transform="rotate('+a*30+' 20 20)"/>';
+ return '<span class="kgclk'+(done(o)?' stop':'')+'" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff" stroke="#f97316" stroke-width="3"/><g stroke="#9a3412" stroke-width="1.2">'+h+'</g><path class="hh" d="M20 20V12.5" stroke="#1f2937" stroke-width="2.6" stroke-linecap="round"/><path class="mm" d="M20 20V8.5" stroke="#ea580c" stroke-width="1.6" stroke-linecap="round"/><circle cx="20" cy="20" r="2" fill="#1f2937"/></svg></span>';}
+var TICK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 12.800l4.800 4.700L19.500 6.800"/></svg>';
+var units={};
+function uno(i){return units[i.id]?'№ '+units[i.id]:'№ —';}
+function unitList(o){return o.order_items.map(function(i){return '<div class="it">'+photo(i)+'<b style="flex:1">'+E(uno(i))+'</b><b>'+money(i.price_usd)+'</b></div>';}).join('');}
 function history(o,seller_){var live=o.order_items.filter(function(i){return i.status!=='rejected';});
  function every(f){return live.length>0&&live.every(f);}
  var ok=every(function(i){return i.status!=='pending';}),sent=ok&&every(function(i){return i.ship_status==='shipped'||i.ship_status==='delivered';}),got=ok&&every(function(i){return i.ship_status==='delivered';});
@@ -9608,15 +9624,15 @@ var info={0:[T('Тапсырыс үшін төлем сәтті қабылдан
 5:[T('Тапсырысыңыз мекенжайыңызға қарай жолға шықты.','Заказ в пути по вашему адресу.','Your order is on its way.'),T('Алдағы уақытта жеткізіледі.','Будет доставлен позже.','Will be delivered later.')],
 6:[T('Тапсырыс алушыға табысталды.','Заказ вручён получателю.','Order handed over.'),T('Тауарды алған соң жеткізуді растаңыз.','Подтвердите доставку после получения.','Confirm after you receive it.')]};
 var names=[T('Төлем','Оплата','Payment')];
-return '<div class="kgh2"><div class="kgh2-h"><span class="ic">⏳</span><b>'+T('Тапсырыс тарихы','История заказа','Order history')+'</b><span class="no">📦 №'+E(o.id)+'</span></div><ol>'+steps.map(function(x,i){
+return '<div class="kgh2"><div class="kgh2-h">'+clk(o)+'<b>'+T('Тапсырыс тарихы','История заказа','Order history')+'</b>'+(seller_?'<span class="no">№'+E(o.id)+'</span>':'')+'</div><ol>'+steps.map(function(x,i){
 var k=x[0]===T('Жеткізуге берілді','Передан на доставку','Out for delivery')?5:x[0]===T('Жеткізуді растау','Подтверждение доставки','Delivery confirmation')?6:i,d=info[k],txt=x[1]?d[0]:(d[1]||d[0]);
 var foot=i===0?'🕒 '+E(when(o)):k===2&&x[2]?'🚚 '+E(x[2]):k===6?'👍 '+(x[1]?T('Расталды','Подтверждено','Confirmed'):T('Күтілуде','Ожидается','Pending')):'';
-return '<li class="'+(x[1]?'done':'')+(i===last?' now':'')+'"><i>'+(x[1]?'✓':'')+'</i><div><b>'+E(x[0])+'</b><p>'+E(txt)+'</p>'+(foot?'<small>'+foot+'</small>':'')+'</div></li>';}).join('')+'</ol></div>'+(seller_?'':'<div style="text-align:center">'+confirmBox(o)+'</div>');}
+return '<li class="'+(x[1]?'done':'')+(i===last?' now':'')+'"><i>'+(x[1]?TICK:'')+'</i><div><b>'+E(x[0])+'</b><p>'+E(txt)+'</p>'+(foot?'<small>'+foot+'</small>':'')+'</div></li>';}).join('')+'</ol></div>'+(seller_?'':'<div style="text-align:center">'+confirmBox(o)+'</div>');}
 function paint(){var d=box(),min=days?Date.now()-days*864e5:0,v=list.filter(function(o){return new Date(o.created_at).getTime()>=min;});
  var h='<div class="w"><div class="r"><button data-a="close">← '+T('Артқа','Назад','Back')+'</button><select aria-label="filter">'+[[0,T('Барлық уақыт','Всё время','All time')],[30,T('30 күн','30 дней','30 days')],[365,T('1 жыл','1 год','1 year')]].map(function(x){return '<option value="'+x[0]+'"'+(x[0]===days?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></div><h2 style="font-size:22px;font-weight:900;margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:center"><i class="fa-solid fa-bag-shopping" style="color:#f97316" aria-hidden="true"></i>'+T('Менің тапсырыстарым','Мои заказы','My orders')+'</h2>'+tabs();
  h+=v.length?v.map(function(o){var open=cur===String(o.id),f=o.order_items[0]||{},n=o.order_items.length;
-  return '<div class="card"><button class="row" data-a="toggle" data-id="'+E(o.id)+'" aria-expanded="'+open+'">'+photo(f)+'<span class="nm"><b>'+E(f.name_kk||'№'+o.id)+(n>1?' +'+(n-1):'')+'</b><span class="pr">'+money(total(o))+'</span><span class="m">'+n+' '+T('дана','шт.','pcs')+'</span>'+badge(o)+'</span></button>'
-   +(open?'<div class="more">'+history(o)+'</div>':'')+'</div>';}).join(''):(got.buy?'<p class="card m">'+T('Тапсырыстар жоқ.','Заказов нет.','No orders.')+'</p>':'');
+  return '<div class="card"><button class="row" data-a="toggle" data-id="'+E(o.id)+'" aria-expanded="'+open+'">'+photo(f)+'<span class="nm"><b>'+E(uno(f))+(n>1?' +'+(n-1):'')+'</b><span class="pr">'+money(total(o))+'</span><span class="m">'+n+' '+T('дана','шт.','pcs')+'</span>'+badge(o)+'</span></button>'
+   +(open?'<div class="more">'+unitList(o)+history(o)+'</div>':'')+'</div>';}).join(''):(got.buy?'<p class="card m">'+T('Тапсырыстар жоқ.','Заказов нет.','No orders.')+'</p>':'');
  d.innerHTML=h+'</div>';}
 function draw(){if(document.getElementById('kgo'))view==='sales'?paintSales():paint();}
 function snap(){return JSON.stringify(view==='sales'?sales:list);}
