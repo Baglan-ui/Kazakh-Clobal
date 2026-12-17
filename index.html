@@ -9911,6 +9911,14 @@ html body:not(.support-mode) #feed-composer .max-w-2xl{background:transparent!im
  html body:not(.support-mode) #tab-dm:not(.hidden) #dm-composer#dm-composer,
  html body:not(.support-mode) #tab-feed:not(.hidden) #feed-composer#feed-composer{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px)*.45)!important}
 }
+
+/* ===== хабарлама көпіршіктері: үлкен дөңгелек, құйрықты, уақыты ішінде (сайт түстерімен) ===== */
+html body #dm-list .dm-msg:not(.dm-voice){font-size:15.5px!important;line-height:1.32;padding:8px 12px 6px!important;max-width:80%!important;box-shadow:0 1px 2px rgba(0,0,0,.06)!important;word-break:break-word}
+html body #dm-list .dm-msg.dm-mine:not(.dm-voice){border-radius:20px 20px 6px 20px!important}
+html body #dm-list .dm-msg.dm-theirs:not(.dm-voice){border-radius:20px 20px 20px 6px!important}
+html body #dm-list .dm-msg:not(.dm-voice)>div:last-child{float:right;margin:7px 0 -2px 12px!important;font-size:11px!important;line-height:1.1;opacity:.75!important;white-space:nowrap}
+html body #dm-list .dm-msg:not(.dm-voice)::after{content:"";display:block;clear:both}
+html body #dm-list .dm-msg:not(.dm-voice)>img{border-radius:14px!important;margin-bottom:4px}
 </style>
 <script id="kg-stab-js">
 (function(){
