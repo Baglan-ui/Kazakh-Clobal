@@ -3797,7 +3797,7 @@ switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='
  /* чаттағы аватарларды басып үлкейтіп көру */
  document.addEventListener('click',e=>{
   const im=e.target.closest&&e.target.closest('#dm-head img[data-av],#dm-list img[data-av]');
-  if(!im)return;e.stopPropagation();e.preventDefault();showViewer(im.getAttribute('src'));
+  if(!im)return;e.stopPropagation();e.preventDefault();if(im.closest('#dm-list'))return;showViewer(im.getAttribute('src'));
  },true);
 })();
 </script>
@@ -9796,6 +9796,28 @@ new MutationObserver(function(){if(!$('checkout-step-2').classList.contains('hid
   .kg-ref-badge{width:72px!important;height:72px!important}.kg-ref-badge b{font-size:24px!important}.kg-ref-badge small{font-size:9px!important}
 }
 @media (min-width:1024px){#kg-bn-carousel{max-width:44rem}#main-banner-box[data-img]{height:140px}}
+</style>
+<style id="kg-chat-clean">
+/* Сатушы «Тауарлар» терезесінде тапсырыстар көрсетілмейді (тапсырыстар тек профильде) */
+#sx-oh,#seller-orders{display:none!important}
+/* Чаттағы хабарлама аваларын басқанда фото ашылмайды */
+#dm-list img[data-av]{pointer-events:none!important;cursor:default!important}
+/* Чат шапкасы: ақ */
+html body:not(.dark):not(.support-mode) #tab-dm>#dm-topbar,
+html body:not(.dark):not(.support-mode) #tab-dm #dm-topbar{background:#fff!important;color:#111827!important;box-shadow:0 2px 10px rgba(0,0,0,.08)!important;border-bottom:1px solid #f1f1f4}
+html body:not(.dark):not(.support-mode) #tab-dm #dm-topbar>button{background:#f3f4f6!important;color:#111827!important}
+html body:not(.dark):not(.support-mode) #tab-dm #dm-head b,
+html body:not(.dark):not(.support-mode) #tab-dm #dm-cap{color:#111827!important}
+/* Хабарлама жазатын жер, дауыс, плюс және жіберу: арты мөлдір */
+html body:not(.support-mode) #dm-composer#dm-composer{background:transparent!important;border-top:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body:not(.support-mode) #dm-composer #dm-input{background:transparent!important;border:1px solid rgba(107,114,128,.45)!important;box-shadow:none!important}
+html body:not(.support-mode) #dm-composer #dm-plus-btn,
+html body:not(.support-mode) #dm-composer #dm-mic-btn,
+html body:not(.support-mode) #dm-composer #dm-send-btn{background:transparent!important;border:0!important;box-shadow:none!important}
+html body:not(.support-mode) #dm-composer #dm-plus-btn,html body:not(.support-mode) #dm-composer #dm-plus-btn i{color:#374151!important}
+html body.dark:not(.support-mode) #dm-composer #dm-plus-btn,html body.dark:not(.support-mode) #dm-composer #dm-plus-btn i{color:#e5e7eb!important}
+html body:not(.support-mode) #dm-composer #dm-mic-btn,html body:not(.support-mode) #dm-composer #dm-mic-btn i,
+html body:not(.support-mode) #dm-composer #dm-send-btn,html body:not(.support-mode) #dm-composer #dm-send-btn i{color:#f97316!important}
 </style>
 </body>
 </html>
