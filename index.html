@@ -3086,7 +3086,7 @@ window.renderFeed=function(sc){const l=$('feed-list');if(!l)return;
  const vis=posts.filter(p=>Date.now()-p.t<864e5);
  l.innerHTML=vis.length?vis.map(p=>{const lk=p.likes,liked=lk.includes(uid),isS=!!SU&&p.by===SU;
   const su=isS&&window.supportUser?window.supportUser():null,nm=su?su.name:p.name,av=su?avh(su,'w-9 h-9'):avh(p.by===uid&&currentUser?currentUser:{name:p.name,avatar:avMap[p.by]},'w-9 h-9');
-  const badge=isS?'<span class="kgp-badge">Ресми</span>':(isSel(p.role)?'<span class="kgp-badge">Сатушы</span>':'');
+  const badge=isS?'<span class="kgp-badge">Ресми</span>':(isSel(p.role)?'<span class="kgp-badge kg-rl kg-sel">Сатушы</span>'+(window.kgVerified&&window.kgVerified.has&&window.kgVerified.has(p.by)?' <i class="fa-solid fa-circle-check kg-vchk"></i>':''):(/buyer|сатып/i.test(String(p.role||''))?'<span class="kgp-badge kg-rl kg-buy">Сатып алушы</span>':''));
   return `<div class="kgp${isS?' kg-sup-msg':''}" data-pid="${p.id}"><span class="kgp-av">${av}</span><div class="kgp-body"><div class="kgp-head"><b class="kgp-name">${esc(nm)}</b>${badge}<span class="kgp-time">· ${ago(p.t)}</span><button type="button" class="kgp-more" aria-label="Menu" onclick="kgPostMenu(${p.id})"><i class="fa-solid fa-ellipsis"></i></button></div><p class="break-words kgp-text">${rich(p.text)}</p><div class="kgp-acts"><button type="button" aria-label="Like" onclick="likePost(${p.id})" class="kgp-like${liked?' on':''}"><i class="fa-${liked?'solid':'regular'} fa-heart"></i><span>${lk.length}</span></button><button type="button" aria-label="Share" onclick="kgSharePost(${p.id})" class="kgp-share"><i class="fa-solid fa-share-nodes"></i></button></div></div></div>`;}).join(''):'<p class="text-gray-500 text-xs text-center py-8">Әзірге пост жоқ. Алғашқы болып жазыңыз!</p>';
  if(sc)requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}));};
 let lastPost=0;
@@ -3104,7 +3104,8 @@ window.delPost=async function(id){const {error}=await sb.from('chat_messages').d
 let dms=[],dmWith=null,lastSend=0,dmLoaded=false,dmProd=null;
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const nl=t=>esc(t).replace(/\n/g,'<br>');
-const rbadge=u=>u&&u.role==='Сатушы'?' <span class="text-[9px] bg-amber-100 text-orange-500 rounded px-1">Сатушы</span>':'';
+const kgVer=id=>!!(id&&window.kgVerified&&window.kgVerified.has&&window.kgVerified.has(id)),kgChk=' <i class="fa-solid fa-circle-check kg-vchk"></i>';
+const rbadge=(u,id)=>u&&u.role==='Сатушы'?' <span class="kg-rl kg-sel">Сатушы</span>'+(kgVer(id)?kgChk:''):(u&&u.role==='Сатып алушы'?' <span class="kg-rl kg-buy">Сатып алушы</span>':'');
 const unreadFrom=pid=>dms.filter(x=>x.f===pid&&x.to===uid&&!x.rd).length;
 const unreadAll=()=>dms.filter(x=>x.to===uid&&!x.rd).length;
 async function loadDMs(){
@@ -3126,9 +3127,9 @@ const dayLbl=t=>{const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5);c
 window.renderInbox=function(){const l=$('inbox-list');if(!l||!currentUser)return;const by={};
  dms.forEach(x=>{const o=x.f===uid?x.to:x.f;if(!by[o]||x.t>by[o].t)by[o]=x;});
  const rows=Object.keys(by).sort((a,b)=>by[b].t-by[a].t);
- l.innerHTML=rows.length?rows.map(o=>{const u=userById(o),x=by[o],n=unreadFrom(o);return `<div onclick="openDM('${esc(o)}')" class="flex items-center gap-3 px-3 py-2.5 cursor-pointer border-b last:border-b-0 hover:bg-amber-50 active:bg-amber-100">${avh(u,'w-12 h-12')}<div class="flex-1 min-w-0"><div class="flex items-center gap-1"><b class="text-sm truncate">${esc((u&&u.name)||'?')}</b>${rbadge(u)}<span class="text-[10px] ml-auto shrink-0 ${n?'font-bold':''}" style="color:${n?'#f97316':'#9ca3af'}">${tl(x.t)}</span></div><div class="flex items-center gap-1"><span class="text-xs text-gray-500 truncate flex-1">${x.f===uid?'<span style="color:#f97316">'+(x.rd?'✓✓ ':'✓ ')+'</span>':''}${x.im?'📷 ':''}${x.v?'🎤 Дауыстық хабарлама':''}${x.d?'🚫 Хабарлама өшірілді':''}${esc(String(x.x).replace(/\n/g,' '))}</span>${n?`<span class="text-white text-[10px] font-bold rounded-full min-w-[18px] text-center px-1.5 py-0.5" style="background:#f97316">${n}</span>`:''}</div></div></div>`;}).join(''):'<p class="text-gray-500 text-xs text-center py-10">Хат жоқ. Сатушыға немесе чаттағы қолданушыға жазыңыз.</p>';};
+ l.innerHTML=rows.length?rows.map(o=>{const u=userById(o),x=by[o],n=unreadFrom(o);return `<div onclick="openDM('${esc(o)}')" class="flex items-center gap-3 px-3 py-2.5 cursor-pointer border-b last:border-b-0 hover:bg-amber-50 active:bg-amber-100">${avh(u,'w-12 h-12')}<div class="flex-1 min-w-0"><div class="flex items-center gap-1"><b class="text-sm truncate">${esc((u&&u.name)||'?')}</b>${rbadge(u,o)}<span class="text-[10px] ml-auto shrink-0 ${n?'font-bold':''}" style="color:${n?'#f97316':'#9ca3af'}">${tl(x.t)}</span></div><div class="flex items-center gap-1"><span class="text-xs text-gray-500 truncate flex-1">${x.f===uid?'<span style="color:#f97316">'+(x.rd?'✓✓ ':'✓ ')+'</span>':''}${x.im?'📷 ':''}${x.v?'🎤 Дауыстық хабарлама':''}${x.d?'🚫 Хабарлама өшірілді':''}${esc(String(x.x).replace(/\n/g,' '))}</span>${n?`<span class="text-white text-[10px] font-bold rounded-full min-w-[18px] text-center px-1.5 py-0.5" style="background:#f97316">${n}</span>`:''}</div></div></div>`;}).join(''):'<p class="text-gray-500 text-xs text-center py-10">Хат жоқ. Сатушыға немесе чаттағы қолданушыға жазыңыз.</p>';};
 window.renderDM=function(sc){const l=$('dm-list'),u=userById(dmWith);if(!l||!u||!currentUser)return;
- $('dm-head').innerHTML=`<span class="rounded-full shrink-0 inline-block" style="box-shadow:0 0 0 2px rgba(255,255,255,.65)">${avh(u,'w-10 h-10')}</span><div class="min-w-0"><b class="text-sm truncate block">${esc(u.name)}</b><span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:${u.role==='Сатушы'?'#fcd34d;color:#f97316':'#bfdbfe;color:#1e3a8a'}">${esc(u.role||'')}</span></div>`;
+ $('dm-head').innerHTML=`<span class="rounded-full shrink-0 inline-block" style="box-shadow:0 0 0 2px rgba(255,255,255,.65)">${avh(u,'w-10 h-10')}</span><div class="min-w-0"><b class="text-sm truncate block">${esc(u.name)}</b><span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:${u.role==='Сатушы'?'#fcd34d;color:#f97316':'#bfdbfe;color:#1e3a8a'}">${esc(u.role||'')}</span>${u.role==='Сатушы'&&window.kgVerified&&window.kgVerified.has&&window.kgVerified.has(dmWith)?' <i class="fa-solid fa-circle-check kg-vchk"></i>':''}</div>`;
  const pe=$('dm-prod');if(pe)pe.innerHTML=(dmProd&&dmProd.to===dmWith)?`<div class="flex items-center gap-2 bg-white border rounded-xl p-2 mb-2 shadow-sm"><img src="${esc(dmProd.img)}" class="w-10 h-10 rounded-lg object-cover" alt=""><div class="text-[11px] min-w-0"><div class="text-gray-500">Тауар туралы сұрау</div><b class="truncate block">${esc(dmProd.name)}</b></div></div>`:'';
  const list=dms.filter(x=>(x.f===uid&&x.to===dmWith)||(x.f===dmWith&&x.to===uid));let last='';
  const av=id=>'<span class="shrink-0">'+avh(userById(id)||{name:'?'},'w-7 h-7')+'</span>';
@@ -3327,7 +3328,7 @@ function openChatMenu(o,row){closeMsgMenu();menuAt=Date.now();
    try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=new AC();if(ac.resume)ac.resume();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(stream).connect(an);rec.ac=ac;startWave(an);}}catch(e){console.warn('wave',e);}}
   function startWave(an){const box=document.querySelector('#dm-rec .rr-wave');if(!box)return;const N=Math.max(16,Math.min(40,Math.floor((box.clientWidth||160)/6)));box.innerHTML='';const bars=[];for(let i=0;i<N;i++){const s=document.createElement('i');box.appendChild(s);bars.push(s);}
    const hist=new Array(N).fill(0),buf=new Uint8Array(an.fftSize);let last=0;
-   (function loop(ts){if(!rec||rec.an!==an&&false)return;if(!rec)return;if(ts-last>45&&!rec.paused){last=ts;an.getByteTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v;}const lv=Math.min(1,Math.sqrt(sum/buf.length)*4.2);hist.push(lv);hist.shift();for(let i=0;i<N;i++)bars[i].style.height=Math.max(3,Math.round(hist[i]*24))+'px';}requestAnimationFrame(loop);})(0);rec.an=an;}
+   (function loop(ts){if(!rec||rec.an!==an&&false)return;if(!rec)return;if(ts-last>45&&!rec.paused){last=ts;an.getByteTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v;}const lv=Math.min(1,Math.sqrt(sum/buf.length)*4.2);hist.unshift(lv);hist.pop();for(let i=0;i<N;i++)bars[i].style.height=Math.max(3,Math.round(hist[i]*24))+'px';}requestAnimationFrame(loop);})(0);rec.an=an;}
  function finishRec(send){const r=rec;if(!r)return;if(r.paused){r.t0+=Date.now()-r.pt;r.paused=false;}rec=null;clearInterval(r.timer);try{if(r.ac)r.ac.close();}catch(e){}showBar(false);
   r.mr.onstop=async()=>{r.stream.getTracks().forEach(t=>t.stop());if(!send)return;const sec=Math.round((Date.now()-r.t0)/1000);
    if(sec<1||!r.chunks.length){if(typeof note==='function')note('Хабарлама тым қысқа');return;}
@@ -9868,10 +9869,12 @@ html body:not(.support-mode) #feed-composer button[onclick="sendPost()"] i{color
 /* «Тауарлар» терезесі: толық бет, фон тақтасы жоқ */
 .sx-bg,body.dark .sx-bg{background:none!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
 #tab-seller>div.max-w-5xl{max-width:none!important}
-/* телефон: төменгі жазу панелі хабарламалардың үстінде жүзеді (ақ фон жоқ, хабарламалар көрінеді) */
+/* телефон: жазу панелі әдеттегі орнында төменде тұрады, бірақ арты мөлдір: хабарламалар астынан көрінеді */
 @media (max-width:1023.98px){
  html body:not(.support-mode) #tab-dm:not(.hidden) #dm-composer#dm-composer,
- html body:not(.support-mode) #tab-feed:not(.hidden) #feed-composer#feed-composer{position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:20;background:transparent!important}
+ html body:not(.support-mode) #tab-feed:not(.hidden) #feed-composer#feed-composer{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;margin-top:-84px!important;z-index:20;background:transparent!important;pointer-events:none}
+ html body:not(.support-mode) #dm-composer button,html body:not(.support-mode) #dm-composer textarea,html body:not(.support-mode) #dm-composer #dm-attach.open,html body:not(.support-mode) #dm-composer #dm-attach.open *,html body:not(.support-mode) #dm-composer #dm-rec,html body:not(.support-mode) #dm-composer #dm-rec *,
+ html body:not(.support-mode) #feed-composer button,html body:not(.support-mode) #feed-composer textarea{pointer-events:auto}
  html body:not(.support-mode) #tab-dm:not(.hidden)>div.max-w-2xl,
  html body:not(.support-mode) #tab-feed:not(.hidden)>div.max-w-2xl{padding-bottom:96px!important}
 }
@@ -9884,12 +9887,22 @@ html body #dm-list .dm-msg.dm-theirs.dm-del .fa-ban{color:#9ca3af!important}
 html body:not(.support-mode) #dm-rec .rr-wave{display:flex;align-items:center;gap:3px;height:26px;background:none;opacity:.85;overflow:hidden}
 html body:not(.support-mode) #dm-rec .rr-wave i{display:block;flex:none;width:3px;height:3px;border-radius:2px;background:currentColor}
 html body:not(.support-mode) #dm-rec .rr-row #dm-rec-x{background:rgba(239,68,68,.16)!important;border:1px solid rgba(239,68,68,.45)!important;color:#ef4444!important}
-/* плюс мәзірі: фотодағыдай мөлдір дөңгелек панель */
-html body #dm-attach.open{margin:8px 8px 0;padding:18px 8px 12px;background:var(--kgg-bg);border:1px solid var(--kgg-bd);border-radius:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+/* плюс мәзірі: астынан шығады, екі жаққа толық, төбесі дөңгелек */
+html body #dm-attach.open{margin:10px -8px calc(-8px - env(safe-area-inset-bottom,0px)) -8px!important;max-width:none!important;padding:20px 10px calc(16px + env(safe-area-inset-bottom,0px))!important;background:var(--kgg-bg);border:1px solid var(--kgg-bd);border-bottom:0;border-radius:32px 32px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
 html body #dm-attach .kga-i,html body #dm-attach .kga-i b{color:var(--kgg-tx)!important}
 html body #dm-attach .kga-c{background:var(--kgg-in)!important}
 /* жазу кезінде бет қозғалмауы үшін */
 @media (max-width:1023.98px){html.kg-chatmode,html.kg-chatmode body{position:fixed!important;top:0;left:0;right:0;bottom:0;width:100%;height:100%}}
+
+/* чатта хабарлама жанындағы ава: көрінбейді, ақ дөңгелек */
+html body #dm-list .flex.items-start>span.shrink-0{display:inline-block;width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid #e5e7eb;flex:none}
+html body #dm-list .flex.items-start>span.shrink-0>*{visibility:hidden}
+/* сатушы / сатып алушы жапсырмалары: фонсыз, жасыл / көк, расталған сатушыға галочка */
+.kg-rl,.kgp-badge.kg-rl{background:none!important;padding:0 2px!important;border-radius:0!important;font-size:10px;font-weight:700}
+.kg-sel{color:#16a34a!important}.kg-buy{color:#2563eb!important}
+.kg-vchk{color:#16a34a;font-size:11px}
+/* әлемдік чат: жазу панелінің арты мөлдір */
+html body:not(.support-mode) #feed-composer .max-w-2xl{background:transparent!important}
 </style>
 <script id="kg-stab-js">
 (function(){
