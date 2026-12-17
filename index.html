@@ -9802,22 +9802,29 @@ new MutationObserver(function(){if(!$('checkout-step-2').classList.contains('hid
 #sx-oh,#seller-orders{display:none!important}
 /* Чаттағы хабарлама аваларын басқанда фото ашылмайды */
 #dm-list img[data-av]{pointer-events:none!important;cursor:default!important}
-/* Чат шапкасы: ақ */
-html body:not(.dark):not(.support-mode) #tab-dm>#dm-topbar,
-html body:not(.dark):not(.support-mode) #tab-dm #dm-topbar{background:#fff!important;color:#111827!important;box-shadow:0 2px 10px rgba(0,0,0,.08)!important;border-bottom:1px solid #f1f1f4}
-html body:not(.dark):not(.support-mode) #tab-dm #dm-topbar>button{background:#f3f4f6!important;color:#111827!important}
-html body:not(.dark):not(.support-mode) #tab-dm #dm-head b,
-html body:not(.dark):not(.support-mode) #tab-dm #dm-cap{color:#111827!important}
-/* Хабарлама жазатын жер, дауыс, плюс және жіберу: арты мөлдір */
-html body:not(.support-mode) #dm-composer#dm-composer{background:transparent!important;border-top:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html body:not(.support-mode) #dm-composer #dm-input{background:transparent!important;border:1px solid rgba(107,114,128,.45)!important;box-shadow:none!important}
-html body:not(.support-mode) #dm-composer #dm-plus-btn,
+
+/* ===== Чат: мөлдір (шыны) стиль ===== */
+body{--kgg-bg:rgba(255,255,255,.35);--kgg-bd:rgba(0,0,0,.12);--kgg-tx:#111827}
+body.dark{--kgg-bg:rgba(255,255,255,.08);--kgg-bd:rgba(255,255,255,.2);--kgg-tx:#f3f4f6}
+/* шапка: ава мен аты тұрған жер мөлдір */
+html body:not(.support-mode) #tab-dm>#dm-topbar,
+html body:not(.support-mode) #tab-dm #dm-topbar{background:transparent!important;box-shadow:none!important;border:0!important;color:var(--kgg-tx)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body:not(.support-mode) #tab-dm #dm-topbar>button{background:var(--kgg-bg)!important;border:1px solid var(--kgg-bd)!important;color:var(--kgg-tx)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html body:not(.support-mode) #tab-dm #dm-head b,
+html body:not(.support-mode) #tab-dm #dm-cap{color:var(--kgg-tx)!important}
+/* төменгі панель */
+html body:not(.support-mode) #dm-composer#dm-composer{background:transparent!important;border-top:0!important;box-shadow:none!important}
+html body:not(.support-mode) #dm-composer #dm-input{background:var(--kgg-bg)!important;border:1px solid var(--kgg-bd)!important;box-shadow:none!important;color:var(--kgg-tx)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html body:not(.support-mode) #dm-composer #dm-plus-btn{background:var(--kgg-bg)!important;border:1px solid var(--kgg-bd)!important;box-shadow:none!important;color:var(--kgg-tx)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html body:not(.support-mode) #dm-composer #dm-plus-btn i{color:var(--kgg-tx)!important}
 html body:not(.support-mode) #dm-composer #dm-mic-btn,
-html body:not(.support-mode) #dm-composer #dm-send-btn{background:transparent!important;border:0!important;box-shadow:none!important}
-html body:not(.support-mode) #dm-composer #dm-plus-btn,html body:not(.support-mode) #dm-composer #dm-plus-btn i{color:#374151!important}
-html body.dark:not(.support-mode) #dm-composer #dm-plus-btn,html body.dark:not(.support-mode) #dm-composer #dm-plus-btn i{color:#e5e7eb!important}
-html body:not(.support-mode) #dm-composer #dm-mic-btn,html body:not(.support-mode) #dm-composer #dm-mic-btn i,
-html body:not(.support-mode) #dm-composer #dm-send-btn,html body:not(.support-mode) #dm-composer #dm-send-btn i{color:#f97316!important}
+html body:not(.support-mode) #dm-composer #dm-send-btn{background:rgba(249,115,22,.2)!important;border:1px solid rgba(249,115,22,.4)!important;box-shadow:none!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html body:not(.support-mode) #dm-composer #dm-mic-btn i,
+html body:not(.support-mode) #dm-composer #dm-send-btn i{color:#f97316!important}
+/* дауыс жазу жолағы */
+html body:not(.support-mode) #dm-rec{background:var(--kgg-bg)!important;border:1px solid rgba(249,115,22,.4)!important;border-radius:999px!important;top:6px!important;bottom:6px!important;left:8px!important;color:var(--kgg-tx)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html body:not(.support-mode) #dm-rec #dm-rec-x{background:var(--kgg-bg)!important;border:1px solid var(--kgg-bd)!important;color:var(--kgg-tx)!important}
+html body:not(.support-mode) #dm-rec #dm-rec-h{color:var(--kgg-tx)!important;opacity:.7}
 </style>
 </body>
 </html>
