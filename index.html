@@ -3127,7 +3127,7 @@ const dayLbl=t=>{const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5);c
 window.renderInbox=function(){const l=$('inbox-list');if(!l||!currentUser)return;const by={};
  dms.forEach(x=>{const o=x.f===uid?x.to:x.f;if(!by[o]||x.t>by[o].t)by[o]=x;});
  const rows=Object.keys(by).sort((a,b)=>by[b].t-by[a].t);
- l.innerHTML=rows.length?rows.map(o=>{const u=userById(o),x=by[o],n=unreadFrom(o);return `<div onclick="openDM('${esc(o)}')" class="flex items-center gap-3 px-3 py-2.5 cursor-pointer border-b last:border-b-0 hover:bg-amber-50 active:bg-amber-100">${avh(u,'w-12 h-12')}<div class="flex-1 min-w-0"><div class="flex items-center gap-1"><b class="text-sm truncate">${esc((u&&u.name)||'?')}</b>${rbadge(u,o)}<span class="text-[10px] ml-auto shrink-0 ${n?'font-bold':''}" style="color:${n?'#f97316':'#9ca3af'}">${tl(x.t)}</span></div><div class="flex items-center gap-1"><span class="text-xs text-gray-500 truncate flex-1">${x.f===uid?'<span style="color:#f97316">'+(x.rd?'✓✓ ':'✓ ')+'</span>':''}${x.im?'📷 ':''}${x.v?'🎤 Дауыстық хабарлама':''}${x.d?'🚫 Хабарлама өшірілді':''}${esc(String(x.x).replace(/\n/g,' '))}</span>${n?`<span class="text-white text-[10px] font-bold rounded-full min-w-[18px] text-center px-1.5 py-0.5" style="background:#f97316">${n}</span>`:''}</div></div></div>`;}).join(''):'<p class="text-gray-500 text-xs text-center py-10">Хат жоқ. Сатушыға немесе чаттағы қолданушыға жазыңыз.</p>';};
+ l.innerHTML=rows.length?rows.map(o=>{const u=userById(o),x=by[o],n=unreadFrom(o);return `<div onclick="openDM('${esc(o)}')" class="flex items-center gap-3 px-3 py-2.5 cursor-pointer border-b last:border-b-0 hover:bg-amber-50 active:bg-amber-100">${avh(u,'w-12 h-12')}<div class="flex-1 min-w-0"><div class="flex items-center gap-1"><b class="text-sm truncate">${esc((u&&u.name)||'?')}</b><span class="text-[10px] ml-auto shrink-0 ${n?'font-bold':''}" style="color:${n?'#f97316':'#9ca3af'}">${tl(x.t)}</span></div><div class="flex items-center gap-1"><span class="text-xs text-gray-500 truncate flex-1">${x.f===uid?'<span style="color:#f97316">'+(x.rd?'✓✓ ':'✓ ')+'</span>':''}${x.im?'📷 ':''}${x.v?'🎤 Дауыстық хабарлама':''}${x.d?'🚫 Хабарлама өшірілді':''}${esc(String(x.x).replace(/\n/g,' '))}</span>${n?`<span class="text-white text-[10px] font-bold rounded-full min-w-[18px] text-center px-1.5 py-0.5" style="background:#f97316">${n}</span>`:''}</div></div></div>`;}).join(''):'<p class="text-gray-500 text-xs text-center py-10">Хат жоқ. Сатушыға немесе чаттағы қолданушыға жазыңыз.</p>';};
 window.renderDM=function(sc){const l=$('dm-list'),u=userById(dmWith);if(!l||!u||!currentUser)return;
  $('dm-head').innerHTML=`<span class="rounded-full shrink-0 inline-block" style="box-shadow:0 0 0 2px rgba(255,255,255,.65)">${avh(u,'w-10 h-10')}</span><div class="min-w-0"><b class="text-sm truncate block">${esc(u.name)}</b><span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:${u.role==='Сатушы'?'#fcd34d;color:#f97316':'#bfdbfe;color:#1e3a8a'}">${esc(u.role||'')}</span>${u.role==='Сатушы'&&window.kgVerified&&window.kgVerified.has&&window.kgVerified.has(dmWith)?' <i class="fa-solid fa-circle-check kg-vchk"></i>':''}</div>`;
  const pe=$('dm-prod');if(pe)pe.innerHTML=(dmProd&&dmProd.to===dmWith)?`<div class="flex items-center gap-2 bg-white border rounded-xl p-2 mb-2 shadow-sm"><img src="${esc(dmProd.img)}" class="w-10 h-10 rounded-lg object-cover" alt=""><div class="text-[11px] min-w-0"><div class="text-gray-500">Тауар туралы сұрау</div><b class="truncate block">${esc(dmProd.name)}</b></div></div>`:'';
@@ -9903,6 +9903,14 @@ html body #dm-list .flex.items-start>span.shrink-0>*{visibility:hidden}
 .kg-vchk{color:#16a34a;font-size:11px}
 /* әлемдік чат: жазу панелінің арты мөлдір */
 html body:not(.support-mode) #feed-composer .max-w-2xl{background:transparent!important}
+
+/* чат ашық кезде төменгі навигация жасырылады: бос кеңістік қалмайды, панель төменірек тұрады */
+@media (max-width:1023.98px){
+ html.kg-chatmode body:not(.support-mode)>nav.fixed{display:none!important}
+ html.kg-chatmode:not(.kg-x),html.kg-chatmode body:not(.support-mode){background:var(--kgp-bg,#fff)!important}
+ html body:not(.support-mode) #tab-dm:not(.hidden) #dm-composer#dm-composer,
+ html body:not(.support-mode) #tab-feed:not(.hidden) #feed-composer#feed-composer{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px)*.45)!important}
+}
 </style>
 <script id="kg-stab-js">
 (function(){
