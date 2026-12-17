@@ -138,7 +138,7 @@ header.sticky{padding-top:env(safe-area-inset-top,0px)}
   body>nav.fixed #cart-badge{right:22px}
 
   body main.max-w-6xl,body header>div.max-w-6xl{max-width:80rem;padding-left:2rem;padding-right:2rem}
-  header.sticky{background:rgba(255,255,255,.96);backdrop-filter:blur(8px)}
+  header.sticky{background:rgba(255,255,255,.96)}
   .product-card{transition:transform .2s,box-shadow .2s}
   .product-card:hover{box-shadow:0 10px 24px rgba(249,115,22,.15)}
   .product-card .imgbox.h-32{height:11rem}
@@ -3323,8 +3323,12 @@ function openChatMenu(o,row){closeMsgMenu();menuAt=Date.now();
   const chunks=[];mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data);};
   rec={mr:mr,stream:stream,chunks:chunks,t0:Date.now(),mime:mr.mimeType||mime||'audio/webm',manual:!held};
   rec.timer=setInterval(()=>{if(rec&&rec.paused)return;const s=Math.floor((Date.now()-rec.t0)/1000);const t=$('dm-rec-t');if(t)t.textContent=mmss(s);if(s>=120)finishRec(true);},250);
-  mr.start();showBar(true);}
- function finishRec(send){const r=rec;if(!r)return;if(r.paused){r.t0+=Date.now()-r.pt;r.paused=false;}rec=null;clearInterval(r.timer);showBar(false);
+  mr.start();showBar(true);
+   try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=new AC();if(ac.resume)ac.resume();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(stream).connect(an);rec.ac=ac;startWave(an);}}catch(e){console.warn('wave',e);}}
+  function startWave(an){const box=document.querySelector('#dm-rec .rr-wave');if(!box)return;const N=Math.max(16,Math.min(40,Math.floor((box.clientWidth||160)/6)));box.innerHTML='';const bars=[];for(let i=0;i<N;i++){const s=document.createElement('i');box.appendChild(s);bars.push(s);}
+   const hist=new Array(N).fill(0),buf=new Uint8Array(an.fftSize);let last=0;
+   (function loop(ts){if(!rec||rec.an!==an&&false)return;if(!rec)return;if(ts-last>45&&!rec.paused){last=ts;an.getByteTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v;}const lv=Math.min(1,Math.sqrt(sum/buf.length)*4.2);hist.push(lv);hist.shift();for(let i=0;i<N;i++)bars[i].style.height=Math.max(3,Math.round(hist[i]*24))+'px';}requestAnimationFrame(loop);})(0);rec.an=an;}
+ function finishRec(send){const r=rec;if(!r)return;if(r.paused){r.t0+=Date.now()-r.pt;r.paused=false;}rec=null;clearInterval(r.timer);try{if(r.ac)r.ac.close();}catch(e){}showBar(false);
   r.mr.onstop=async()=>{r.stream.getTracks().forEach(t=>t.stop());if(!send)return;const sec=Math.round((Date.now()-r.t0)/1000);
    if(sec<1||!r.chunks.length){if(typeof note==='function')note('Хабарлама тым қысқа');return;}
    await sendVoice(new Blob(r.chunks,{type:r.mime}),sec,r.mime);};
@@ -9850,11 +9854,6 @@ html body #lang-select#lang-select{flex:none!important;width:auto!important;heig
 /* ===== фотодағыдай: арасы ашық, жиегі жұқа ===== */
 html body:not(.support-mode) #dm-composer .flex.items-end{gap:10px!important}
 html body:not(.support-mode) #dm-composer #dm-input{border:1px solid var(--kgg-bd)!important}
-/* «Хабарлама өшірілді»: сұр */
-html body #dm-list .dm-msg.dm-del{background:#e5e7eb!important;color:#6b7280!important;border:1px solid #d1d5db!important;box-shadow:none!important}
-html body #dm-list .dm-msg.dm-del *{color:#6b7280!important}
-html body.dark #dm-list .dm-msg.dm-del{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.2)!important}
-html body.dark #dm-list .dm-msg.dm-del,html body.dark #dm-list .dm-msg.dm-del *{color:#9ca3af!important}
 /* плюс мәзіріндегі белгілер: сұр */
 html body #dm-attach .kga-c{color:#6b7280!important;background:var(--kgg-bg)!important;border:1px solid var(--kgg-bd)!important;box-shadow:none!important}
 html body.dark #dm-attach .kga-c{color:#d1d5db!important}
@@ -9866,10 +9865,6 @@ html body:not(.support-mode) #feed-composer button[onclick="sendPost()"]{width:4
 html body:not(.support-mode) #feed-composer button[onclick="sendPost()"] i{color:var(--kgg-tx)!important}
 #feed-input::placeholder{color:transparent!important}
 
-/* өшірілген хабарлама: сұр, ұзынырақ, белгісі сұр */
-html body #dm-list .dm-msg.dm-del{min-width:210px;white-space:nowrap;max-width:none!important;background:#e5e7eb!important;background-color:#e5e7eb!important;background-image:none!important;color:#6b7280!important;border:1px solid #d1d5db!important}
-html body #dm-list .dm-msg.dm-del i,html body #dm-list .dm-msg.dm-del span{color:#6b7280!important;opacity:1!important}
-html body.dark #dm-list .dm-msg.dm-del{background:rgba(255,255,255,.12)!important;background-color:rgba(255,255,255,.12)!important}
 /* «Тауарлар» терезесі: толық бет, фон тақтасы жоқ */
 .sx-bg,body.dark .sx-bg{background:none!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
 #tab-seller>div.max-w-5xl{max-width:none!important}
@@ -9880,6 +9875,39 @@ html body.dark #dm-list .dm-msg.dm-del{background:rgba(255,255,255,.12)!importan
  html body:not(.support-mode) #tab-dm:not(.hidden)>div.max-w-2xl,
  html body:not(.support-mode) #tab-feed:not(.hidden)>div.max-w-2xl{padding-bottom:96px!important}
 }
+
+/* өшірілген хабарлама: фоны қызғылт сары (қалыпты), белгісі сұр, ұзынырақ */
+html body #dm-list .dm-msg.dm-del{min-width:210px;max-width:none!important;white-space:nowrap}
+html body #dm-list .dm-msg.dm-del .fa-ban{color:#d1d5db!important;margin-right:7px}
+html body #dm-list .dm-msg.dm-theirs.dm-del .fa-ban{color:#9ca3af!important}
+/* дауыс жазу: толқындар және мөлдір қызыл өшіру батырмасы */
+html body:not(.support-mode) #dm-rec .rr-wave{display:flex;align-items:center;gap:3px;height:26px;background:none;opacity:.85;overflow:hidden}
+html body:not(.support-mode) #dm-rec .rr-wave i{display:block;flex:none;width:3px;height:3px;border-radius:2px;background:currentColor}
+html body:not(.support-mode) #dm-rec .rr-row #dm-rec-x{background:rgba(239,68,68,.16)!important;border:1px solid rgba(239,68,68,.45)!important;color:#ef4444!important}
+/* плюс мәзірі: фотодағыдай мөлдір дөңгелек панель */
+html body #dm-attach.open{margin:8px 8px 0;padding:18px 8px 12px;background:var(--kgg-bg);border:1px solid var(--kgg-bd);border-radius:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+html body #dm-attach .kga-i,html body #dm-attach .kga-i b{color:var(--kgg-tx)!important}
+html body #dm-attach .kga-c{background:var(--kgg-in)!important}
+/* жазу кезінде бет қозғалмауы үшін */
+@media (max-width:1023.98px){html.kg-chatmode,html.kg-chatmode body{position:fixed!important;top:0;left:0;right:0;bottom:0;width:100%;height:100%}}
 </style>
+<script id="kg-stab-js">
+(function(){
+ var $=function(i){return document.getElementById(i);};
+ /* Басты бетте тұрып қайта басқанда қайта жүктелмейді, тек жоғары жылжиды */
+ var _s=window.switchTab;
+ if(typeof _s==='function'){
+  var w=function(t){
+   if(t==='home'){var h=$('tab-home');if(h&&!h.classList.contains('hidden')&&!document.body.classList.contains('chat-split')){try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}return;}}
+   return _s.apply(this,arguments);
+  };
+  window.switchTab=w;try{switchTab=w;}catch(e){}
+ }
+ /* Хат жазғанда бет секіріп кетпейді */
+ function top0(){if(document.documentElement.classList.contains('kg-chatmode')){window.scrollTo(0,0);}}
+ document.addEventListener('focusin',function(e){var t=e.target;if(!t||!(t.id==='dm-input'||t.id==='feed-input'))return;[0,80,200,400,700].forEach(function(d){setTimeout(top0,d);});});
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){top0();setTimeout(top0,120);});window.visualViewport.addEventListener('scroll',top0);}
+})();
+</script>
 </body>
 </html>
