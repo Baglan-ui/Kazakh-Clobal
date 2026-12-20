@@ -3746,8 +3746,7 @@ switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='
   o.style.cssText='position:fixed;inset:0;z-index:10001;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;touch-action:none;color:#fff';
    o.innerHTML='<div style="position:absolute;top:0;left:0;right:0;height:68px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:3"><span style="font-weight:800">'+T('Профиль фотосы','Фото профиля','Profile photo')+'</span></div>'
     +'<div id="av-stage" style="position:relative;width:'+S+'px;height:'+S+'px;cursor:grab"><img id="av-img" draggable="false" alt="" style="position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none"><div style="position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 3000px rgba(0,0,0,.6);outline:2px solid rgba(255,255,255,.9);pointer-events:none"></div></div>'
-    +'<button type="button" id="av-ok" style="'+btnCss+'position:relative;z-index:3;margin-top:36px;min-width:160px;background:#f97316;color:#fff;visibility:hidden">'+T('Сақтау','Сохранить','Save')+'</button>'
-    +'<button type="button" id="av-cancel" style="'+btnCss+'position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 28px);min-width:160px;background:#dc2626;color:#fff;z-index:3">'+T('Жабу','Закрыть','Close')+'</button>';
+    +'<button type="button" id="av-ok" style="'+btnCss+'position:relative;z-index:3;margin-top:36px;min-width:160px;background:#16a34a;color:#fff;visibility:hidden">'+T('Сақтау','Сохранить','Save')+'</button>';
  document.body.appendChild(o);
   const img=$('av-img');img.src=src;
   function apply(){const sc=base*zoom,w=iw*sc,h=ih*sc,mx=(w-S)/2,my=(h-S)/2;ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));img.style.width=w+'px';img.style.height=h+'px';img.style.transform='translate(-50%,-50%) translate('+ox+'px,'+oy+'px)';
@@ -3762,7 +3761,11 @@ switchTab=function(t){if(isSupportMe()&&t!=='inbox'&&t!=='dm'&&t!=='feed'&&t!=='
   const up=e=>{ptrs.delete(e.pointerId);pd=0;};
   o.addEventListener('pointerup',up);o.addEventListener('pointercancel',up);
   o.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(1,Math.min(4,zoom*(e.deltaY<0?1.06:.94)));apply();},{passive:false});
-  $('av-cancel').onclick=()=>o.remove();
+  /* бос жерді басқанда терезе жабылады (сүйрегенде жабылмайды) */
+  let tDown=false,tMoved=false,tx0=0,ty0=0;
+  o.addEventListener('pointerdown',e=>{tDown=!e.target.closest('#av-stage,button');tMoved=false;tx0=e.clientX;ty0=e.clientY;},true);
+  o.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-tx0)>8||Math.abs(e.clientY-ty0)>8)tMoved=true;});
+  o.addEventListener('click',e=>{if(tDown&&!tMoved&&!e.target.closest('button'))o.remove();});
   $('av-ok').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=AV_OUT;const sc=base*zoom,sw=S/sc,cx=iw/2-ox/sc,cy=ih/2-oy/sc;
    c.getContext('2d').drawImage(im,cx-sw/2,cy-sw/2,sw,sw,0,0,AV_OUT,AV_OUT);
    c.toBlob(b=>{o.remove();if(b&&onDone)onDone(b,{zoom:zoom,ox:ox,oy:oy});},'image/jpeg',.9);};
@@ -9803,6 +9806,8 @@ new MutationObserver(function(){if(!$('checkout-step-2').classList.contains('hid
 @media (min-width:1024px){#kg-bn-carousel{max-width:none;width:100%}#main-banner-box[data-img]{height:140px}}
 </style>
 <style id="kg-final-fix">
+/* Телефон: тақта жасырылғанда беттің төбесінде бос орын (ава мен аты анық көрінуі үшін) */
+@media (max-width:1023px){body.kg-hide-hdr main{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!important}}
 /* Жоғарғы тақта (ава мен аты) тек басты бетте */
 body.kg-hide-hdr header.sticky{display:none!important}
 /* ПК: сатушыға «Табыс» батырмасы сол жақ панельде тұрады (телефонда өзгермейді) */
@@ -9959,15 +9964,42 @@ html body #dm-list .dm-msg:not(.dm-voice)>img{border-radius:14px!important;margi
 })();
 </script>
 <script>
-/* жоғарғы тақта (ава мен аты) тек басты бетте көрінеді */
+/* жоғарғы тақта (ава мен аты) тек басты бетте; шетінен сипап бір қадам артқа шығу */
 (function(){
- var HID=['favorites','fav','cart','profile'];
+ var HID=['favorites','fav','cart','profile','seller','income'];
  var _sw=window.switchTab;
  if(typeof _sw!=='function')return;
+ var stack=[],curTab='home',backing=false;
  window.switchTab=switchTab=function(t){
   var r=_sw.apply(this,arguments);
-  try{var h=HID.indexOf(t)>-1;if(document.body.classList.contains('kg-hide-hdr')!==h){document.body.classList.toggle('kg-hide-hdr',h);window.dispatchEvent(new Event('resize'));}}catch(e){}
+  try{
+   if(t){
+    if(!backing&&t!==curTab){stack.push(curTab);if(stack.length>30)stack.shift();}
+    curTab=t;
+    var h=HID.indexOf(t)>-1;
+    if(document.body.classList.contains('kg-hide-hdr')!==h){document.body.classList.toggle('kg-hide-hdr',h);window.dispatchEvent(new Event('resize'));}
+   }
+  }catch(e){}
   return r;};
+ function closeOverlay(){
+  var ids=['av-crop','av-view','dm-menu'];
+  for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e){e.remove();return true;}}
+  var ms=document.querySelectorAll('[id^="modal-"]:not(.hidden)');
+  if(ms.length){var m=ms[ms.length-1];if(m.id==='modal-product-detail'&&typeof closeProductDetail==='function')closeProductDetail();else if(typeof closeModal==='function')closeModal(m.id);else m.classList.add('hidden');return true;}
+  return false;}
+ function goBack(){
+  if(closeOverlay())return;
+  while(stack.length){var prev=stack.pop();if(prev===curTab)continue;backing=true;try{window.switchTab(prev);}finally{backing=false;}return;}
+ }
+ var sx=0,sy=0,st=0,side=0;
+ document.addEventListener('touchstart',function(e){
+  if(e.touches.length!==1){side=0;return;}
+  var t=e.touches[0],w=window.innerWidth;sx=t.clientX;sy=t.clientY;st=Date.now();
+  side=sx<=24?1:(sx>=w-24?-1:0);},{passive:true});
+ document.addEventListener('touchend',function(e){
+  if(!side)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy,d=side;side=0;
+  if(Date.now()-st>900||Math.abs(dy)>Math.abs(dx)*.6)return;
+  if((d===1&&dx>=70)||(d===-1&&dx<=-70))goBack();},{passive:true});
 })();
 </script>
 </body>
