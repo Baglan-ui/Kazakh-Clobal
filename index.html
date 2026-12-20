@@ -4966,7 +4966,7 @@ if(s&&s.img){box.setAttribute('data-season',s.id);box.setAttribute('data-holiday
  }
 
  /* ---- сақтау / оқу: Supabase (site_content), болмаса осы құрылғы ---- */
- function parse(v){try{if(typeof v==='string')v=JSON.parse(v);}catch(e){}var x=Array.isArray(v)?v[0]:v;if(x&&typeof x==='object')x=x.season;return (find(x)||x==='auto')?x:null;}
+ function parse(v){try{if(typeof v==='string')v=JSON.parse(v);}catch(e){}if(v==null||(Array.isArray(v)&&!v.length))return 'auto';var x=Array.isArray(v)?v[0]:v;if(x&&typeof x==='object')x=x.season;return (find(x)||x==='auto')?x:null;}
  async function loadRemote(){
   try{
    var c=window.sb;if(!c)return;
@@ -5061,7 +5061,7 @@ if(s&&s.img){box.setAttribute('data-season',s.id);box.setAttribute('data-holiday
  setTimeout(loadRemote,500);
  if(window.sb&&window.sb.auth)window.sb.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')setTimeout(loadRemote,250);});
  document.addEventListener('visibilitychange',function(){if(!document.hidden)loadRemote();});
- setInterval(function(){if(!document.hidden)loadRemote();},120000);
+ setInterval(function(){if(!document.hidden)loadRemote();},30000);
  setInterval(function(){if(cur==='auto'&&!document.hidden)apply('auto');},3600000);
 })();
 </script>
