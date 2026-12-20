@@ -6444,9 +6444,7 @@ if(f.length)g.innerHTML=f.map(kgcCard).join('');else if(so==='disc'||currentCate
    if(typeof currentUser!=='undefined'&&currentUser&&window.SUPPORT_UID&&!isSupAcc())kick('not-support');
   },400);
  }else{
-  setInterval(function(){
-   if(isSupAcc())kick('support-on-main');
-  },400);
+  /* қолдау аккаунты негізгі сайтқа да кіре алады */
  }
 })();
 </script>
@@ -9791,7 +9789,7 @@ new MutationObserver(function(){if(!$('checkout-step-2').classList.contains('hid
 <style id="kg-bn-compact">
 /* ПК / планшет: баннер ықшам */
 @media (min-width:768px){
-  #kg-bn-carousel{max-width:46rem}
+  #kg-bn-carousel{max-width:none;width:100%}
   #main-banner-box{padding:1rem 1.5rem!important}
   #lbl-banner-title{font-size:1.4rem!important;margin-top:.35rem!important;margin-bottom:.2rem!important}
   #lbl-banner-desc{font-size:.8rem!important;max-width:34rem;margin-bottom:0!important}
@@ -9802,7 +9800,18 @@ new MutationObserver(function(){if(!$('checkout-step-2').classList.contains('hid
   .kg-ref-t{font-size:20px!important}.kg-ref-s{font-size:12px!important}
   .kg-ref-badge{width:72px!important;height:72px!important}.kg-ref-badge b{font-size:24px!important}.kg-ref-badge small{font-size:9px!important}
 }
-@media (min-width:1024px){#kg-bn-carousel{max-width:44rem}#main-banner-box[data-img]{height:140px}}
+@media (min-width:1024px){#kg-bn-carousel{max-width:none;width:100%}#main-banner-box[data-img]{height:140px}}
+</style>
+<style id="kg-dark-fix">
+/* Қараңғы тема: ПК-дағы хабарламалар бөлімі ақ болып қалмайды */
+@media (min-width:1024px){
+  body.dark:not(.support-mode).chat-split #tab-inbox{background:var(--d-bg)!important;border-right:1px solid var(--d-line)!important}
+}
+body.dark:not(.support-mode) #inbox-list>.chat-active{background:rgba(249,115,22,.14)!important}
+body.dark #dm-list div.text-center>span{background:#1f2937!important;color:#9ca3af!important}
+/* Қараңғы тема: жоғарғы тақта (аватар мен аты) молдір сұр */
+html body.dark header.sticky{background:rgba(75,85,99,.45)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border-color:rgba(255,255,255,.10)!important;box-shadow:0 2px 12px rgba(0,0,0,.25)!important}
+html body.dark header.sticky #header-mini-nickname{color:#f3f4f6!important}
 </style>
 <style id="kg-chat-clean">
 /* Сатушы «Тауарлар» терезесінде тапсырыстар көрсетілмейді (тапсырыстар тек профильде) */
