@@ -5198,7 +5198,7 @@ var BANKX={halyk:{name:'',value:''},freedom:{name:'',value:''}},PEND=[],pendSeen
  }
  async function openPay(t){
   if(typeof currentUser==='undefined'||!currentUser){alert(T('Алдымен жүйеге кіріңіз','Сначала войдите в аккаунт','Please sign in first'));return;}
-  await loadMine(); if(active(MINE)){alert(T('«'+MINE.tariff_name+'» тарифі белсенді. Мерзімі біткенше басқа тариф сатып алу мүмкін емес.','Тариф «'+MINE.tariff_name+'» активен. Пока он действует, купить другой тариф нельзя.','The «'+MINE.tariff_name+'» tariff is active. You cannot buy another one until it expires.')+(MINE.expires_at?'\n'+T('Аяқталу күні: ','Действует до: ','Valid until: ')+dstr(MINE.expires_at):''));return;} if(active(MINE)&&String(MINE.tariff_id)===String(t.id)){
+  await loadMine(); if(active(MINE)){window.kgGreen(T('«'+MINE.tariff_name+'» тарифі белсенді. Мерзімі біткенше басқа тариф сатып алу мүмкін емес.','Тариф «'+MINE.tariff_name+'» активен. Пока он действует, купить другой тариф нельзя.','The «'+MINE.tariff_name+'» tariff is active. You cannot buy another one until it expires.')+(MINE.expires_at?'\n'+T('Аяқталу күні: ','Действует до: ','Valid until: ')+dstr(MINE.expires_at):''));return;} if(active(MINE)&&String(MINE.tariff_id)===String(t.id)){
    overlay('<h3>✅ '+esc(t.name)+'</h3><p style="font-size:14px">'+esc(T('Бұл тариф сізде белсенді','Этот тариф у вас активен','This tariff is active for you'))+(MINE.expires_at?'<br><b>'+esc(T('Мерзімі: ','Срок до: ','Valid until: ')+dstr(MINE.expires_at))+'</b>':'')+'</p><button type="button" class="kgp-b no" data-x>'+esc(T('Жабу','Закрыть','Close'))+'</button>');
    return;
   }
@@ -10066,6 +10066,14 @@ html body #dm-list .dm-msg:not(.dm-voice)>img{border-radius:14px!important;margi
 #modal-tariffs .kgs .kg-act-b{order:-2;align-self:stretch;text-align:center;margin:0 0 14px;padding:10px;font-size:15px;background:#16a34a;color:#fff!important}
 #modal-tariffs .kgs-btn.del{background:#dc2626;border-color:#fecaca;color:#fff!important}
 #modal-tariffs .kgs:has(.kg-act-b) .kt-bag{top:100px}
+#modal-tariffs .kt-back{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-width:92px!important;height:42px!important;border-radius:14px!important;background:#fff1e0!important;color:#c2410c!important;box-shadow:none!important;border:1px solid #fed7aa!important;font-size:15px!important}
+#modal-tariffs .kt-back::before{content:'';width:8px;height:8px;border-left:2.5px solid;border-bottom:2.5px solid;transform:rotate(45deg)}
+#modal-tariffs .kt-head span{width:92px}
+#kg-green{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.4)}
+#kg-green div{max-width:22rem;background:#16a34a;color:#fff;border-radius:20px;padding:24px 20px;text-align:center;font-weight:800;line-height:1.5;white-space:pre-line}
+#kg-green button{margin-top:16px;background:#fff;color:#15803d;border-radius:99px;padding:10px 34px;font-weight:900}
+/* ПК: «Табыс» «Тауарлардан» кейін тұрады, телефон өзгермейді */
+@media (min-width:1024px){body.seller-mode>nav #nav-btn-income{order:3}body.seller-mode #hdr-income-btn{display:none!important}}
 .kgr-ic.kgr-ink{color:#9ca3af!important}
 </style>
 <script>
@@ -10105,6 +10113,12 @@ function paint(){
   const bag=el('div','kt-bag');bag.innerHTML=BAG;c.appendChild(bag);
  });
 }
+setInterval(()=>{const t=document.getElementById('nav-btn-seller'),n=document.getElementById('nav-btn-income');if(t&&n&&t.nextElementSibling!==n)t.after(n);},1000);
+window.kgGreen=function(text){
+ const o=document.createElement('div');o.id='kg-green';o.setAttribute('role','alertdialog');
+ const d=document.createElement('div'),b=document.createElement('button');d.textContent='✅ '+text+'\n';b.type='button';b.textContent='OK';
+ b.onclick=()=>o.remove();d.appendChild(b);o.appendChild(d);document.body.appendChild(o);
+};
 function W(){return {kk:['Артқа','Тариф белсенді','Тарифті жою','Тарифті жоясыз ба? Төленген ақша автоматты түрде қайтарылмайды.','Тариф жойылмады. Қолдау қызметіне жазыңыз.'],ru:['Назад','Тариф активен','Удалить тариф','Удалить тариф? Деньги автоматически не возвращаются.','Тариф не удалён. Напишите в поддержку.'],en:['Back','Tariff active','Remove tariff','Remove the tariff? Payment is not refunded automatically.','The tariff was not removed. Contact support.']}[typeof currentLang!=='undefined'&&currentLang]||W.kk||['Артқа','Тариф белсенді','Тарифті жою','Тарифті жоясыз ба?','Тариф жойылмады.'];}
 /* белсенді тариф: үстінде белгі, астында қызыл «жою» батырмасы */
 function mark(){
