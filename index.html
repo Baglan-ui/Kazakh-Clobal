@@ -10046,5 +10046,28 @@ function paint(){
 new MutationObserver(paint).observe(m,{childList:true,subtree:true});paint();
 })();
 </script>
+<style>
+#modal-tariffs{padding:0!important}
+#modal-tariffs>div{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;margin:0!important;overflow-y:auto;padding:24px 16px 90px!important}
+#modal-tariffs>div>*{max-width:76rem;margin-left:auto!important;margin-right:auto!important}
+#modal-tariffs h3{font-size:24px!important}
+#modal-tariffs .kgs-g{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));padding-top:28px}
+#modal-tariffs .sp-t.kgs{min-height:420px;padding:36px 28px 26px!important}
+#modal-tariffs .kgs .sp-name{font-size:28px!important}
+#modal-tariffs .kgs .sp-price{font-size:42px!important}
+#modal-tariffs .kgs .sp-desc{font-size:17px!important}
+#modal-tariffs .kgs-btn{font-size:17px;padding:14px}
+</style>
+<script>
+(function(){
+const m=document.getElementById('modal-tariffs');if(!m)return;
+const sup=()=>document.body.classList.contains('support-mode');
+/* мәзірден басқанда да толық бет ашылады */
+const sw=window.switchTab;
+window.switchTab=function(t){if(t==='tariffs'&&!sup())return window.openTariffsModal();return sw.apply(this,arguments);};
+/* тариф картасынан басқа кез келген жерді басу — артқа */
+m.addEventListener('click',e=>{if(!sup()&&!e.target.closest('.sp-t[data-tid]'))m.classList.add('hidden');});
+})();
+</script>
 </body>
 </html>
