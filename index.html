@@ -7843,11 +7843,21 @@ body.dark .kgd-out{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.4
   else if(/Firefox|FxiOS/i.test(ua))br='Firefox';
   else if(/Chrome|CriOS/i.test(ua))br='Chrome';
   else if(/Safari/i.test(ua))br='Safari';
-  return {name:os+' · '+br,kind:kind,ua:ua.slice(0,300)};
+  var own=null;try{own=localStorage.getItem('kg_device_name');}catch(e){}
+  var nm=os==='iOS'?'iPhone':os==='iPadOS'?'iPad':os==='macOS'?'Mac':os==='Windows'?'Windows компьютер':os;
+  if(os==='Android'){var m=window.__kgModel||(ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/)||[])[1];if(m&&m!=='K')nm=kgModelName(m);}
+  if(os==='Windows'&&window.__kgWin)nm=window.__kgWin+' компьютер';
+  return {name:own||nm,kind:kind,ua:ua.slice(0,300)};
  }
+ function kgModelName(m){
+  var a=/^SM-A(\d\d)\d/.exec(m);if(a)return 'Samsung Galaxy A'+a[1];
+  var g=/^SM-S9([0-3])([168])/.exec(m);if(g)return 'Samsung Galaxy S'+(22+ +g[1])+({1:'',6:'+',8:' Ultra'})[g[2]];
+  return (/^SM-/.test(m)?'Samsung ':'')+m;
+ }
+ try{navigator.userAgentData.getHighEntropyValues(['model','platformVersion']).then(function(v){window.__kgModel=v.model||'';if(v.platform==='Windows')window.__kgWin=parseInt(v.platformVersion,10)>=13?'Windows 11':'Windows 10';});}catch(e){}
  function icon(k){return k==='phone'?'fa-mobile-screen-button':k==='tablet'?'fa-tablet-screen-button':'fa-laptop';}
  function ago(d){
-  var s=Math.max(0,(Date.now()-new Date(d).getTime())/1000);
+  var z=function(n){return (n<10?'0':'')+n;},q=new Date(d);return z(q.getDate())+'.'+z(q.getMonth()+1)+'.'+q.getFullYear()+', '+z(q.getHours())+':'+z(q.getMinutes());var s=0;
   if(s<120)return T('қазір','сейчас','just now');
   if(s<3600)return Math.round(s/60)+' '+T('мин бұрын','мин назад','min ago');
   if(s<86400)return Math.round(s/3600)+' '+T('сағ бұрын','ч назад','h ago');
@@ -7899,17 +7909,18 @@ body.dark .kgd-out{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.4
    shell(cur+'<div class="kgd-note">'+E(T('Басқа құрылғылар тізімі әзірге қолжетімсіз: Supabase-те user_devices кестесін жасау керек.','Список других устройств пока недоступен: нужно создать таблицу user_devices в Supabase.','The list of other devices is not available yet: create the user_devices table in Supabase.'))+'</div>');
    return;
   }
-  var others=rows.filter(function(x){return x.device_id!==id&&!x.revoked;});
+  var rest=rows.filter(function(x){return x.device_id!==id&&!x.revoked;}),ids={},others=[];
+  rest.forEach(function(x){var n=x.name||'Device';if(n===inf.name)return;if(!ids[n]){ids[n]=[];others.push(x);}ids[n].push(x.device_id);});
   var h=cur+'<div class="kgd-sec">'+E(T('Басқа құрылғылар','Другие устройства','Other devices'))+'</div>';
   if(!others.length)h+='<p style="color:#9ca3af;font-size:13px;margin:4px">'+E(T('Басқа құрылғы жоқ','Других устройств нет','No other devices'))+'</p>';
   others.forEach(function(x){
-   h+='<div class="kgd-card"><div class="kgd-ic"><i class="fa-solid '+icon(x.kind)+'"></i></div><div class="kgd-i"><b>'+E(x.name||'Device')+'</b><span>'+E(T('Соңғы кіру','Последняя активность','Last active'))+': '+E(ago(x.last_seen))+'</span></div><button type="button" class="kgd-out" data-d="'+E(x.device_id)+'">'+E(T('Шығару','Выйти','Sign out'))+'</button></div>';
+   h+='<div class="kgd-card"><div class="kgd-ic"><i class="fa-solid '+icon(x.kind)+'"></i></div><div class="kgd-i"><b>'+E(x.name||'Device')+'</b><span>'+E(T('Соңғы кіру','Последняя активность','Last active'))+': '+E(ago(x.last_seen))+'</span></div><button type="button" class="kgd-out" data-d="'+E(ids[x.name||'Device'].join(','))+'">'+E(T('Шығару','Выйти','Sign out'))+'</button></div>';
   });
-  if(others.length)h+='<button type="button" class="kgd-all" id="kgd-all">'+E(T('Басқа барлық құрылғылардан шығару','Выйти со всех других устройств','Sign out of all other devices'))+'</button>';
+  if(rest.length)h+='<button type="button" class="kgd-all" id="kgd-all">'+E(T('Басқа барлық құрылғылардан шығару','Выйти со всех других устройств','Sign out of all other devices'))+'</button>';
   shell(h);
   ov.querySelectorAll('.kgd-out').forEach(function(b){b.onclick=async function(){
    b.disabled=true;
-   try{await window.sb.from('user_devices').update({revoked:true}).eq('user_id',uid).eq('device_id',b.getAttribute('data-d'));}catch(e){}
+   try{await window.sb.from('user_devices').update({revoked:true}).eq('user_id',uid).in('device_id',b.getAttribute('data-d').split(','));}catch(e){}
    openDev();
   };});
   var all=$('kgd-all');
@@ -7921,6 +7932,12 @@ body.dark .kgd-out{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.4
   };
  }
  window.kgOpenDevices=openDev;
+ document.addEventListener('click',function(e){
+  if(!e.target.closest('#kg-dev .kgd-i b')||!e.target.closest('.kgd-card').querySelector('.on'))return;
+  var v=prompt(T('Құрылғының толық атын жазыңыз (мысалы: iPhone 11)','Напишите модель устройства (например: iPhone 11)','Enter the device model (e.g. iPhone 11)'),info().name);
+  if(v===null)return;try{v.trim()?localStorage.setItem('kg_device_name',v.trim().slice(0,40)):localStorage.removeItem('kg_device_name');}catch(x){}
+  openDev();
+ });
  /* ---- батырма: Кэшбэк астында ---- */
  function addBtn(){
   if($('kg-btn-devices'))return;
@@ -10077,6 +10094,7 @@ html body #dm-list .dm-msg:not(.dm-voice)>img{border-radius:14px!important;margi
 #modal-tariffs .kt-back{min-width:48px!important;width:48px!important;height:48px!important;padding:0!important;gap:0;font-size:0!important;background:transparent!important;border:0!important;color:#6b7280!important}
 #modal-tariffs .kt-back::before{width:15px;height:15px;border-left-width:3.5px;border-bottom-width:3.5px}
 #modal-tariffs .kt-head span{width:48px}
+#kg-dev .kgd-card:has(.on) b::after{content:' ✎';color:#9ca3af;cursor:pointer}
 .kgr-ic.kgr-ink{color:#9ca3af!important}
 </style>
 <script>
