@@ -10002,90 +10002,81 @@ html body #dm-list .dm-msg:not(.dm-voice)>img{border-radius:14px!important;margi
   if((d===1&&dx>=70)||(d===-1&&dx<=-70))goBack();},{passive:true});
 })();
 </script>
-<!-- KG: тариф карталары фото стилінде -->
+<!-- KG: тариф беті (фото үлгісі) -->
 <style>
-#modal-tariffs>div{max-width:68rem!important;background:#fff8ee!important}
-#modal-tariffs .kgs-g{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));padding-top:16px}
-#modal-tariffs .kgs-g>:not(.sp-t){grid-column:1/-1}
-#modal-tariffs .sp-t.kgs{position:relative;display:flex;flex-direction:column;margin:0!important;padding:28px 22px 20px!important;border-radius:20px!important;animation:none!important;background:#fff!important;border:2px solid #eef0f4!important;color:#0f172a!important;box-shadow:0 14px 34px rgba(15,23,42,.09)!important}
-#modal-tariffs .sp-t.kgs1{background:linear-gradient(160deg,#ffedd2,#fff 60%)!important;border-color:#fb8c00!important;box-shadow:0 14px 34px rgba(249,115,22,.25)!important}
-#modal-tariffs .sp-t.kgs2{background:#101524!important;border-color:#101524!important;color:#fff!important}
-#modal-tariffs .kgs *{color:inherit!important;text-shadow:none!important}
-#modal-tariffs .kgs .sp-row{flex:none}
-#modal-tariffs .kgs .sp-name{font-size:23px!important;font-weight:800;text-transform:uppercase}
-#modal-tariffs .kgs .sp-name i{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#fff1e0;color:#111827!important;vertical-align:middle}
-#modal-tariffs .kgs2 .sp-name i{background:#232a3d;color:#fcd34d!important}
-#modal-tariffs .kgs .sp-price{font-size:32px!important;font-weight:800;margin:16px 0}
-#modal-tariffs .kgs2 .sp-price{color:#fcd34d!important}
-#modal-tariffs .kgs .sp-desc{font-size:14px!important;flex:1}
-#modal-tariffs .kgs .li{margin:8px 0;padding-left:26px;position:relative}
-#modal-tariffs .kgs .li::before{content:'✓';position:absolute;left:0;width:17px;height:17px;border-radius:99px;background:#f97316;color:#fff;font-size:11px;font-weight:900;text-align:center;line-height:17px}
-#modal-tariffs .kgs-btn{margin-top:18px;border:2px solid #f97316;border-radius:99px;padding:11px;text-align:center;font-weight:800;font-size:14px}
-#modal-tariffs .kgs1 .kgs-btn{background:#f97316;color:#fff!important}
-#modal-tariffs .kgs2 .kgs-btn{border-color:#fcd34d;color:#fcd34d!important}
+#modal-tariffs{padding:0!important}
+#modal-tariffs>div{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;border-radius:0!important;overflow-y:auto;padding:14px 16px 60px!important;background:linear-gradient(225deg,#ffd9a8 0,#f8f8fc 22%)!important;text-align:left;color:#141a3f}
+#modal-tariffs>div>*{max-width:32rem;margin-left:auto!important;margin-right:auto!important}
+#modal-tariffs>div>.border-b,#modal-tariffs .kg-hint2{display:none!important}
+#modal-tariffs .kt-head{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:17px;line-height:1.1}
+#modal-tariffs .kt-head button{position:relative;font-size:32px;min-width:44px;height:44px;color:#141a3f}
+#modal-tariffs .kt-head b{position:absolute;top:0;right:0;background:#ef4444;color:#fff;border-radius:99px;font-size:11px;padding:2px 6px}
+#modal-tariffs .kt-title{font-size:34px;font-weight:900;margin-top:14px}
+#modal-tariffs .kt-sub{font-size:15px;color:#4b5173;margin-bottom:14px}
+#modal-tariffs .sp-t.kgs{--a:#0a74ff;display:block;overflow:hidden!important;position:relative;animation:none!important;margin:0 0 22px!important;padding:22px 18px 18px!important;border-radius:28px!important;border:3px solid #fff!important;color:#141a3f!important;box-shadow:0 14px 34px rgba(20,26,63,.13)!important;background:radial-gradient(120% 40% at 100% 105%,#ff9416 0 45%,#ffd08f 60%,transparent 62%),#fdfdff!important}
+#modal-tariffs .kgs.kgs1{--a:#f97316}#modal-tariffs .kgs.kgs2{--a:#111827}#modal-tariffs .kgs.kgs3{--a:#7c3aed}#modal-tariffs .kgs.kgs4{--a:#047857}
+#modal-tariffs .kgs *{text-shadow:none!important}
+#modal-tariffs .kgs-tag{display:inline-block;background:var(--a);color:#fff;border-radius:99px;padding:8px 26px;font-weight:800;font-size:15px;margin-bottom:14px}
+#modal-tariffs .kgs .sp-row{display:block;padding-right:105px}
+#modal-tariffs .kgs .sp-name{font-size:30px!important;font-weight:900;color:#141a3f!important;overflow-wrap:anywhere}
+#modal-tariffs .kgs .sp-name i{display:none}
+#modal-tariffs .kgs .sp-price{font-size:40px!important;font-weight:900;color:#ff7a00!important;line-height:1.15}
+#modal-tariffs .kt-bag{position:absolute;top:34px;right:10px;width:112px;color:var(--a)}
+#modal-tariffs .kgs .sp-desc{color:#141a3f!important;font-size:15px!important;margin-top:14px}
+#modal-tariffs .kt-key{background:#eef0fb;border-radius:16px;padding:12px 14px;margin-bottom:14px}
+#modal-tariffs .kt-list{background:#eef0fbdd;border-radius:20px;padding:16px}
+#modal-tariffs .kt-list h4{font-weight:900;font-size:17px;margin-bottom:6px}
+#modal-tariffs .li{position:relative;padding-left:38px;margin:12px 0}
+#modal-tariffs .li::before{content:'✓';position:absolute;left:0;top:-2px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:99px;background:#ff7a00;color:#fff;font-weight:900}
+#modal-tariffs .kgs-btn{margin-top:20px;background:linear-gradient(#ff8a0a,#fb5f00);color:#fff;border:2px solid #ffd4a8;border-radius:99px;text-align:center;font-weight:900;font-size:21px;padding:15px}
 #modal-tariffs .kgs:has(.kg-act-b) .kgs-btn{display:none}
-#modal-tariffs .kgs-tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#f97316;color:#fff!important;border-radius:99px;padding:4px 18px;font-size:12px;font-weight:800;white-space:nowrap}
-#modal-tariffs .kgs2 .kgs-tag{left:auto;right:14px;transform:none;background:#fcd34d;color:#111827!important}
 </style>
 <script>
 (function(){
 const m=document.getElementById('modal-tariffs');if(!m)return;
-const L={kk:['Таңдау →','★ Ең танымал','Бастау'],ru:['Выбрать →','★ Популярный','Старт'],en:['Choose →','★ Most popular','Start']};
+const L={kk:['Тарифтер','Өзіңізге қолайлы тарифті таңдаңыз','Бұл тарифке кіреді:','Таңдау →','Ең танымал','Бастау'],ru:['Тарифы','Выберите подходящий тариф','В тариф входит:','Выбрать →','Популярный','Старт'],en:['Tariffs','Choose the tariff that suits you','This tariff includes:','Choose →','Most popular','Start']};
+const sup=()=>document.body.classList.contains('support-mode');
+const close=()=>m.classList.add('hidden');
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+const BAG='<svg viewBox="0 0 100 110" aria-hidden="true"><ellipse cx="50" cy="98" rx="48" ry="11" fill="#e3e7f8"/><path d="M34 36V24a16 16 0 0 1 32 0v12" fill="none" stroke="currentColor" stroke-width="6"/><path d="M20 32h60l6 62H14z" fill="currentColor"/><path d="M33 52h6l6 22h22l5-16H42M49 82h.1M64 82h.1" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="50" cy="64" rx="48" ry="14" fill="none" stroke="#ff9a1f" stroke-width="2" transform="rotate(-14 50 64)"/></svg>';
 function paint(){
- m.querySelectorAll('button').forEach(b=>{if(['Түсінікті','Понятно','Got it'].includes(b.textContent.trim()))b.style.display='none';});
  const t=L[typeof currentLang!=='undefined'&&currentLang]||L.kk;
- m.querySelectorAll('.sp-t[data-tid]').forEach((c,i)=>{
+ const box=m.firstElementChild;if(!box)return;
+ box.querySelectorAll('button').forEach(b=>{if(['Түсінікті','Понятно','Got it'].includes(b.textContent.trim()))b.style.display='none';});
+ if(!box.querySelector('.kt-top')){
+  const top=el('div','kt-top');
+  top.innerHTML='<div class="kt-head"><button type="button" class="kt-back" aria-label="Артқа">‹</button><span>🛍️ Kazakh<br>Global</span><button type="button" class="kt-cart" aria-label="Себет">🛒<b></b></button></div><div class="kt-title"></div><p class="kt-sub"></p>';
+  top.querySelector('.kt-title').textContent=t[0];top.querySelector('.kt-sub').textContent=t[1];
+  const n=(document.getElementById('cart-badge')||{}).textContent,b=top.querySelector('b');
+  if(+n>0)b.textContent=n;else b.remove();
+  top.querySelector('.kt-back').onclick=close;
+  top.querySelector('.kt-cart').onclick=()=>{close();window.switchTab('cart');};
+  box.prepend(top);
+ }
+ box.querySelectorAll('.sp-t[data-tid]').forEach((c,i)=>{
   if(c.classList.contains('kgs'))return;
-  const k=i%5;c.classList.add('kgs','kgs'+k);c.parentElement.classList.add('kgs-g');
+  const k=i%5;c.classList.add('kgs','kgs'+k);
+  c.prepend(el('div','kgs-tag',[t[5],t[4],'Premium','Pro','VIP'][k]));
   const d=c.querySelector('.sp-desc');
-  if(d){const lines=d.textContent.split('\n').map(x=>x.trim()).filter(Boolean);d.textContent='';lines.forEach(x=>{const e=document.createElement('div');e.className='li';e.textContent=x;d.appendChild(e);});}
-  const add=(cls,text)=>{const e=document.createElement('div');e.className=cls;e.textContent=text;c.appendChild(e);};
-  add('kgs-tag',[t[2],t[1],'♛ Premium','◆ Pro','✦ VIP'][k]);
-  add('kgs-btn',t[0]);
-  const ic=document.createElement('i');ic.className='kgs-ic fa-solid '+['fa-rocket','fa-briefcase','fa-gem','fa-crown','fa-star'][k];ic.setAttribute('aria-hidden','true');c.appendChild(ic);
+  if(d){
+   const lines=d.textContent.split('\n').map(x=>x.trim()).filter(Boolean);d.textContent='';
+   if(lines.length>1)d.appendChild(el('div','kt-key','🔑 '+lines.shift()));
+   const list=el('div','kt-list');list.appendChild(el('h4','',t[2]));
+   lines.forEach(x=>list.appendChild(el('div','li',x)));d.appendChild(list);
+  }
+  c.appendChild(el('div','kgs-btn',t[3]));
+  const bag=el('div','kt-bag');bag.innerHTML=BAG;c.appendChild(bag);
  });
 }
 new MutationObserver(paint).observe(m,{childList:true,subtree:true});paint();
-})();
-</script>
-<style>
-#modal-tariffs{padding:0!important}
-#modal-tariffs>div{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;margin:0!important;overflow-y:auto;padding:24px 16px 90px!important}
-#modal-tariffs>div>*{max-width:76rem;margin-left:auto!important;margin-right:auto!important}
-#modal-tariffs h3{font-size:24px!important}
-#modal-tariffs .kgs-g{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));padding-top:28px}
-#modal-tariffs .sp-t.kgs{min-height:420px;padding:36px 28px 26px!important}
-#modal-tariffs .kgs .sp-name{font-size:28px!important}
-#modal-tariffs .kgs .sp-price{font-size:42px!important}
-#modal-tariffs .kgs .sp-desc{font-size:17px!important}
-#modal-tariffs .kgs-btn{font-size:17px;padding:14px}
-</style>
-<script>
-(function(){
-const m=document.getElementById('modal-tariffs');if(!m)return;
-const sup=()=>document.body.classList.contains('support-mode');
-/* мәзірден басқанда да толық бет ашылады */
 const sw=window.switchTab;
 window.switchTab=function(t){if(t==='tariffs'&&!sup())return window.openTariffsModal();return sw.apply(this,arguments);};
-/* артқа: Х немесе экранның сол жақ шетінен сырғыту */
 let x=0,y=0;
 m.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;},{passive:true});
-m.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(!sup()&&x<45&&dx>60&&dx>1.5*Math.abs(dy))m.classList.add('hidden');},{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sup())m.classList.add('hidden');});
+m.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(!sup()&&x<45&&dx>60&&dx>1.5*Math.abs(dy))close();},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sup())close();});
 })();
 </script>
-<style>
-#modal-tariffs .sp-t.kgs{overflow:visible!important}
-#modal-tariffs .kgs-tag,#modal-tariffs .kgs2 .kgs-tag{position:static!important;transform:none!important;order:-1;align-self:flex-start;margin-bottom:16px;padding:6px 18px;font-size:13px;background:#475569;color:#fff!important}
-#modal-tariffs .kgs1 .kgs-tag{background:#f97316}
-#modal-tariffs .kgs2 .kgs-tag{background:#fcd34d;color:#111827!important}
-#modal-tariffs .sp-t.kgs3{background:linear-gradient(145deg,#1e1b4b,#6d28d9 60%,#be185d)!important;border-color:#c4b5fd!important;color:#fff!important}
-#modal-tariffs .kgs3 .kgs-tag{background:#fff;color:#6d28d9!important}
-#modal-tariffs .sp-t.kgs4{background:linear-gradient(145deg,#022c22,#047857)!important;border-color:#fcd34d!important;color:#fff!important}
-#modal-tariffs .kgs4 .kgs-tag{background:#fcd34d;color:#022c22!important}
-#modal-tariffs .kgs3 .sp-name i,#modal-tariffs .kgs4 .sp-name i{background:rgba(255,255,255,.16);color:#fff!important}
-#modal-tariffs .kgs3 .kgs-btn,#modal-tariffs .kgs4 .kgs-btn{background:#fff;border-color:#fff;color:#111827!important}
-</style>
 <script>
 (function(){
 /* Apple (iPhone) арқылы кіру */
@@ -10107,19 +10098,4 @@ b.onclick=async()=>{
 })();
 </script>
 </body>
-</html><style>
-#modal-tariffs .kg-hint2{display:none!important}
-#modal-tariffs button[onclick*="closeModal"]:has(.fa-xmark){position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:5;width:40px;height:40px;border-radius:99px;background:#fff;color:#111827;box-shadow:0 4px 14px rgba(0,0,0,.2)}
-#modal-tariffs .kgs .sp-name i{display:none}
-#modal-tariffs .kgs-ic{position:absolute;top:22px;right:22px;width:58px;height:58px;display:grid;place-items:center;font-size:26px;background:#e2e8f0;color:#334155!important;border-radius:99px}
-#modal-tariffs .kgs1 .kgs-ic{background:#f97316;color:#fff!important;border-radius:16px}
-#modal-tariffs .kgs2 .kgs-ic{background:#fcd34d;color:#101524!important;transform:rotate(45deg);border-radius:12px}
-#modal-tariffs .kgs2 .kgs-ic::before{transform:rotate(-45deg)}
-#modal-tariffs .kgs3 .kgs-ic{background:#fff;color:#6d28d9!important;border-radius:50% 50% 14px 14px}
-#modal-tariffs .kgs4 .kgs-ic{background:#fcd34d;color:#022c22!important;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
-#modal-tariffs .sp-t.kgs0{border-top:8px solid #64748b!important}
-#modal-tariffs .sp-t.kgs1{border-width:4px!important}
-#modal-tariffs .sp-t.kgs2{border-radius:4px 40px!important;border:2px solid #fcd34d!important}
-#modal-tariffs .sp-t.kgs3{border-radius:40px 40px 14px 14px!important}
-#modal-tariffs .sp-t.kgs4{border:6px double #fcd34d!important}
-</style>
+</html>
