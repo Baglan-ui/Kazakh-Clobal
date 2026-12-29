@@ -10061,6 +10061,11 @@ html body #dm-list .dm-msg:not(.dm-voice)>img{border-radius:14px!important;margi
 #modal-tariffs .kt-head span{width:50px}
 #modal-tariffs .kt-head h2{margin:0}
 #modal-tariffs>div>.kgs-g{margin-top:auto!important;margin-bottom:auto!important;justify-content:safe center}
+#modal-tariffs .kt-back{width:auto!important;min-width:84px!important;height:44px!important;padding:0 16px!important;font-size:16px!important;font-weight:800}
+#modal-tariffs .kt-head span{width:84px}
+#modal-tariffs .kgs .kg-act-b{order:-2;align-self:stretch;text-align:center;margin:0 0 14px;padding:10px;font-size:15px;background:#16a34a;color:#fff!important}
+#modal-tariffs .kgs-btn.del{background:#dc2626;border-color:#fecaca;color:#fff!important}
+#modal-tariffs .kgs:has(.kg-act-b) .kt-bag{top:100px}
 .kgr-ic.kgr-ink{color:#9ca3af!important}
 </style>
 <script>
@@ -10078,9 +10083,9 @@ function paint(){
  box.querySelectorAll('button').forEach(b=>{if(['Түсінікті','Понятно','Got it'].includes(b.textContent.trim()))b.style.display='none';});
  if(!box.querySelector('.kt-top')){
   const top=el('div','kt-top');
-  top.innerHTML='<div class="kt-head"><button type="button" class="kt-back" aria-label="Артқа">‹</button><h2></h2><span></span></div><p class="kt-sub"></p>';
+  top.innerHTML='<div class="kt-head"><button type="button" class="kt-back"></button><h2></h2><span></span></div><p class="kt-sub"></p>';
   top.querySelector('h2').textContent=t[0];top.querySelector('.kt-sub').textContent=t[1];
-  top.querySelector('.kt-back').onclick=close;
+  top.querySelector('.kt-back').textContent=W()[0];top.querySelector('.kt-back').onclick=close;
   box.prepend(top);
  }
  box.querySelectorAll('.sp-t[data-tid]').forEach((c,i)=>{
@@ -10100,7 +10105,31 @@ function paint(){
   const bag=el('div','kt-bag');bag.innerHTML=BAG;c.appendChild(bag);
  });
 }
-new MutationObserver(paint).observe(m,{childList:true,subtree:true});paint();
+function W(){return {kk:['Артқа','Тариф белсенді','Тарифті жою','Тарифті жоясыз ба? Төленген ақша автоматты түрде қайтарылмайды.','Тариф жойылмады. Қолдау қызметіне жазыңыз.'],ru:['Назад','Тариф активен','Удалить тариф','Удалить тариф? Деньги автоматически не возвращаются.','Тариф не удалён. Напишите в поддержку.'],en:['Back','Tariff active','Remove tariff','Remove the tariff? Payment is not refunded automatically.','The tariff was not removed. Contact support.']}[typeof currentLang!=='undefined'&&currentLang]||W.kk||['Артқа','Тариф белсенді','Тарифті жою','Тарифті жоясыз ба?','Тариф жойылмады.'];}
+/* белсенді тариф: үстінде белгі, астында қызыл «жою» батырмасы */
+function mark(){
+ m.querySelectorAll('.sp-t.kgs').forEach(c=>{
+  const a=c.querySelector('.kg-act-b'),b=c.querySelector('.kgs-btn');if(!b)return;
+  if(a&&!a.textContent.includes(W()[1])){const d=a.textContent.split('·')[1];a.textContent='✅ '+W()[1]+(d?' ·'+d:'');}
+  const want=a?W()[2]:L[typeof currentLang!=='undefined'&&currentLang||'kk'][3];
+  b.classList.toggle('del',!!a);if(b.textContent!==want)b.textContent=want;
+ });
+}
+m.addEventListener('click',async e=>{
+ const b=e.target.closest('.kgs-btn.del');if(!b)return;
+ e.stopPropagation();
+ if(b.dataset.busy||!confirm(W()[3]))return;
+ b.dataset.busy='1';
+ try{
+  const u=await window.sb.auth.getUser();
+  const r=await window.sb.from('tariff_access').delete().eq('user_id',u.data.user.id).select();
+  if(r.error||!r.data||!r.data.length)throw r.error||new Error('0 rows');
+  window.openTariffsModal();
+  const a=b.closest('.sp-t').querySelector('.kg-act-b');if(a)a.remove();
+ }catch(err){console.error(err);alert(W()[4]);}
+ delete b.dataset.busy;
+});
+new MutationObserver(()=>{paint();mark();}).observe(m,{childList:true,subtree:true});paint();mark();
 const sw=window.switchTab;
 window.switchTab=function(t){if(t==='tariffs'&&!sup())return window.openTariffsModal();return sw.apply(this,arguments);};
 let x=0,y=0;
