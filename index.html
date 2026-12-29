@@ -10032,6 +10032,7 @@ html body #dm-list .dm-msg:not(.dm-voice)>img{border-radius:14px!important;margi
 const m=document.getElementById('modal-tariffs');if(!m)return;
 const L={kk:['Таңдау →','★ Ең танымал','Бастау'],ru:['Выбрать →','★ Популярный','Старт'],en:['Choose →','★ Most popular','Start']};
 function paint(){
+ m.querySelectorAll('button').forEach(b=>{if(['Түсінікті','Понятно','Got it'].includes(b.textContent.trim()))b.style.display='none';});
  const t=L[typeof currentLang!=='undefined'&&currentLang]||L.kk;
  m.querySelectorAll('.sp-t[data-tid]').forEach((c,i)=>{
   if(c.classList.contains('kgs'))return;
@@ -10041,6 +10042,7 @@ function paint(){
   const add=(cls,text)=>{const e=document.createElement('div');e.className=cls;e.textContent=text;c.appendChild(e);};
   add('kgs-tag',[t[2],t[1],'♛ Premium','◆ Pro','✦ VIP'][k]);
   add('kgs-btn',t[0]);
+  const ic=document.createElement('i');ic.className='kgs-ic fa-solid '+['fa-rocket','fa-briefcase','fa-gem','fa-crown','fa-star'][k];ic.setAttribute('aria-hidden','true');c.appendChild(ic);
  });
 }
 new MutationObserver(paint).observe(m,{childList:true,subtree:true});paint();
@@ -10065,10 +10067,10 @@ const sup=()=>document.body.classList.contains('support-mode');
 /* мәзірден басқанда да толық бет ашылады */
 const sw=window.switchTab;
 window.switchTab=function(t){if(t==='tariffs'&&!sup())return window.openTariffsModal();return sw.apply(this,arguments);};
-/* артқа: оңға не солға сипау (компьютерде Х немесе Esc) */
+/* артқа: Х немесе экранның сол жақ шетінен сырғыту */
 let x=0,y=0;
 m.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;},{passive:true});
-m.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(!sup()&&Math.abs(dx)>70&&Math.abs(dx)>1.5*Math.abs(dy))m.classList.add('hidden');},{passive:true});
+m.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(!sup()&&x<45&&dx>60&&dx>1.5*Math.abs(dy))m.classList.add('hidden');},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sup())m.classList.add('hidden');});
 })();
 </script>
@@ -10105,4 +10107,19 @@ b.onclick=async()=>{
 })();
 </script>
 </body>
-</html>
+</html><style>
+#modal-tariffs .kg-hint2{display:none!important}
+#modal-tariffs button[onclick*="closeModal"]:has(.fa-xmark){position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:5;width:40px;height:40px;border-radius:99px;background:#fff;color:#111827;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#modal-tariffs .kgs .sp-name i{display:none}
+#modal-tariffs .kgs-ic{position:absolute;top:22px;right:22px;width:58px;height:58px;display:grid;place-items:center;font-size:26px;background:#e2e8f0;color:#334155!important;border-radius:99px}
+#modal-tariffs .kgs1 .kgs-ic{background:#f97316;color:#fff!important;border-radius:16px}
+#modal-tariffs .kgs2 .kgs-ic{background:#fcd34d;color:#101524!important;transform:rotate(45deg);border-radius:12px}
+#modal-tariffs .kgs2 .kgs-ic::before{transform:rotate(-45deg)}
+#modal-tariffs .kgs3 .kgs-ic{background:#fff;color:#6d28d9!important;border-radius:50% 50% 14px 14px}
+#modal-tariffs .kgs4 .kgs-ic{background:#fcd34d;color:#022c22!important;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+#modal-tariffs .sp-t.kgs0{border-top:8px solid #64748b!important}
+#modal-tariffs .sp-t.kgs1{border-width:4px!important}
+#modal-tariffs .sp-t.kgs2{border-radius:4px 40px!important;border:2px solid #fcd34d!important}
+#modal-tariffs .sp-t.kgs3{border-radius:40px 40px 14px 14px!important}
+#modal-tariffs .sp-t.kgs4{border:6px double #fcd34d!important}
+</style>
