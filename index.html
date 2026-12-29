@@ -5198,7 +5198,7 @@ var BANKX={halyk:{name:'',value:''},freedom:{name:'',value:''}},PEND=[],pendSeen
  }
  async function openPay(t){
   if(typeof currentUser==='undefined'||!currentUser){alert(T('Алдымен жүйеге кіріңіз','Сначала войдите в аккаунт','Please sign in first'));return;}
-  if(active(MINE)&&String(MINE.tariff_id)===String(t.id)){
+  await loadMine(); if(active(MINE)){alert(T('«'+MINE.tariff_name+'» тарифі белсенді. Мерзімі біткенше басқа тариф сатып алу мүмкін емес.','Тариф «'+MINE.tariff_name+'» активен. Пока он действует, купить другой тариф нельзя.','The «'+MINE.tariff_name+'» tariff is active. You cannot buy another one until it expires.')+(MINE.expires_at?'\n'+T('Аяқталу күні: ','Действует до: ','Valid until: ')+dstr(MINE.expires_at):''));return;} if(active(MINE)&&String(MINE.tariff_id)===String(t.id)){
    overlay('<h3>✅ '+esc(t.name)+'</h3><p style="font-size:14px">'+esc(T('Бұл тариф сізде белсенді','Этот тариф у вас активен','This tariff is active for you'))+(MINE.expires_at?'<br><b>'+esc(T('Мерзімі: ','Срок до: ','Valid until: ')+dstr(MINE.expires_at))+'</b>':'')+'</p><button type="button" class="kgp-b no" data-x>'+esc(T('Жабу','Закрыть','Close'))+'</button>');
    return;
   }
@@ -10029,7 +10029,7 @@ html body #dm-list .dm-msg:not(.dm-voice)>img{border-radius:14px!important;margi
 #modal-tariffs .li{position:relative;padding-left:38px;margin:12px 0}
 #modal-tariffs .li::before{content:'✓';position:absolute;left:0;top:-2px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:99px;background:#ff7a00;color:#fff;font-weight:900}
 #modal-tariffs .kgs-btn{margin-top:20px;background:linear-gradient(#ff8a0a,#fb5f00);color:#fff;border:2px solid #ffd4a8;border-radius:99px;text-align:center;font-weight:900;font-size:21px;padding:15px}
-#modal-tariffs .kgs:has(.kg-act-b) .kgs-btn{display:none}
+
 /* фото карточкасы + қатарынан тізу */
 #modal-tariffs .kt-head h2{font-size:28px;font-weight:800;color:#fb923c}
 #modal-tariffs .kt-head span{width:44px}
@@ -10055,7 +10055,7 @@ html body #dm-list .dm-msg:not(.dm-voice)>img{border-radius:14px!important;margi
 #modal-tariffs .sp-t.kgs .sp-desc{border-top:0!important;padding-top:0!important;white-space:normal!important;line-height:1.35}
 #modal-tariffs .sp-t.kgs::after{display:none!important}
 #modal-tariffs{position:fixed;inset:0;z-index:50}
-#modal-tariffs>div{display:flex!important;flex-direction:column;padding-top:calc(env(safe-area-inset-top,0px) + 68px)!important}
+#modal-tariffs>div{display:flex!important;flex-direction:column;padding-top:max(calc(env(safe-area-inset-top,0px) + 6px),18px)!important;padding-bottom:clamp(24px,13vh,120px)!important}
 #modal-tariffs>div>*{width:100%;flex-shrink:0}
 #modal-tariffs .kt-back{width:50px;height:50px;min-width:50px;border-radius:99px;background:#fff!important;box-shadow:0 4px 14px rgba(20,26,63,.16);border:0;line-height:1;padding:0 0 5px}
 #modal-tariffs .kt-head span{width:50px}
@@ -10090,9 +10090,9 @@ function paint(){
   const d=c.querySelector('.sp-desc');
   if(d){
    const lines=d.textContent.split('\n').map(x=>x.trim()).filter(Boolean);d.textContent='';
-   if(lines.length>1)d.appendChild(key(lines.shift()));
+   if(lines.length)d.appendChild(key(lines.shift()));
    const list=el('div','kt-list');list.appendChild(el('h4','',t[2]));
-   lines.forEach(x=>list.appendChild(el('div','li',x)));d.appendChild(list);
+   lines.forEach(x=>list.appendChild(el('div','li',x)));if(lines.length)d.appendChild(list);
   }
   const pr=c.querySelector('.sp-price'),pm=pr&&pr.textContent.match(/^(\s*[\d\s.,]*\d)(.*)$/);
   if(pm){pr.textContent=pm[1];pr.appendChild(el('small','',pm[2]));}
