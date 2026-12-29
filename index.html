@@ -2838,11 +2838,11 @@ const friendly=(err)=>{const t=(err&&err.message||'').toLowerCase(),cd=String(er
 
 window.kgAuthErr=friendly;
 /* ===== Google: existing account -> auto sign-in; new email -> registration continues ===== */
-const isG=u=>!!u&&((u.app_metadata&&u.app_metadata.provider==='google')||(u.identities||[]).some(i=>i.provider==='google'));
+const isG=u=>!!u&&((u.app_metadata&&u.app_metadata.provider==='google'||u.app_metadata.provider==='apple')||(u.identities||[]).some(i=>i.provider==='google'||i.provider==='apple'));
 const gNew=u=>isG(u)&&!(u.user_metadata&&u.user_metadata.role);
 function gPending(u){const m=u.user_metadata||{};window.__kgG={email:String(u.email||'').toLowerCase(),name:m.full_name||m.name||''};window.__kgOtpEmail=window.__kgG.email;
  openAuthGuard();switchAuthView('role-select');
- setTimeout(function(){try{const L=typeof currentLang!=='undefined'?currentLang:'kk';note({kk:'Google поштаңыз расталды. Рөлді таңдап, тіркелуді аяқтаңыз.',ru:'Почта Google подтверждена. Выберите роль и завершите регистрацию.',en:'Google email confirmed. Choose a role to finish signing up.'}[L]||'');}catch(e){}},900);}
+ setTimeout(function(){try{const L=typeof currentLang!=='undefined'?currentLang:'kk';note({kk:'Поштаңыз расталды. Рөлді таңдап, тіркелуді аяқтаңыз.',ru:'Почта Google подтверждена. Выберите роль и завершите регистрацию.',en:'Google email confirmed. Choose a role to finish signing up.'}[L]||'');}catch(e){}},900);}
 window.kgGoogleLogin=async function(){const eb=$('login-error-msg');if(eb)eb.classList.add('hidden');
  try{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
   if(error){console.error(error);showError(eb,/not enabled|unsupported provider/i.test(error.message||'')?'Google арқылы кіру әлі қосылмаған: Supabase → Authentication → Providers → Google қосылуы керек.':friendly(error));}
@@ -10030,16 +10030,16 @@ html body #dm-list .dm-msg:not(.dm-voice)>img{border-radius:14px!important;margi
 <script>
 (function(){
 const m=document.getElementById('modal-tariffs');if(!m)return;
-const L={kk:['Таңдау →','★ Ең танымал'],ru:['Выбрать →','★ Популярный'],en:['Choose →','★ Most popular']};
+const L={kk:['Таңдау →','★ Ең танымал','Бастау'],ru:['Выбрать →','★ Популярный','Старт'],en:['Choose →','★ Most popular','Start']};
 function paint(){
  const t=L[typeof currentLang!=='undefined'&&currentLang]||L.kk;
  m.querySelectorAll('.sp-t[data-tid]').forEach((c,i)=>{
   if(c.classList.contains('kgs'))return;
-  const k=i%3;c.classList.add('kgs','kgs'+k);c.parentElement.classList.add('kgs-g');
+  const k=i%5;c.classList.add('kgs','kgs'+k);c.parentElement.classList.add('kgs-g');
   const d=c.querySelector('.sp-desc');
   if(d){const lines=d.textContent.split('\n').map(x=>x.trim()).filter(Boolean);d.textContent='';lines.forEach(x=>{const e=document.createElement('div');e.className='li';e.textContent=x;d.appendChild(e);});}
   const add=(cls,text)=>{const e=document.createElement('div');e.className=cls;e.textContent=text;c.appendChild(e);};
-  if(k)add('kgs-tag',k===1?t[1]:'PREMIUM');
+  add('kgs-tag',[t[2],t[1],'♛ Premium','◆ Pro','✦ VIP'][k]);
   add('kgs-btn',t[0]);
  });
 }
@@ -10065,8 +10065,43 @@ const sup=()=>document.body.classList.contains('support-mode');
 /* мәзірден басқанда да толық бет ашылады */
 const sw=window.switchTab;
 window.switchTab=function(t){if(t==='tariffs'&&!sup())return window.openTariffsModal();return sw.apply(this,arguments);};
-/* тариф картасынан басқа кез келген жерді басу — артқа */
-m.addEventListener('click',e=>{if(!sup()&&!e.target.closest('.sp-t[data-tid]'))m.classList.add('hidden');});
+/* артқа: оңға не солға сипау (компьютерде Х немесе Esc) */
+let x=0,y=0;
+m.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;},{passive:true});
+m.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(!sup()&&Math.abs(dx)>70&&Math.abs(dx)>1.5*Math.abs(dy))m.classList.add('hidden');},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sup())m.classList.add('hidden');});
+})();
+</script>
+<style>
+#modal-tariffs .sp-t.kgs{overflow:visible!important}
+#modal-tariffs .kgs-tag,#modal-tariffs .kgs2 .kgs-tag{position:static!important;transform:none!important;order:-1;align-self:flex-start;margin-bottom:16px;padding:6px 18px;font-size:13px;background:#475569;color:#fff!important}
+#modal-tariffs .kgs1 .kgs-tag{background:#f97316}
+#modal-tariffs .kgs2 .kgs-tag{background:#fcd34d;color:#111827!important}
+#modal-tariffs .sp-t.kgs3{background:linear-gradient(145deg,#1e1b4b,#6d28d9 60%,#be185d)!important;border-color:#c4b5fd!important;color:#fff!important}
+#modal-tariffs .kgs3 .kgs-tag{background:#fff;color:#6d28d9!important}
+#modal-tariffs .sp-t.kgs4{background:linear-gradient(145deg,#022c22,#047857)!important;border-color:#fcd34d!important;color:#fff!important}
+#modal-tariffs .kgs4 .kgs-tag{background:#fcd34d;color:#022c22!important}
+#modal-tariffs .kgs3 .sp-name i,#modal-tariffs .kgs4 .sp-name i{background:rgba(255,255,255,.16);color:#fff!important}
+#modal-tariffs .kgs3 .kgs-btn,#modal-tariffs .kgs4 .kgs-btn{background:#fff;border-color:#fff;color:#111827!important}
+</style>
+<script>
+(function(){
+/* Apple (iPhone) арқылы кіру */
+const g=document.getElementById('btn-google');if(!g)return;
+const b=document.createElement('button');b.type='button';b.className=g.className;b.style.cssText='margin-top:8px;background:#6b7280;color:#fff;border-color:#6b7280';
+const L={kk:'Apple арқылы жалғастыру',ru:'Продолжить с Apple',en:'Continue with Apple'};
+const label=()=>L[typeof currentLang!=='undefined'&&currentLang]||L.kk;
+b.innerHTML='<i class="fa-brands fa-apple" style="font-size:17px"></i><span></span>';b.lastChild.textContent=label();
+g.after(b);
+document.addEventListener('click',()=>setTimeout(()=>{b.lastChild.textContent=label();},0));
+b.onclick=async()=>{
+ const eb=document.getElementById('login-error-msg');
+ const show=s=>{eb.textContent=s;eb.classList.remove('hidden');};
+ eb.classList.add('hidden');
+ try{const {error}=await window.sb.auth.signInWithOAuth({provider:'apple',options:{redirectTo:location.origin+location.pathname}});
+  if(error)show('Apple арқылы кіру әлі қосылмаған: Supabase → Authentication → Providers → Apple.');
+ }catch(e){show('Қате пайда болды, қайта көріңіз.');}
+};
 })();
 </script>
 </body>
