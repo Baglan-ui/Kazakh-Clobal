@@ -10002,5 +10002,49 @@ html body #dm-list .dm-msg:not(.dm-voice)>img{border-radius:14px!important;margi
   if((d===1&&dx>=70)||(d===-1&&dx<=-70))goBack();},{passive:true});
 })();
 </script>
+<!-- KG: тариф карталары фото стилінде -->
+<style>
+#modal-tariffs>div{max-width:68rem!important;background:#fff8ee!important}
+#modal-tariffs .kgs-g{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));padding-top:16px}
+#modal-tariffs .kgs-g>:not(.sp-t){grid-column:1/-1}
+#modal-tariffs .sp-t.kgs{position:relative;display:flex;flex-direction:column;margin:0!important;padding:28px 22px 20px!important;border-radius:20px!important;animation:none!important;background:#fff!important;border:2px solid #eef0f4!important;color:#0f172a!important;box-shadow:0 14px 34px rgba(15,23,42,.09)!important}
+#modal-tariffs .sp-t.kgs1{background:linear-gradient(160deg,#ffedd2,#fff 60%)!important;border-color:#fb8c00!important;box-shadow:0 14px 34px rgba(249,115,22,.25)!important}
+#modal-tariffs .sp-t.kgs2{background:#101524!important;border-color:#101524!important;color:#fff!important}
+#modal-tariffs .kgs *{color:inherit!important;text-shadow:none!important}
+#modal-tariffs .kgs .sp-row{flex:none}
+#modal-tariffs .kgs .sp-name{font-size:23px!important;font-weight:800;text-transform:uppercase}
+#modal-tariffs .kgs .sp-name i{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#fff1e0;color:#111827!important;vertical-align:middle}
+#modal-tariffs .kgs2 .sp-name i{background:#232a3d;color:#fcd34d!important}
+#modal-tariffs .kgs .sp-price{font-size:32px!important;font-weight:800;margin:16px 0}
+#modal-tariffs .kgs2 .sp-price{color:#fcd34d!important}
+#modal-tariffs .kgs .sp-desc{font-size:14px!important;flex:1}
+#modal-tariffs .kgs .li{margin:8px 0;padding-left:26px;position:relative}
+#modal-tariffs .kgs .li::before{content:'✓';position:absolute;left:0;width:17px;height:17px;border-radius:99px;background:#f97316;color:#fff;font-size:11px;font-weight:900;text-align:center;line-height:17px}
+#modal-tariffs .kgs-btn{margin-top:18px;border:2px solid #f97316;border-radius:99px;padding:11px;text-align:center;font-weight:800;font-size:14px}
+#modal-tariffs .kgs1 .kgs-btn{background:#f97316;color:#fff!important}
+#modal-tariffs .kgs2 .kgs-btn{border-color:#fcd34d;color:#fcd34d!important}
+#modal-tariffs .kgs:has(.kg-act-b) .kgs-btn{display:none}
+#modal-tariffs .kgs-tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#f97316;color:#fff!important;border-radius:99px;padding:4px 18px;font-size:12px;font-weight:800;white-space:nowrap}
+#modal-tariffs .kgs2 .kgs-tag{left:auto;right:14px;transform:none;background:#fcd34d;color:#111827!important}
+</style>
+<script>
+(function(){
+const m=document.getElementById('modal-tariffs');if(!m)return;
+const L={kk:['Таңдау →','★ Ең танымал'],ru:['Выбрать →','★ Популярный'],en:['Choose →','★ Most popular']};
+function paint(){
+ const t=L[typeof currentLang!=='undefined'&&currentLang]||L.kk;
+ m.querySelectorAll('.sp-t[data-tid]').forEach((c,i)=>{
+  if(c.classList.contains('kgs'))return;
+  const k=i%3;c.classList.add('kgs','kgs'+k);c.parentElement.classList.add('kgs-g');
+  const d=c.querySelector('.sp-desc');
+  if(d){const lines=d.textContent.split('\n').map(x=>x.trim()).filter(Boolean);d.textContent='';lines.forEach(x=>{const e=document.createElement('div');e.className='li';e.textContent=x;d.appendChild(e);});}
+  const add=(cls,text)=>{const e=document.createElement('div');e.className=cls;e.textContent=text;c.appendChild(e);};
+  if(k)add('kgs-tag',k===1?t[1]:'PREMIUM');
+  add('kgs-btn',t[0]);
+ });
+}
+new MutationObserver(paint).observe(m,{childList:true,subtree:true});paint();
+})();
+</script>
 </body>
 </html>
